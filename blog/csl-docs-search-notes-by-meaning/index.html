@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find the note by what it means — dropbrain blog</title>
+    <meta name="description" content="csl now searches a chosen list of markdown notes and decision records by meaning, with a small embedding model in a local Ollama, and by word over the same files. The config, the agent wiring, a 12-question test, and how to pin the model file by hash.">
+    <meta property="og:title" content="Find the note by what it means">
+    <meta property="og:description" content="csl now searches a chosen list of markdown notes and decision records by meaning, with a small embedding model in a local Ollama, and by word over the same files. The config, the agent wiring, a 12-question test, and how to pin the model file by hash.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://dropbrain.io/blog/csl-docs-search-notes-by-meaning/">
+    
+    <script>try{if(localStorage.getItem('db-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+    <link rel="stylesheet" href="/assets/theme.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/styles/atom-one-dark.min.css">
+    <style>
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Neutral palette (light default + dark) lives in /assets/theme.css */
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+    content: '';
+    display: block;
+    height: 3px;
+    background: linear-gradient(
+        to right,
+        #61BB46, #FDB827, #F5821F, #E03A3E, #963D97, #009DDC
+    );
+}
+
+a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--text);
+}
+
+.page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+header {
+    padding: 44px 0 0;
+    animation: fadeDown 0.7s ease both;
+}
+
+.wordmark {
+    font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', 'Monaco', 'Cascadia Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+.wordmark span {
+    color: var(--text-muted);
+    font-weight: 400;
+    font-size: 0.75em;
+    margin-left: 2px;
+}
+
+footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 0 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: fadeUp 0.55s ease 0.55s both;
+}
+
+footer a {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+footer a:hover {
+    color: var(--text);
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 680px) {
+    header {
+        padding: 32px 0 0;
+    }
+    footer {
+        flex-direction: column;
+        gap: 6px;
+        text-align: center;
+    }
+}
+
+@media (max-width: 400px) {
+    .page {
+        padding: 0 16px;
+    }
+}
+
+.post-header {
+    padding: 56px 0 32px;
+    animation: fadeUp 0.7s ease 0.1s both;
+}
+
+.post-title {
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--text);
+}
+
+.post-meta {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.post-date {
+    font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.post-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.post-tags .tag {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    letter-spacing: 0.01em;
+}
+
+.post-content {
+    padding-bottom: 56px;
+    animation: fadeUp 0.7s ease 0.2s both;
+}
+
+.post-content h1 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    margin: 48px 0 16px;
+    color: var(--text);
+}
+
+.post-content h2 {
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 40px 0 14px;
+    color: var(--text);
+}
+
+.post-content h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 32px 0 12px;
+    color: var(--text);
+}
+
+.post-content h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text-secondary);
+}
+
+.post-content p {
+    font-size: 1rem;
+    line-height: 1.72;
+    color: var(--text-secondary);
+    margin-bottom: 18px;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+}
+
+.post-content ul,
+.post-content ol {
+    margin: 0 0 18px 24px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    line-height: 1.72;
+}
+
+.post-content li {
+    margin-bottom: 6px;
+}
+
+.post-content li::marker {
+    color: var(--text-muted);
+}
+
+.post-content blockquote {
+    border-left: 3px solid var(--border-hover);
+    margin: 24px 0;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-radius: 0 8px 8px 0;
+}
+
+.post-content blockquote p {
+    color: var(--text-secondary);
+    font-style: italic;
+    margin-bottom: 0;
+}
+
+.post-content code {
+    font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
+    font-size: 0.88em;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2px 6px;
+    color: var(--text);
+}
+
+.post-content pre {
+    margin: 24px 0;
+    border-radius: 10px;
+    overflow-x: auto;
+    background: #282c34;
+    padding: 16px 18px;
+}
+
+.post-content pre code {
+    background: none;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: #abb2bf; /* atom-one-dark foreground — code blocks stay dark in both themes */
+}
+
+.post-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    margin: 24px 0;
+    display: block;
+}
+
+.post-content .image-caption {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -16px;
+    margin-bottom: 24px;
+    font-style: italic;
+}
+
+.post-content a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--border-hover);
+    transition: text-decoration-color 0.2s ease;
+}
+
+.post-content a:hover {
+    text-decoration-color: var(--text);
+}
+
+.post-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 0.92rem;
+}
+
+.post-content th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--text);
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.post-content td {
+    padding: 10px 14px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+}
+
+.post-content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+}
+
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a href="/blog/" class="wordmark">&larr; dropbrain<span>.studio/blog</span></a>
+        </header>
+
+        <div class="post-header">
+            <h1 class="post-title">Find the note by what it means</h1>
+            <div class="post-meta">
+                <span class="post-date">December 02, 2026</span>
+                <div class="post-tags"><span class="tag">mcp</span><span class="tag">claude-code</span><span class="tag">code-search</span><span class="tag">semantic-search</span><span class="tag">ollama</span><span class="tag">privacy</span><span class="tag">developer-tools</span></div>
+            </div>
+        </div>
+
+        <article class="post-content">
+<h1 id="find-the-note-by-what-it-means">Find the note by what it means</h1>
+<p>I write things down. A notes repo, a folder of architecture decision records (ADRs) in each project, a runbook here and there. All of it is markdown in git, on the same laptop as the code.</p>
+<p>My coding agents still miss it. An agent searches with the words it happens to have, and the note that answers it uses other words. Here&rsquo;s one from today. I searched the ADRs of one of my projects for a file holding &ldquo;agents&rdquo;, &ldquo;edit&rdquo; and &ldquo;checkout&rdquo;, and got no matches. The decision that answers the question exists. It talks about sessions that share one working tree, and two of my three words aren&rsquo;t in it.</p>
+<p>I had started to build a hosted knowledge service for this, with its own server and database. That was a lot of machinery for a few hundred markdown files that already sit on the machine, in repos my code search already indexes. What was missing was one more way to search them.</p>
+<h2 id="what-the-docs-search-is">What the docs search is</h2>
+<p><a href="https://github.com/mad01/thismoon/tree/main/services/csl">csl</a> is my local code search, a zoekt index over every git checkout on the machine, served to coding agents as an MCP server. I wrote about <a href="/blog/csl-local-mcp-for-code-search/">why it runs locally</a> and about <a href="/blog/csl-ask-let-the-small-model-read/">handing file reads to a small model</a>.</p>
+<p>The docs search adds two ways to search one list of markdown sources that you pick.</p>
+<p>The first goes by meaning. A small embedding model in a local Ollama turns each section of each listed file into a vector. Your question becomes a vector too, and the closest sections come back. The words don&rsquo;t have to match.</p>
+<p>The second goes by word. It&rsquo;s a normal csl search, kept to the same files, and it needs no model.</p>
+<p>Both work from the terminal and from an agent, and both run on the laptop. At search time the model sees only the question.</p>
+<h2 id="how-it-works">How it works</h2>
+<ol>
+<li>A source is a repo plus a list of paths inside it. <code>"."</code> means the whole repo. Paths are required, so nothing gets indexed by accident. csl takes only markdown that git tracks, never follows a symlink, and reads a repo&rsquo;s main checkout, never a linked worktree.</li>
+<li>Each file is cut at its headings into sections of at most 6,000 characters.</li>
+<li>Each section goes to <code>qwen3-embedding:0.6b</code> through Ollama with an 8,192-token window, and comes back as 1,024 numbers. The question gets an instruction in front of it (&ldquo;Given a web search query, retrieve relevant passages that answer the query&rdquo;). The documents get none.</li>
+<li>The vectors go into a local store, one per source. A build re-embeds only the files whose content changed. Each store records the model, the vector width, the chunker version and the model pin, so changing any of them rebuilds it. csl refuses a vector of all zeros, or one holding a value that isn&rsquo;t a number, since it would score the same against every question.</li>
+<li>A search embeds the question once and compares it with every stored section, in the calling process. Hits collapse per file, and each file shows its best three sections with their line ranges.</li>
+</ol>
+<p>The code side of csl uses a different model, a code-trained jina model that the csl docs list as about four times faster to index. That speed matters across a whole fleet of repos. For a few hundred notes it doesn&rsquo;t, and in my test the qwen3 model ranked prose a little better. The numbers are further down.</p>
+<h2 id="the-config">The config</h2>
+<p>It all lives under <code>semantic.docs</code> in <code>~/.config/csl/config.yaml</code>.</p>
+<pre><code class="language-yaml">semantic:
+  enabled: false        # the code semantic index stays off: lexical search plus docs only
+  docs:
+    enabled: true
+    embed_model: qwen3-embedding:0.6b
+    dim: 1024
+    model_sha256: 06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439
+    sources:
+      - repo: acme/notes
+        paths: [&quot;.&quot;]
+      - repo: acme/platform
+        paths: [docs/adr/]
+</code></pre>
+<ul>
+<li><code>semantic.enabled</code> is the code semantic index, a separate switch. I keep it off and use plain word search for code.</li>
+<li><code>docs.enabled</code> turns on the meaning search. Off, csl never calls the model and registers no MCP tool for it.</li>
+<li><code>sources</code> is the list, here a whole notes repo and the ADR folder of one project. Paths match letter case exactly.</li>
+<li><code>embed_model</code> and <code>dim</code> are the defaults, written out.</li>
+<li><code>model_sha256</code> pins the model file. The last section covers it. The file a plain <code>ollama pull</code> fetches today has this hash, so it passes.</li>
+</ul>
+<p>Then build and ask:</p>
+<pre><code class="language-sh">ollama pull qwen3-embedding:0.6b
+csl index --docs              # build, or bring up to date
+csl index --docs --status     # per source: files, chunks, pin and model
+csl semantic docs 'why did we pick postgres' --path docs/adr/
+csl search 'retention' --docs -o content
+csl doctor
+</code></pre>
+<p><code>csl semantic docs</code> takes <code>--limit</code> (default 10), <code>--repo</code>, <code>--path</code> and <code>--json</code>. <code>csl sync</code> runs the docs pass too, and only calls Ollama when a file needs embedding.</p>
+<p>The word search needs the source list and nothing else. It works with <code>docs.enabled: false</code>, so a machine that can&rsquo;t run the model still searches the same files, by word.</p>
+<h2 id="wiring-it-for-an-agent">Wiring it for an agent</h2>
+<p>Register csl&rsquo;s MCP server once:</p>
+<pre><code class="language-sh">claude mcp add --scope user csl -- csl mcp
+</code></pre>
+<p>Two tools carry the docs search:</p>
+<ul>
+<li><code>csl_docs_search</code> takes a question in plain words, plus optional <code>limit</code>, <code>repo</code> and <code>path</code>. It&rsquo;s registered only when the docs index is enabled and has at least one source.</li>
+<li><code>csl_search</code> with <code>docs: true</code> is the word search over the same sources.</li>
+</ul>
+<p><code>csl docs --claude-md</code> prints csl&rsquo;s rules block for an agent&rsquo;s instruction file, and since v0.42.0 that block names both tools. On top of it I added a few lines about notes in general:</p>
+<pre><code class="language-markdown">## Notes and decisions
+- A question in plain words about an earlier decision, rule or finding goes
+  to `csl_docs_search`.
+- Exact words, or a machine without the model: `csl_search` with
+  `docs: true`, same sources.
+- A note is a lead. Check it against the code before you act on it.
+- Cite the file and the line.
+- When nothing fits, say &quot;not found&quot;. Never answer from a note on another
+  subject.
+</code></pre>
+<p>The last line matters more than it looks. The meaning search always returns its closest sections, even when nothing in the sources answers the question.</p>
+<h2 id="proof">Proof</h2>
+<p>All of this ran on my laptop, an Apple Silicon Mac with Ollama 0.40.19.</p>
+<h3 id="the-build">The build</h3>
+<table>
+<thead>
+<tr>
+<th>what</th>
+<th>measured</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>sources</td>
+<td>3</td>
+</tr>
+<tr>
+<td>markdown files</td>
+<td>448</td>
+</tr>
+<tr>
+<td>sections</td>
+<td>4,383</td>
+</tr>
+<tr>
+<td>first build</td>
+<td>3 min 46 s</td>
+</tr>
+<tr>
+<td>rebuild, nothing changed</td>
+<td>0.15 s</td>
+</tr>
+<tr>
+<td>one search from the shell, model warm</td>
+<td>about 0.12 s</td>
+</tr>
+</tbody>
+</table>
+<h3 id="does-it-find-the-right-file">Does it find the right file?</h3>
+<p>I wrote 12 questions, each with one file I knew held the answer, over 420 markdown files. Then I ran them against a few setups.</p>
+<table>
+<thead>
+<tr>
+<th>setup</th>
+<th>right file first</th>
+<th>right file in top five</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>jina v2 base code (csl&rsquo;s code model), sections</td>
+<td>8 of 12</td>
+<td>10 of 12</td>
+</tr>
+<tr>
+<td><code>qwen3-embedding:0.6b</code>, sections</td>
+<td>9 of 12</td>
+<td>11 of 12</td>
+</tr>
+<tr>
+<td>the shipped docs search, same questions</td>
+<td>8 of 12</td>
+<td>11 of 12</td>
+</tr>
+</tbody>
+</table>
+<p>Twelve questions is thin. One question moves the first-place score by about 8 points, so the gap between the two models is one question in each column. The shipped search lost one first place against the test run, and with this few questions I can&rsquo;t tell that from noise. The top five holds up better. The right file was in it for 11 of 12 questions.</p>
+<p>I also tried embedding whole files with a 32k window instead of sections. Ollama 0.31.1 returned all-zero vectors at that window. So sections stayed, and so did the 8,192 window.</p>
+<h3 id="what-a-hit-looks-like">What a hit looks like</h3>
+<p>These come from the public thismoon repo, one of my sources. I trimmed the opening text under each section.</p>
+<pre><code>$ csl semantic docs 'why did we move away from seatbelt' --repo thismoon --limit 2
+mad01/thismoon/docs/adr/0028-sandbox-runtime-replaces-seatbelt.md score=0.44
+  1-11 0.44 ADR-0028: sandbox-runtime replaces hand-written seatbelt profiles
+  13-36 0.37 ADR-0028: sandbox-runtime replaces hand-written seatbelt profiles &gt; Context
+  36-93 0.32 ADR-0028: sandbox-runtime replaces hand-written seatbelt profiles &gt; Decision
+
+mad01/thismoon/docs/adr/0025-present-terminal-sessions-in-serve.md score=0.35
+  90-101 0.35 ADR-0025: present terminal sessions live in serve behind an opt-in switch &gt; Amendment (2026-10-25)
+  ...
+</code></pre>
+<p>That one is easy, since &ldquo;seatbelt&rdquo; is in the title. The harder one is the question from the top of this post:</p>
+<pre><code>$ csl search 'agents edit checkout' --docs --repo thismoon
+no matches
+
+$ csl semantic docs 'what happens when two agents edit the same checkout' --repo thismoon --limit 1
+mad01/thismoon/docs/adr/0014-loom-skill-only-worktree-coordination.md score=0.54
+  37-47 0.54 ADR-0014: worktree coordination is skill-only; git is the state store &gt; Consequences
+  9-18 0.44 ADR-0014: worktree coordination is skill-only; git is the state store &gt; Context
+  18-37 0.39 ADR-0014: worktree coordination is skill-only; git is the state store &gt; Decision
+</code></pre>
+<h3 id="the-word-search-stays-in-scope">The word search stays in scope</h3>
+<p>The word &ldquo;mise&rdquo; matches 584 files across every repo csl indexes on this machine. With <code>--docs</code> it matches 59, all markdown, all inside the listed sources. A word search over notes, without the code drowning it.</p>
+<h3 id="will-an-agent-use-it">Will an agent use it?</h3>
+<p>In the <a href="/blog/csl-ask-let-the-small-model-read/">csl_ask post</a>, a rule in the instruction file did nothing. The agent only changed course when the tools themselves pushed. Here a few lines were enough, at least for the first step. Before the docs search existed, my instruction file already sent questions about old decisions to csl and the notes repo. I started two fresh agents with no hint and asked each about an old decision. Both went straight to csl on the notes and cited file and line. They used the tools of that day, <code>csl_ask</code> and a file read. I haven&rsquo;t run the same check with the two docs tools yet.</p>
+<p>Two runs is a sample of two. My guess at the difference is habit. For a file read the agent already has its own read tool, and a rule has to beat it. For &ldquo;why did we decide this&rdquo; it has nothing, so the first rule that names a place wins. That&rsquo;s a guess, not a result.</p>
+<h2 id="what-to-expect">What to expect</h2>
+<p>It always answers. The meaning search returns its closest sections even when the answer isn&rsquo;t there. I asked the thismoon ADR folder for a parental leave policy, and an unrelated ADR came first at 0.29. The right files above scored 0.44 and 0.54. Three questions don&rsquo;t make a threshold, which is why the agent lines say to check the note and say &ldquo;not found&rdquo;.</p>
+<p>The top section is sometimes the title block. In the seatbelt hit, lines 1 to 11 are the title and its status lines, and the decision itself came third. Read the file, not just the first line.</p>
+<p>It reads main checkouts only. A note on a branch in a worktree won&rsquo;t show up until it lands and the main checkout is pulled.</p>
+<p>The two searches share a scope but not an index. Each reads its own, and a few files differ. The word search finds markdown that git doesn&rsquo;t track, and the docs index skips it. For files under most hidden folders it&rsquo;s the other way round. There&rsquo;s a full table in the <a href="https://github.com/mad01/thismoon/blob/main/services/csl/docs/semantic.md#word-search-over-the-same-sources">csl docs</a>.</p>
+<p>It&rsquo;s markdown only. A wiki or a PDF has to become markdown in git first.</p>
+<p>The first query after idle is slower. Ollama keeps the model loaded for 20 minutes after a request, and the next query after that pays a model load, a second or two by the csl docs.</p>
+<p>And the proof is thin. Twelve questions, two agent runs, one laptop. I use it to find leads, and I wouldn&rsquo;t quote a hit rate from it.</p>
+<h2 id="pinning-the-model">Pinning the model</h2>
+<p>A model name in Ollama is a label, and the file behind it can change. A tag moves upstream, another quantisation gets pulled under the same name, or a typo in the config loads some other model. Ollama never checks a file again once it&rsquo;s on disk. On most machines that&rsquo;s fine. On a machine where a model file must be reviewed before it runs, the name isn&rsquo;t enough.</p>
+<p>Set <code>model_sha256</code>, and csl checks the bytes itself. Before it embeds, it asks Ollama which file the name loads and hashes that file. It also reads Ollama&rsquo;s manifests for the name and requires exactly one weight file, since Ollama can load more model layers than the one it reports. It sends nothing to the model unless the hash matches the pin, and when it can&rsquo;t decide, it refuses. <code>csl doctor</code> shows the result on its <code>docs-model-pin</code> line. Hashing takes about a second, and csl caches the hash by path, size and modification time between full checks.</p>
+<p>csl publishes the file it was tested with as a release of the thismoon repo:</p>
+<table>
+<thead>
+<tr>
+<th>what</th>
+<th>value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>tag</td>
+<td><a href="https://github.com/mad01/thismoon/releases/tag/models/qwen3-embedding-0.6b-q8_0/v1"><code>models/qwen3-embedding-0.6b-q8_0/v1</code></a></td>
+</tr>
+<tr>
+<td>file</td>
+<td><code>Qwen3-Embedding-0.6B-Q8_0.gguf</code></td>
+</tr>
+<tr>
+<td>size</td>
+<td>639,150,592 bytes</td>
+</tr>
+<tr>
+<td>next to it</td>
+<td><code>SHA256SUMS</code>, <code>LICENSE</code> (Apache-2.0), <code>SOURCE.md</code></td>
+</tr>
+</tbody>
+</table>
+<p>I checked the hash against Qwen&rsquo;s own file in <code>Qwen/Qwen3-Embedding-0.6B-GGUF</code> on Hugging Face, and against the model layer Ollama&rsquo;s registry serves for <code>qwen3-embedding:0.6b</code>. Same size and same hash in all three. That&rsquo;s why a plain <code>ollama pull</code> passes the pin today. The release keeps the tested file in one place in case the tag moves.</p>
+<p>To load the release file instead, following the csl docs:</p>
+<pre><code class="language-sh">gh release download models/qwen3-embedding-0.6b-q8_0/v1 --repo mad01/thismoon --dir qwen3-q8
+cd qwen3-q8
+shasum -a 256 -c SHA256SUMS
+echo &quot;FROM $PWD/Qwen3-Embedding-0.6B-Q8_0.gguf&quot; &gt; Modelfile
+ollama create qwen3-embedding:0.6b -f Modelfile
+csl doctor          # the docs-model-pin line names the hash it computed
+csl index --docs    # re-embeds every store once, under the pin
+</code></pre>
+<p>The pin doesn&rsquo;t prove the weights are safe. It proves the file is the published one, and a few things are out of its reach. A replaced or hostile Ollama can name any file. Another process running as the same user can swap the file between the check and the embed. A local port that forwards to another machine runs the embeds where csl can&rsquo;t read the file. The pin needs Ollama on the same machine; with <code>ollama_url</code> on another host, a pin refuses every embed.</p>
+<p>Why this model? I also looked at Microsoft&rsquo;s <code>harrier-oss-v1-0.6b</code>, a model of the same size. Microsoft publishes it as safetensors only, with no GGUF file (the format Ollama loads), so a pin would have to match a file someone else converted. A bigger model costs build time and index size, and a few hundred notes don&rsquo;t need one.</p>
+<p>The docs index shipped in csl v0.41.0, the word search in v0.42.0 and the pin in v0.43.0.</p>
+<h2 id="try-it">Try it</h2>
+<p>List one notes repo or one ADR folder as a source and run <code>csl index --docs</code>. Then ask it something you know the answer to, in words the note doesn&rsquo;t use. The <a href="https://github.com/mad01/thismoon/blob/main/services/csl/docs/semantic.md">semantic search doc</a> has every key and flag, and the code is in <a href="https://github.com/mad01/thismoon">thismoon</a>.</p>
+        </article>
+
+        <footer>
+            <a href="/blog/">&larr; Back to blog</a>
+            <a href="/">dropbrain.studio</a>
+        </footer>
+    </div>
+
+    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post on the docs search in code-search-local (csl, part of github.com/mad01/thismoon). An opt-in semantic index over a configured list of markdown sources (a notes repo, architecture decision record folders), cut into sections by heading and embedded with qwen3-embedding:0.6b through a local Ollama, plus a lexical word search kept to the same sources. Covers the semantic.docs config, the CLI (csl index --docs, csl semantic docs, csl search --docs), the MCP tools (csl_docs_search, csl_search with docs: true), instruction-file lines for coding agents, measured build times, a 12-question retrieval test against a code embedding model, limits, and pinning the model file by SHA-256 against a published GitHub release.</section>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Find the note by what it means",
+    "datePublished": "2026-12-02",
+    "description": "csl now searches a chosen list of markdown notes and decision records by meaning, with a small embedding model in a local Ollama, and by word over the same files. The config, the agent wiring, a 12-question test, and how to pin the model file by hash.",
+    "author": {
+        "@type": "Organization",
+        "name": "dropbrain studio"
+    },
+    "url": "https://dropbrain.io/blog/csl-docs-search-notes-by-meaning/"
+}
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script defer src="/assets/theme.js"></script>
+</body>
+</html>
