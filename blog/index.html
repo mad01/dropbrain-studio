@@ -509,20 +509,29 @@ footer a:hover {
         <section aria-labelledby="latest-title">
             <div class="lead-bar">
                 <h1 id="latest-title">Latest posts</h1>
-                <a href="#all-posts">All 39 posts &darr;</a>
+                <a href="#all-posts">All 40 posts &darr;</a>
             </div>
             <div class="lead">
                 <article class="card card-main" style="animation-delay: 0.1s;">
                     
                     <div class="card-body">
-                        <div class="card-meta"><span class="meta-tag">security</span><time datetime="2026-11-14">Nov 14, 2026</time></div>
-                        <h2 class="card-title"><a href="/blog/osv-scanner-vs-deps/">I tested osv-scanner against my own dependency scanner</a></h2>
-                        <p class="card-desc">I ran Google&#x27;s osv-scanner over the same repos as deps, the small scanner I maintain. The findings overlapped on one package out of 25. Why that is, what each tool is for, and why I&#x27;m keeping mine.</p>
+                        <div class="card-meta"><span class="meta-tag">mcp</span><time datetime="2026-12-02">Dec 2, 2026</time></div>
+                        <h2 class="card-title"><a href="/blog/csl-docs-search-notes-by-meaning/">Find the note by what it means</a></h2>
+                        <p class="card-desc">csl now searches a chosen list of markdown notes and decision records by meaning, with a small embedding model in a local Ollama, and by word over the same files. The config, the agent wiring, a 12-question test, and how to pin the model file by hash.</p>
                         <span class="button" aria-hidden="true">Read more <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
                     </div>
                 </article>
                 <div class="lead-col lead-left">
                 <article class="card card-side" style="animation-delay: 0.18s;">
+                    
+                    <div class="card-body">
+                        <div class="card-meta"><span class="meta-tag">security</span><time datetime="2026-11-14">Nov 14, 2026</time></div>
+                        <h2 class="card-title"><a href="/blog/osv-scanner-vs-deps/">I tested osv-scanner against my own dependency scanner</a></h2>
+                        <p class="card-desc">I ran Google&#x27;s osv-scanner over the same repos as deps, the small scanner I maintain. The findings overlapped on one package out of 25. Why that is, what each tool is for, and why I&#x27;m keeping mine.</p>
+                        
+                    </div>
+                </article>
+                <article class="card card-side" style="animation-delay: 0.26s;">
                     
                     <div class="card-body">
                         <div class="card-meta"><span class="meta-tag">claude-code</span><time datetime="2026-11-11">Nov 11, 2026</time></div>
@@ -531,6 +540,8 @@ footer a:hover {
                         
                     </div>
                 </article>
+                </div>
+                <div class="lead-col lead-right">
                 <article class="card card-side" style="animation-delay: 0.26s;">
                     
                     <div class="card-body">
@@ -540,23 +551,12 @@ footer a:hover {
                         
                     </div>
                 </article>
-                </div>
-                <div class="lead-col lead-right">
-                <article class="card card-side" style="animation-delay: 0.26s;">
+                <article class="card card-side" style="animation-delay: 0.34s;">
                     
                     <div class="card-body">
                         <div class="card-meta"><span class="meta-tag">claude-code</span><time datetime="2026-06-03">Jun 3, 2026</time></div>
                         <h2 class="card-title"><a href="/blog/claude-md-living-system/">My CLAUDE.md is a living system, not a config file</a></h2>
                         <p class="card-desc">CLAUDE.md drifts: rules get ignored, go stale, or were never right. Instead of editing it by feel, I run a self-eval skill after each session that grades my rules and proposes the diff.</p>
-                        
-                    </div>
-                </article>
-                <article class="card card-side" style="animation-delay: 0.34s;">
-                    
-                    <div class="card-body">
-                        <div class="card-meta"><span class="meta-tag">mcp</span><time datetime="2026-04-16">Apr 16, 2026</time></div>
-                        <h2 class="card-title"><a href="/blog/csl-local-mcp-for-code-search/">Your code-search MCP shouldn&#x27;t leave your laptop</a></h2>
-                        <p class="card-desc">code-search-local (csl) is a zoekt-backed local code search CLI with a built-in MCP stdio server. No cloud, no auth, no vendor. Just a binary and your filesystem.</p>
                         
                     </div>
                 </article>
@@ -566,7 +566,7 @@ footer a:hover {
 
         <section class="archive" id="all-posts" aria-labelledby="archive-title">
             <h2 class="archive-title" id="archive-title">All posts</h2>
-            <p class="archive-count" id="post-count" aria-live="polite">39 posts</p>
+            <p class="archive-count" id="post-count" aria-live="polite">40 posts</p>
 
             <div class="controls" id="post-controls" hidden>
                 <label class="control">
@@ -574,24 +574,24 @@ footer a:hover {
                     <select id="filter-tag">
                         <option value="">All tags</option>
                         <option value="python">python (10)</option>
-                        <option value="claude-code">claude-code (6)</option>
-                        <option value="developer-tools">developer-tools (6)</option>
+                        <option value="claude-code">claude-code (7)</option>
+                        <option value="developer-tools">developer-tools (7)</option>
                         <option value="docker">docker (6)</option>
+                        <option value="mcp">mcp (6)</option>
                         <option value="testing">testing (6)</option>
                         <option value="go">go (5)</option>
-                        <option value="mcp">mcp (5)</option>
                         <option value="ios">ios (4)</option>
                         <option value="aws">aws (3)</option>
+                        <option value="code-search">code-search (3)</option>
+                        <option value="privacy">privacy (3)</option>
                         <option value="ai">ai (2)</option>
                         <option value="backup">backup (2)</option>
                         <option value="bash">bash (2)</option>
-                        <option value="code-search">code-search (2)</option>
                         <option value="concurrency">concurrency (2)</option>
                         <option value="health">health (2)</option>
                         <option value="jenkins">jenkins (2)</option>
                         <option value="macos">macos (2)</option>
                         <option value="migraine">migraine (2)</option>
-                        <option value="privacy">privacy (2)</option>
                         <option value="productivity">productivity (2)</option>
                         <option value="security">security (2)</option>
                         <option value="selenium">selenium (2)</option>
@@ -621,6 +621,12 @@ footer a:hover {
                 <span>Title</span><span>Description</span><span class="cell-tags">Tags</span><span>Date</span>
             </div>
             <div id="post-rows">
+                <a class="row" href="/blog/csl-docs-search-notes-by-meaning/" data-date="2026-12-02" data-tags="mcp|claude-code|code-search|semantic-search|ollama|privacy|developer-tools" data-search="find the note by what it means csl now searches a chosen list of markdown notes and decision records by meaning, with a small embedding model in a local ollama, and by word over the same files. the config, the agent wiring, a 12-question test, and how to pin the model file by hash. mcp claude-code code-search semantic-search ollama privacy developer-tools">
+                    <span class="cell cell-title">Find the note by what it means</span>
+                    <span class="cell cell-desc">csl now searches a chosen list of markdown notes and decision records by meaning, with a small embedding model in a local Ollama, and by word over the same files. The config, the agent wiring, a 12-question test, and how to pin the model file by hash.</span>
+                    <span class="cell cell-tags">mcp, claude-code</span>
+                    <time class="cell cell-date" datetime="2026-12-02">Dec 2, 2026</time>
+                </a>
                 <a class="row" href="/blog/osv-scanner-vs-deps/" data-date="2026-11-14" data-tags="security|supply-chain|go|developer-tools|mcp" data-search="i tested osv-scanner against my own dependency scanner i ran google&#x27;s osv-scanner over the same repos as deps, the small scanner i maintain. the findings overlapped on one package out of 25. why that is, what each tool is for, and why i&#x27;m keeping mine. security supply-chain go developer-tools mcp">
                     <span class="cell cell-title">I tested osv-scanner against my own dependency scanner</span>
                     <span class="cell cell-desc">I ran Google&#x27;s osv-scanner over the same repos as deps, the small scanner I maintain. The findings overlapped on one package out of 25. Why that is, what each tool is for, and why I&#x27;m keeping mine.</span>
