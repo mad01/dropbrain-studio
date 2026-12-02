@@ -94,8 +94,8 @@ Two tools carry the docs search:
 
 ```markdown
 ## Notes and decisions
-- A question in plain words about an earlier decision, rule or finding goes
-  to `csl_docs_search`.
+- A question about what was decided, chosen or looked into before is a
+  question for the notes. Its first search is `csl_docs_search`.
 - Exact words, or a machine without the model: `csl_search` with
   `docs: true`, same sources.
 - A note is a lead. Check it against the code before you act on it.
@@ -170,9 +170,13 @@ The word "mise" matches 584 files across every repo csl indexes on this machine.
 
 ### Will an agent use it?
 
-In the [csl_ask post](/blog/csl-ask-let-the-small-model-read/), a rule in the instruction file did nothing. The agent only changed course when the tools themselves pushed. Here a few lines were enough, at least for the first step. Before the docs search existed, my instruction file already sent questions about old decisions to csl and the notes repo. I started two fresh agents with no hint and asked each about an old decision. Both went straight to csl on the notes and cited file and line. They used the tools of that day, `csl_ask` and a file read. I haven't run the same check with the two docs tools yet.
+In the [csl_ask post](/blog/csl-ask-let-the-small-model-read/), a rule in the instruction file did nothing. The agent only changed course when the tools themselves pushed. Here a rule worked, on the second try.
 
-Two runs is a sample of two. My guess at the difference is habit. For a file read the agent already has its own read tool, and a rule has to beat it. For "why did we decide this" it has nothing, so the first rule that names a place wins. That's a guess, not a result.
+My first wording named the tool: find a note with `csl_docs_search` when the tool is there. I started two fresh agents with no hint and asked each about an old decision. Both could quote the line and both had the tool. Both opened with a plain code search anyway. Asked why, they said a question like "which one did I settle on" didn't read to them as "find a note".
+
+The second wording names the situation, as in the lines above. A question about what I decided, chose or looked into before is a question for the notes, and its first search is the docs search. I asked the same two questions of two new agents. Both loaded the tool, searched by meaning first, and cited file and line.
+
+That's four runs, so it's a reading and not a result. What I take from it is that a rule has to name the moment it applies. The agent matches on the question in front of it, not on a tool's name.
 
 ## What to expect
 
