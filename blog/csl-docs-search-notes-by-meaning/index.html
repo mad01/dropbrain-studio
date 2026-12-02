@@ -405,8 +405,8 @@ csl doctor
 </ul>
 <p><code>csl docs --claude-md</code> prints csl&rsquo;s rules block for an agent&rsquo;s instruction file, and since v0.42.0 that block names both tools. On top of it I added a few lines about notes in general:</p>
 <pre><code class="language-markdown">## Notes and decisions
-- A question in plain words about an earlier decision, rule or finding goes
-  to `csl_docs_search`.
+- A question about what was decided, chosen or looked into before is a
+  question for the notes. Its first search is `csl_docs_search`.
 - Exact words, or a machine without the model: `csl_search` with
   `docs: true`, same sources.
 - A note is a lead. Check it against the code before you act on it.
@@ -507,8 +507,10 @@ mad01/thismoon/docs/adr/0014-loom-skill-only-worktree-coordination.md score=0.54
 <h3 id="the-word-search-stays-in-scope">The word search stays in scope</h3>
 <p>The word &ldquo;mise&rdquo; matches 584 files across every repo csl indexes on this machine. With <code>--docs</code> it matches 59, all markdown, all inside the listed sources. A word search over notes, without the code drowning it.</p>
 <h3 id="will-an-agent-use-it">Will an agent use it?</h3>
-<p>In the <a href="/blog/csl-ask-let-the-small-model-read/">csl_ask post</a>, a rule in the instruction file did nothing. The agent only changed course when the tools themselves pushed. Here a few lines were enough, at least for the first step. Before the docs search existed, my instruction file already sent questions about old decisions to csl and the notes repo. I started two fresh agents with no hint and asked each about an old decision. Both went straight to csl on the notes and cited file and line. They used the tools of that day, <code>csl_ask</code> and a file read. I haven&rsquo;t run the same check with the two docs tools yet.</p>
-<p>Two runs is a sample of two. My guess at the difference is habit. For a file read the agent already has its own read tool, and a rule has to beat it. For &ldquo;why did we decide this&rdquo; it has nothing, so the first rule that names a place wins. That&rsquo;s a guess, not a result.</p>
+<p>In the <a href="/blog/csl-ask-let-the-small-model-read/">csl_ask post</a>, a rule in the instruction file did nothing. The agent only changed course when the tools themselves pushed. Here a rule worked, on the second try.</p>
+<p>My first wording named the tool: find a note with <code>csl_docs_search</code> when the tool is there. I started two fresh agents with no hint and asked each about an old decision. Both could quote the line and both had the tool. Both opened with a plain code search anyway. Asked why, they said a question like &ldquo;which one did I settle on&rdquo; didn&rsquo;t read to them as &ldquo;find a note&rdquo;.</p>
+<p>The second wording names the situation, as in the lines above. A question about what I decided, chose or looked into before is a question for the notes, and its first search is the docs search. I asked the same two questions of two new agents. Both loaded the tool, searched by meaning first, and cited file and line.</p>
+<p>That&rsquo;s four runs, so it&rsquo;s a reading and not a result. What I take from it is that a rule has to name the moment it applies. The agent matches on the question in front of it, not on a tool&rsquo;s name.</p>
 <h2 id="what-to-expect">What to expect</h2>
 <p>It always answers. The meaning search returns its closest sections even when the answer isn&rsquo;t there. I asked the thismoon ADR folder for a parental leave policy, and an unrelated ADR came first at 0.29. The right files above scored 0.44 and 0.54. Three questions don&rsquo;t make a threshold, which is why the agent lines say to check the note and say &ldquo;not found&rdquo;.</p>
 <p>The top section is sometimes the title block. In the seatbelt hit, lines 1 to 11 are the title and its status lines, and the decision itself came third. Read the file, not just the first line.</p>
