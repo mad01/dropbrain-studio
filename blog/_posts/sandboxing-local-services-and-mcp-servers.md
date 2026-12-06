@@ -2,185 +2,110 @@
 title: "A local MCP server runs as you"
 date: 2026-11-11
 slug: sandboxing-local-services-and-mcp-servers
-description: "Claude Code's sandbox covers shell commands only, so a local MCP server or web service runs with your full access. How I confine mine with Anthropic's sandbox runtime, one access manifest per process, and a small tool that renders and checks the policy."
+description: "Claude Code's sandbox covers shell commands, so a local MCP server or web service runs with your full access. I moved mine onto Anthropic's sandbox runtime, with one access manifest per process."
 tags: claude-code, mcp, sandboxing, security, macos, developer-tools
-ai_context: "Blog post on sandboxing local MCP servers and local web services on macOS with Anthropic's open source sandbox runtime (srt, npm @anthropic-ai/sandbox-runtime, a beta research preview at version 0.0.81). Describes the setup in github.com/mad01/thismoon: one access manifest per process (spec.access in service-info.yaml or a standalone access.yaml) as the source of truth, the srtspec tool that renders manifests to srt settings JSON, checks them for drift in CI, launches processes (srtspec run, installed as srt-run) and explains the effective policy, a machine-local layer that may only widen access, a watcher that turns kernel sandbox denials into notifications, and a three-outcome triage routine. Includes a worked example with real command output: a denied file read, a denied network call, widening the manifest, and verifying. States the limits: srt is a 0.0.x preview, some processes stay unsandboxed, denial reporting is lossy."
+ai_context: "Blog post on confining local MCP servers and local web services on macOS with Anthropic's open source sandbox runtime (srt, version 0.0.81, a beta research preview). It tells how the author replaced hand-written seatbelt profiles and a home-made denial watcher with srt across both of their Macs in October 2026, and the problems hit on the way: a watcher bug under bash 3.2, a temp directory srt never creates, settings files a sandboxed process could rewrite, rejected wildcard hosts, git and symlink reads, and proxy refusals that look different from kernel refusals. It describes the setup now in github.com/mad01/thismoon: one access manifest per process (spec.access in service-info.yaml or a standalone access.yaml), the srtspec tool that renders manifests to srt settings, fails CI on drift, launches processes (installed as srt-run) and explains the effective policy, a machine-local layer that may only widen access, and a watcher that records denials in a ledger. A worked example shows real output: a denied file read, a denied request, a drift check, widening, and the guard messages. It states the limits: srt is a 0.0.x preview, denial reporting is lossy, two features stopped working under the sandbox, and one service keeps Apple Events on."
 ---
 
 # A local MCP server runs as you
 
-I run about a dozen small processes beside my coding agent. Some are Model Context Protocol (MCP) servers the agent spawns. The rest are local web services on loopback ports. Every one of them starts as me. It can read `~/.ssh`, my cloud credentials and every repo on the disk, and it can open a connection to any host.
+A local MCP server is a process on your machine, and it runs as you. Claude Code's [sandbox](https://code.claude.com/docs/en/sandboxing.md) wraps the shell commands the agent runs. It does not wrap the MCP servers the agent talks to, or the small web services running next to it, so each of those can read your home directory and call any host unless something else stops it.
 
-I had assumed the agent's sandbox covered this. It doesn't. The Claude Code docs say it in one line: ["The sandbox covers shell commands only. Claude's file tools, MCP servers, and hooks run outside it."](https://code.claude.com/docs/en/sandboxing.md) So the sandbox stops a bad `curl` in a shell command, and does nothing about the MCP server that pulled in a poisoned dependency last week.
+I already had something else. It was a set of hand-written macOS seatbelt profiles, launched through `sandbox-exec`, plus a home-made watcher called sandbox-watch that read kernel denials and told me about them. In October I decided to drop both for Anthropic's open source [sandbox runtime](https://github.com/anthropics/sandbox-runtime), srt. My reason, as I typed it when I started: we want better watch feedback than we have in our own tooling, and I think leaning on this is better as this is maintained more and I spend less on this myself. It had to work on both my Macs, the personal one and the one with my work profile.
 
-Most of my servers are my own code, but their dependencies aren't. One wraps a Python engine from PyPI, and another is a third-party binary. That is the risk I wanted to contain: a compromised package reads a secret and sends it somewhere.
+## Moving the processes onto srt
 
-## The piece that already exists
+The first day went to the MCP servers and the tools around them. Each process got one JSON settings file. A new launcher, `srt-run`, starts the process under srt and tags every denial with the process label. The watcher uses that label to say which process was refused. I also wanted denials to keep going to my local event log service, the way they did before.
 
-Anthropic published the sandbox Claude Code uses for its shell as a separate tool, the [sandbox runtime](https://github.com/anthropics/sandbox-runtime) (srt). Its README says it can sandbox "agents, local MCP servers, bash commands and arbitrary processes". On macOS it generates a seatbelt profile from a short JSON settings file and runs your command under it. Network traffic goes through a local proxy that lets through only the hosts you list. The [engineering post](https://www.anthropic.com/engineering/claude-code-sandboxing) explains why you need both halves. Without network isolation a compromised process can send your SSH keys out, and without filesystem isolation it can escape the sandbox and reach the network anyway.
+The smoke tests turned up a bug in the old watcher, not the new one. I had believed it worked. Under the bash 3.2 that ships with macOS, `read -t` reports a timeout the same way it reports end of stream, so the loop thought `log stream` had ended, restarted it on every tick, and missed most of the denials it was there to catch. A FIFO fixed it. Small bug.
 
-The host filter is why I switched. I used to write seatbelt profiles by hand, and seatbelt can't filter by hostname. "HTTPS to GitHub" came out as "port 443 to anywhere", which is no protection against a leak.
+srt 0.0.81 had its own surprises. It sets the child's `TMPDIR` to `/tmp/claude` but never creates that directory. The first sandboxed tool to write a temp file died:
 
-Now the part I should be honest about. Its README calls srt a "Beta Research Preview" and says the configuration format may change. I pin version 0.0.81. I build a security boundary on a 0.0.x tool, and I treat it that way. The version is pinned exactly, and a bump means running every sandboxed process again and reading what it gets denied.
-
-## What I built on top
-
-srt gives you one command and one JSON file. With a dozen processes on two machines, I needed more around it.
-
-1. One access manifest per process. A short YAML block beside the code says what the process may reach. It is the source of truth.
-2. Settings rendered from the manifest. A small Go tool, [srtspec](https://github.com/mad01/thismoon/tree/main/tools/srtspec), turns the manifest into the JSON srt reads. Nobody edits the JSON. Continuous integration (CI) renders every manifest again and fails on any difference.
-3. One launcher. Every sandboxed process starts through `srt-run`, a shim over `srtspec run`. There is one launch path to reason about.
-4. A machine-local layer that may only widen. One machine sometimes needs one more path or host. That goes in a file on that machine, and the launcher refuses the file if it does anything but add.
-5. A watcher. It reads the kernel's sandbox denials from the system log and turns them into a notification and a ledger line with the process's label.
-
-Here is a real manifest, for my local event log service. It listens on a port, reads its own binary, and writes its own data directory.
-
-```yaml
-spec:
-  access:
-    sandbox: srt
-    workdir: ~/.local/share/events
-    listen: 7430
-    reads: [~/code/bin, workdir]
-    writes: [workdir, temp]
+```
+create temp file: open /tmp/claude/humanizer-....md: no such file or directory
 ```
 
-Every render starts from the same floor. Reads of the whole home directory are denied, writes go to temp only, and no host is allowed. A manifest carves back what its process needs. I can review those five lines in seconds. The six lists of JSON they render to take longer, and they don't say why an entry is there.
+The launcher now sets `CLAUDE_CODE_TMPDIR` and creates it before the child starts.
 
-## One process, start to finish
+The settings files were worse. A settings file inside the sandbox's own write area can be rewritten by the process it confines, which widens the next launch. Putting `denyWrite` on a symlink didn't help either. That protects the target only, and the link itself could still be swapped: `mv` over it, `ln -sf`, and `unlink` all succeeded. So every settings file moved into one directory that sits outside every write allow list.
 
-You need srt (`npm install -g @anthropic-ai/sandbox-runtime`) and srtspec (`go install github.com/mad01/thismoon/tools/srtspec/cmd/srtspec@latest`). srtspec is my tool, not Anthropic's. Without it, write the JSON by hand and run `srt --settings <file> -- <command>`. The idea is the same.
+Then a pile of smaller ones. srt rejects `*` and `*:443` in `allowedDomains`, so a wrapper that needs a host only one machine has now passes it in `SRT_RUN_ALLOW_DOMAINS`, and the launcher merges it in. git died with `fatal: unable to access ~/.gitconfig: Operation not permitted` under a read deny on home. The services that hit it got `GIT_CONFIG_GLOBAL=/dev/null`. Seatbelt checks the resolved path, so for a linked dotfile, `allowRead` has to name the symlink's target too.
 
-Start with a manifest that allows almost nothing. Save it as `access.yaml`.
+A blocked host does not look like a blocked file. srt routes network traffic through a proxy, and a refused host comes back as `CONNECT tunnel failed, response 403`, never `Operation not permitted`. Denial detection has to match both. CI caught one more on the first run: the watcher used `base64 -D`, which exists on macOS and not on the Linux runner, so it became `-d`.
 
-```yaml
-sandbox: srt
-label: demo
-reads: [~/code/bin]
-writes: [temp]
+Next came the Go services that run under a service manager. I asked what it would take to put them under srt too, because even if go packages feel less risk I would still want srt for them. Five local services moved that afternoon, all of them loopback only, each with its own read and write sets and its settings shipped beside the recipe that installs it. Two features stopped working under the sandbox: a recall judge in one service, and terminal sessions in present, which serves my briefing pages.
+
+## One access manifest per service
+
+By then each service had a JSON file in srt's format. Nothing more. I wondered if we could build a simpler manifest, one that defines the access each service needs and lives in that service's own directory, so the expectation of host or public access sits close to the code. We want the option to give a default spec and then have the ability as a user to expand it.
+
+That became `spec.access`. It sits in each component's `service-info.yaml`, or in a standalone `access.yaml` for things that have no service file. A small Go tool, `srtspec`, renders it. The output is srt settings JSON. CI fails when the rendered file and the manifest drift apart. On each machine, a local layer can add access on top of the default, and the launcher refuses a layer that tries to take any away. Three more services moved onto manifests the same day, and the watcher learned to rotate its denial ledger and collapse repeated ignored lines.
+
+I also asked whether running srt's parent process under bun instead of node would use less memory. My first answer was "leave as is for now". Later that day I changed my mind. With bun installed, the srt parent dropped from about 83 MB to about 48 MB resident.
+
+The next morning I looked at where all this lived. Part of it was in my private machine config, and if I have it private it has less value. So the launcher and the explanation moved into [thismoon](https://github.com/mad01/thismoon), the public repo, with company and internal DNS names kept out. That turned into a decision record, a walkthrough with an example, a line in the README saying the fleet runs sandboxed, and `srtspec verify` as one drift gate. The shell launcher also had a lot of nested bash `if`s. `srtspec run` replaced it, so the widening rules exist once, in Go. Three days later `verify` started failing any service that registers without `spec.access`. The last piece, the `srt-run` command itself, moved from private config into the srtspec recipe in thismoon in November.
+
+When I wrote this, `srtspec verify .` in thismoon reported seven services: brain-serve, deps, events, moondb, present-serve, speak-web and status, each rendered from its `service-info.yaml`. The two MCP servers wrapped in the public repo are humanizer and present.
+
+## A denial, start to finish
+
+For this post I ran a demo process with a tight manifest and its settings at `~/.config/srt/demo.json`. I asked it to read the first line of the thismoon README with `head`, then fetch a page with `curl`. Both were refused:
+
 ```
-
-Render it into the directory the launcher reads from.
-
-```bash
-srtspec render access.yaml -o ~/.config/srt/demo.json
-```
-
-Now launch something through it. I use `head` and `curl` here so the output is short. Your server's binary goes in the same place.
-
-```bash
-$ srtspec run ~/.config/srt/demo.json -- head -1 ~/code/src/github.com/mad01/thismoon/README.md
 srt-run: demo runtime bun
 head: /Users/me/code/src/github.com/mad01/thismoon/README.md: Operation not permitted
-
-$ srtspec run ~/.config/srt/demo.json -- curl -sS -o /dev/null -w '%{http_code}\n' https://example.com
 srt-run: demo runtime bun
 curl: (56) CONNECT tunnel failed, response 403
 ```
 
-Both fail closed. The kernel refuses the file read, and srt's proxy refuses the request. On my machine the watcher wrote this to its ledger:
+Two refusals. The file read is the kernel's. The request is the proxy's 403. The watcher wrote these lines to its ledger:
 
 ```
-2026-11-11 10:11:02  ALERT  demo · head(42359) · file-read-data · /Users/me/code/src/github.com/mad01/thismoon/README.md
+2026-11-14 10:11:02	IGNORED	demo · head(42359) · sysctl-read · kern.iossupportversion	ignore-list
+2026-11-14 10:11:02	ALERT	demo · head(42359) · file-read-data · /Users/me/code/src/github.com/mad01/thismoon/README.md
+2026-11-14 10:11:02	IGNORED	demo · curl(42370) · mach-lookup · com.apple.diagnosticd	ignore-list
+2026-11-14 10:11:02	ALERT	demo · curl(42370) · file-read-data · /Users/me/Library/Preferences/ByHost/.GlobalPreferences.<id>.plist
+2026-11-14 10:11:02	ALERT	demo · curl(42370) · file-read-data · /Users/me/Library/Preferences/.GlobalPreferences.plist
+2026-11-14 10:11:02	ALERT	demo · curl(42370) · file-read-data · /Users/me/Library/Preferences/.GlobalPreferences_m.plist
+2026-11-14 10:11:02	ALERT	demo · curl(42370) · mach-lookup · com.apple.SystemConfiguration.configd
 ```
 
-That line is the whole point of the label. The launcher starts the command as `env SRT_RUN=demo ...`, srt tags each deny rule with the command, and the watcher decodes the label back out. Without my watcher you can see the raw line yourself:
+The README line is the one I wanted to see. The rest is what a plain `curl` touches on its way out: three preference files under `~/Library` and a configd lookup. Noise that is known goes on the ignore list and shows up as `IGNORED`. Anything new comes up as `ALERT` until I decide what it is. If you watch denials by hand, call `/usr/bin/log stream`. Bare `log` is a zsh builtin, and it fails.
 
-```bash
-/usr/bin/log stream --predicate 'eventMessage CONTAINS "deny(1)"'
-```
-
-Say the process really needs that file and that host. Widen the manifest by exactly those two things.
-
-```yaml
-sandbox: srt
-label: demo
-egress: [example.com]
-reads:
-  - ~/code/bin
-  - ~/code/src/github.com/mad01/thismoon/README.md
-writes: [temp]
-```
-
-Before rendering, `srtspec check access.yaml ~/.config/srt/demo.json` exits 1 with a diff and the line `drifted from access.yaml; run srtspec render`. CI catches a manifest change without its render the same way. Render again, and the same two commands print the first line of the file and `200`. A request to `example.org` still gets the 403.
-
-Then ask what a launch gets. I added a local layer file and one host from the environment to show where each entry comes from.
+Then I widened the manifest to allow the README and example.com, without rendering. The drift check caught it, and passed again after a render:
 
 ```
-$ SRT_RUN_ALLOW_DOMAINS=api.example.net srtspec explain demo
-srt policy for demo
-  base   ~/.config/srt/demo.json
-  local  ~/.config/srt/demo.local.json
-  env    SRT_RUN_ALLOW_DOMAINS=api.example.net
-
-filesystem.allowRead    ~/code/bin                                      base
-filesystem.allowRead    ~/code/src/github.com/mad01/thismoon/README.md  base
-filesystem.allowRead    ~/notes                                         local
-filesystem.allowWrite   /private/tmp                                    base
-filesystem.allowWrite   /private/var/folders                            base
-filesystem.denyRead     ~                                               base
-filesystem.denyWrite    (empty)                                         base
-network.allowedDomains  example.com                                     base
-network.allowedDomains  api.example.net                                 env
-network.deniedDomains   (empty)                                         base
+srtspec: demo.json drifted from access.yaml; run srtspec render
+check exit 1
+ok: demo.json matches access.yaml
+check exit 0
 ```
 
-The local layer can't take a deny away. I put `"allowRead": ["~"]` in it, and the answer was `srt-run refuses to launch demo` with the reason `would lift the ~ deny`. The renderer has the same kind of guard. An `egress` of `*` fails with `a bare * allows every host; name the hosts`, and a misspelled field is an error. A typo can't quietly drop a rule.
+After the widening, `head -1` printed `<p align="center">`, the README's first line. `curl` to example.com printed `200`. `curl` to example.org still got `CONNECT tunnel failed, response 403`, printed `000`, and exited 56, because only the one host was added.
 
-## Wiring an MCP server
+`srtspec explain demo` shows the policy a launch will actually get. I ran it with a machine-local layer and `SRT_RUN_ALLOW_DOMAINS=api.example.net` set. It prints each rule with where it came from: base, local or env. So `~/notes` shows as coming from the local layer and `api.example.net` from the environment.
 
-An MCP registration can't express the whole launch, so each server gets a small wrapper script. The end of the one I use for the GitHub MCP server, trimmed:
+Then the guards. A local layer that tries to deny something, or to open the whole home directory, is refused at launch:
 
-```bash
-token="$(gh auth token --hostname "$host")"
-
-cd /
-exec /usr/bin/env -i "${env_allow[@]}" \
-  "$HOME/code/bin/srt-run" "$settings" "$server" "${args[@]}"
+```
+srtspec: srt-run refuses to launch demo: .../.config/srt/demo.local.json: filesystem.denyRead is not allowed; the layer may only widen; filesystem.allowRead "~" would lift the ~ deny; filesystem.allowRead "~" would remove the deny on ~
 ```
 
-Each line is there for a reason.
+A manifest with a bare wildcard host, or a typo in a field name, fails before it renders:
 
-- The token is resolved outside the sandbox, so the server never needs the keychain.
-- `env -i` rebuilds the environment from an allow-list. The sandbox doesn't filter environment variables, so this is where shell secrets stay out.
-- `cd /` is there because the client spawns the server from the session's directory. If that directory is read-denied, the process fails before `main` runs.
+```
+srtspec: bad.yaml: access: egress "*": a bare * allows every host; name the hosts
+srtspec: bad.yaml: access: access: line 3: unknown field "reed"
+```
 
-The MCP registration then points at the wrapper and not at the binary.
+## Limits
 
-## When something is denied
+srt is a 0.0.x "Beta Research Preview". The config format may change.
 
-A denial has three possible meanings, and I decide which one before touching anything.
+The ledger is lossy. The kernel throttles denial reports per executable and deduplicates them per operation and target, so repeats never reach the watcher. The last check after the first migration showed 33 `IGNORED` and 0 `ALERT`, and I read that with this in mind.
 
-Real breakage: the tool fails and the path is one it needs. I add the narrowest allow to the manifest, render, and restart the process.
+Two features are still off under the sandbox: the recall judge, and present's terminal sessions. present also keeps `allowAppleEvents: true` so it can open URLs as before. The srt docs warn that this lets the sandbox launch other apps, and those apps run unsandboxed, which is a hole I chose to keep for parity with how present worked before. Handing URL opening to a separate opener tool, so present can drop that flag, is a follow-up I have not done.
 
-Expected noise: the tool works and the denial is a library probing. My `curl` run above also tried to read three preference files under `~/Library` that it didn't need. Those get a line in the watcher's ignore list, with a comment saying why.
+A host that only one machine needs lives in the launch wrapper, outside the manifest, so the manifest is not the whole story for that service. At the time of the first migration, the speech engine's install step also bypassed `srt-run`, so its local widening layer never got merged. A hook that renders the local layer from my machine config is deferred until I have a real need for it.
 
-A sign of compromise: a read of `~/.ssh`, or a network attempt from a process with no allowed hosts, most of all right after a version bump. I don't allow it and I don't silence it. I diff the dependencies against the previous pins.
-
-The rule under all three: never allow or silence a denial I can't explain.
-
-## What stays outside
-
-Seven services and two MCP servers in the public repo launch this way, and my private config repo wires a few more. Not everything is in.
-
-- My code search service pulls repos over SSH. The proxy can't carry that, and SSH needs the keys the sandbox exists to keep out. Its manifest says `sandbox: none` and why.
-- The code search and task-state MCP servers are my own code and run unsandboxed. That is trust, not containment.
-- The text-to-speech engine needs graphics access that srt has no setting for. It keeps a hand-written seatbelt profile.
-- Claude Code's own shell sandbox is off on my machines. It broke too much of my tooling.
-
-And these are the limits I live with:
-
-- Denial reporting is lossy. macOS reports a denial once and throttles a binary that keeps violating, so the ledger is a signal and not an audit trail. Enforcement doesn't depend on the report.
-- A process that may read source can read a token someone left in a YAML file. The nested denies cover `.env` and key files only. I accept that because the hosts are pinned.
-- Go binaries need a weaker network setting to verify TLS certificates. The srt README warns that it opens a possible leak path.
-- Each sandboxed process costs one extra srt process beside it, about 48 MB under bun in my measurement.
-
-## What I would do differently
-
-I would write the manifest first. I started with hand-written settings files, and review only became easy once the YAML existed.
-
-I would put the launcher in one binary from the start. For a short while the widen-only rules lived twice, as jq in a shell launcher and as Go in the tool that explains the policy. Two copies of a security rule is one too many, so the launcher became a shim over the Go code.
-
-One wart is still there. A host that differs per machine comes from the wrapper at launch, so the egress policy lives in two places: the manifest and the wrapper. A wrapper change is a policy change and has to be reviewed like one.
-
-The tool, the manifests and the full walkthrough are in [thismoon](https://github.com/mad01/thismoon), under `tools/srtspec` and [`docs/SANDBOXING.md`](https://github.com/mad01/thismoon/blob/main/docs/SANDBOXING.md). The decision records beside it say why each piece is there.
+The code is in [thismoon](https://github.com/mad01/thismoon). The tool lives under [tools/srtspec](https://github.com/mad01/thismoon/tree/main/tools/srtspec), the walkthrough is [docs/SANDBOXING.md](https://github.com/mad01/thismoon/blob/main/docs/SANDBOXING.md), and decision records 0027 (the access manifest as source of truth) and 0028 (the sandbox runtime replaces seatbelt) are in `docs/adr/`. Anthropic's own [post on Claude Code sandboxing](https://www.anthropic.com/engineering/claude-code-sandboxing) covers their side of it.

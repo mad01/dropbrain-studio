@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Find the note by what it means — dropbrain blog</title>
-    <meta name="description" content="csl now searches a chosen list of markdown notes and decision records by meaning, with a small embedding model in a local Ollama, and by word over the same files. The config, the agent wiring, a 12-question test, and how to pin the model file by hash.">
+    <meta name="description" content="I stopped building a hosted knowledge service and gave csl a local meaning search over a chosen list of markdown notes and decision records, plus a word search over the same files. How it was tested, built and pinned.">
     <meta property="og:title" content="Find the note by what it means">
-    <meta property="og:description" content="csl now searches a chosen list of markdown notes and decision records by meaning, with a small embedding model in a local Ollama, and by word over the same files. The config, the agent wiring, a 12-question test, and how to pin the model file by hash.">
+    <meta property="og:description" content="I stopped building a hosted knowledge service and gave csl a local meaning search over a chosen list of markdown notes and decision records, plus a word search over the same files. How it was tested, built and pinned.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://dropbrain.io/blog/csl-docs-search-notes-by-meaning/">
     
@@ -344,226 +344,62 @@ footer a:hover {
 
         <article class="post-content">
 <h1 id="find-the-note-by-what-it-means">Find the note by what it means</h1>
-<p>I write things down. A notes repo, a folder of architecture decision records (ADRs) in each project, a runbook here and there. All of it is markdown in git, on the same laptop as the code.</p>
-<p>My coding agents still miss it. An agent searches with the words it happens to have, and the note that answers it uses other words. Here&rsquo;s one from today. I searched the ADRs of one of my projects for a file holding &ldquo;agents&rdquo;, &ldquo;edit&rdquo; and &ldquo;checkout&rdquo;, and got no matches. The decision that answers the question exists. It talks about sessions that share one working tree, and two of my three words aren&rsquo;t in it.</p>
-<p>I had started to build a hosted knowledge service for this, with its own server and database. That was a lot of machinery for a few hundred markdown files that already sit on the machine, in repos my code search already indexes. What was missing was one more way to search them.</p>
-<h2 id="what-the-docs-search-is">What the docs search is</h2>
-<p><a href="https://github.com/mad01/thismoon/tree/main/services/csl">csl</a> is my local code search, a zoekt index over every git checkout on the machine, served to coding agents as an MCP server. I wrote about <a href="/blog/csl-local-mcp-for-code-search/">why it runs locally</a> and about <a href="/blog/csl-ask-let-the-small-model-read/">handing file reads to a small model</a>.</p>
-<p>The docs search adds two ways to search one list of markdown sources that you pick.</p>
-<p>The first goes by meaning. A small embedding model in a local Ollama turns each section of each listed file into a vector. Your question becomes a vector too, and the closest sections come back. The words don&rsquo;t have to match.</p>
-<p>The second goes by word. It&rsquo;s a normal csl search, kept to the same files, and it needs no model.</p>
-<p>Both work from the terminal and from an agent, and both run on the laptop. At search time the model sees only the question.</p>
-<h2 id="how-it-works">How it works</h2>
-<ol>
-<li>A source is a repo plus a list of paths inside it. <code>"."</code> means the whole repo. Paths are required, so nothing gets indexed by accident. csl takes only markdown that git tracks, never follows a symlink, and reads a repo&rsquo;s main checkout, never a linked worktree.</li>
-<li>Each file is cut at its headings into sections of at most 6,000 characters.</li>
-<li>Each section goes to <code>qwen3-embedding:0.6b</code> through Ollama with an 8,192-token window, and comes back as 1,024 numbers. The question gets an instruction in front of it (&ldquo;Given a web search query, retrieve relevant passages that answer the query&rdquo;). The documents get none.</li>
-<li>The vectors go into a local store, one per source. A build re-embeds only the files whose content changed. Each store records the model, the vector width, the chunker version and the model pin, so changing any of them rebuilds it. csl refuses a vector of all zeros, or one holding a value that isn&rsquo;t a number, since it would score the same against every question.</li>
-<li>A search embeds the question once and compares it with every stored section, in the calling process. Hits collapse per file, and each file shows its best three sections with their line ranges.</li>
-</ol>
-<p>The code side of csl uses a different model, a code-trained jina model that the csl docs list as about four times faster to index. That speed matters across a whole fleet of repos. For a few hundred notes it doesn&rsquo;t, and in my test the qwen3 model ranked prose a little better. The numbers are further down.</p>
-<h2 id="the-config">The config</h2>
-<p>It all lives under <code>semantic.docs</code> in <code>~/.config/csl/config.yaml</code>.</p>
-<pre><code class="language-yaml">semantic:
-  enabled: false        # the code semantic index stays off: lexical search plus docs only
-  docs:
-    enabled: true
-    embed_model: qwen3-embedding:0.6b
-    dim: 1024
-    model_sha256: 06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439
-    sources:
-      - repo: acme/notes
-        paths: [&quot;.&quot;]
-      - repo: acme/platform
-        paths: [docs/adr/]
-</code></pre>
-<ul>
-<li><code>semantic.enabled</code> is the code semantic index, a separate switch. I keep it off and use plain word search for code.</li>
-<li><code>docs.enabled</code> turns on the meaning search. Off, csl never calls the model and registers no MCP tool for it.</li>
-<li><code>sources</code> is the list, here a whole notes repo and the ADR folder of one project. Paths match letter case exactly.</li>
-<li><code>embed_model</code> and <code>dim</code> are the defaults, written out.</li>
-<li><code>model_sha256</code> pins the model file. The last section covers it. The file a plain <code>ollama pull</code> fetches today has this hash, so it passes.</li>
-</ul>
-<p>Then build and ask:</p>
-<pre><code class="language-sh">ollama pull qwen3-embedding:0.6b
-csl index --docs              # build, or bring up to date
-csl index --docs --status     # per source: files, chunks, pin and model
-csl semantic docs 'why did we pick postgres' --path docs/adr/
-csl search 'retention' --docs -o content
-csl doctor
-</code></pre>
-<p><code>csl semantic docs</code> takes <code>--limit</code> (default 10), <code>--repo</code>, <code>--path</code> and <code>--json</code>. <code>csl sync</code> runs the docs pass too, and only calls Ollama when a file needs embedding.</p>
-<p>The word search needs the source list and nothing else. It works with <code>docs.enabled: false</code>, so a machine that can&rsquo;t run the model still searches the same files, by word.</p>
-<h2 id="wiring-it-for-an-agent">Wiring it for an agent</h2>
-<p>Register csl&rsquo;s MCP server once:</p>
-<pre><code class="language-sh">claude mcp add --scope user csl -- csl mcp
-</code></pre>
-<p>Two tools carry the docs search:</p>
-<ul>
-<li><code>csl_docs_search</code> takes a question in plain words, plus optional <code>limit</code>, <code>repo</code> and <code>path</code>. It&rsquo;s registered only when the docs index is enabled and has at least one source.</li>
-<li><code>csl_search</code> with <code>docs: true</code> is the word search over the same sources.</li>
-</ul>
-<p><code>csl docs --claude-md</code> prints csl&rsquo;s rules block for an agent&rsquo;s instruction file, and since v0.42.0 that block names both tools. On top of it I added a few lines about notes in general:</p>
-<pre><code class="language-markdown">## Notes and decisions
-- A question about what was decided, chosen or looked into before is a
-  question for the notes. Its first search is `csl_docs_search`.
-- Exact words, or a machine without the model: `csl_search` with
-  `docs: true`, same sources.
-- A note is a lead. Check it against the code before you act on it.
-- Cite the file and the line.
-- When nothing fits, say &quot;not found&quot;. Never answer from a note on another
-  subject.
-</code></pre>
-<p>The last line matters more than it looks. The meaning search always returns its closest sections, even when nothing in the sources answers the question.</p>
-<h2 id="proof">Proof</h2>
-<p>All of this ran on my laptop, an Apple Silicon Mac with Ollama 0.40.19.</p>
-<h3 id="the-build">The build</h3>
+<p>I had a knowledge service half built, and I did not know if agents got anything out of it. It had its own server and its own database. We had worked a lot on the UI and on what a human needs from it. So one night I asked it straight: &ldquo;how useful is it actually from an agent&rsquo;s perspective? I&rsquo;m trying to understand if we should actually continue to build it.&rdquo;</p>
+<p>The answer was not kind. About 11 of about 1,500 agent sessions had used it. I had a subagent check whether csl, my local code search, plus a skill could do almost as well, assuming csl had an index over the same notes. On a 12-question test csl answered 12 of 12. The service answered 9. Its three misses came from a stale copy of the notes, which is the kind of bug a second store of the same files invites. I halted the service that night and started a light knowledge path on csl instead.</p>
+<p>The first step was small. csl indexed the notes repo like any other checkout, the agent instructions told agents to use <code>csl_ask</code> over the notes, and that was the whole change, with no new server and no second copy of the files to go stale. Two fresh agents later reached for it first and cited file and line.</p>
+<p>That works when the agent has the right words. Agents search with the words they have, though, and the note that answers often uses other ones.</p>
+<h2 id="meaning-search-markdown-only">Meaning search, markdown only</h2>
+<p>So the next thing I asked for was a meaning search. &ldquo;What model would be good to use here if we scope this to ONLY md files never code?&rdquo; I wanted it kept apart from the word search, and run only over a set of docs I chose. In my own words at the time: &ldquo;this is a stab at getting a knowledge base search over a collection of markdown files that we vet kind of&rdquo;.</p>
+<p>csl already had a semantic index for code, built on a code embedding model, and I wanted to try qwen3-embedding against it with a larger context window than we had, to see if whole notes could go in as one piece. The test was 12 questions over 420 markdown files. A hit counts when the file that answers comes back in first place, or in the top five.</p>
 <table>
 <thead>
 <tr>
-<th>what</th>
-<th>measured</th>
+<th>Model</th>
+<th>First place</th>
+<th>Top five</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>sources</td>
-<td>3</td>
-</tr>
-<tr>
-<td>markdown files</td>
-<td>448</td>
-</tr>
-<tr>
-<td>sections</td>
-<td>4,383</td>
-</tr>
-<tr>
-<td>first build</td>
-<td>3 min 46 s</td>
-</tr>
-<tr>
-<td>rebuild, nothing changed</td>
-<td>0.15 s</td>
-</tr>
-<tr>
-<td>one search from the shell, model warm</td>
-<td>about 0.12 s</td>
-</tr>
-</tbody>
-</table>
-<h3 id="does-it-find-the-right-file">Does it find the right file?</h3>
-<p>I wrote 12 questions, each with one file I knew held the answer, over 420 markdown files. Then I ran them against a few setups.</p>
-<table>
-<thead>
-<tr>
-<th>setup</th>
-<th>right file first</th>
-<th>right file in top five</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>jina v2 base code (csl&rsquo;s code model), sections</td>
+<td>Code model, cut into sections</td>
 <td>8 of 12</td>
 <td>10 of 12</td>
 </tr>
 <tr>
-<td><code>qwen3-embedding:0.6b</code>, sections</td>
+<td>qwen3-embedding 0.6B, cut into sections</td>
 <td>9 of 12</td>
 <td>11 of 12</td>
 </tr>
 <tr>
-<td>the shipped docs search, same questions</td>
-<td>8 of 12</td>
-<td>11 of 12</td>
+<td>qwen3-embedding 0.6B, whole file, 32k window</td>
+<td>no valid score</td>
+<td>no valid score</td>
 </tr>
 </tbody>
 </table>
-<p>Twelve questions is thin. One question moves the first-place score by about 8 points, so the gap between the two models is one question in each column. The shipped search lost one first place against the test run, and with this few questions I can&rsquo;t tell that from noise. The top five holds up better. The right file was in it for 11 of 12 questions.</p>
-<p>I also tried embedding whole files with a 32k window instead of sections. Ollama 0.31.1 returned all-zero vectors at that window. So sections stayed, and so did the 8,192 window.</p>
-<h3 id="what-a-hit-looks-like">What a hit looks like</h3>
-<p>These come from the public thismoon repo, one of my sources. I trimmed the opening text under each section.</p>
-<pre><code>$ csl semantic docs 'why did we move away from seatbelt' --repo thismoon --limit 2
-mad01/thismoon/docs/adr/0028-sandbox-runtime-replaces-seatbelt.md score=0.44
-  1-11 0.44 ADR-0028: sandbox-runtime replaces hand-written seatbelt profiles
-  13-36 0.37 ADR-0028: sandbox-runtime replaces hand-written seatbelt profiles &gt; Context
-  36-93 0.32 ADR-0028: sandbox-runtime replaces hand-written seatbelt profiles &gt; Decision
-
-mad01/thismoon/docs/adr/0025-present-terminal-sessions-in-serve.md score=0.35
-  90-101 0.35 ADR-0025: present terminal sessions live in serve behind an opt-in switch &gt; Amendment (2026-10-25)
-  ...
+<p>The third row cost the most time. The first run crashed. My guess was that the batch size had to match the window, and with both set to 32k a 100,000-character text embedded in 22 seconds, so that looked fixed. Then the rerun scored 0 of 12. The next guess was that one call returned fewer vectors than files sent. Wrong. No call returned too few. The server returned vectors that were all zeros, 23 of 23 files in one check, for a file that had embedded fine minutes before, while it held 24 GB at that window. I never found the cause. After three tries I dropped it. That ran on Ollama 0.31.1.</p>
+<p>The plan that came out of the test was qwen3 with the files cut into sections by heading, the window left at 8k, and an indexer that refuses a zero vector instead of storing it.</p>
+<h2 id="building-it">Building it</h2>
+<p>I wanted the feature off by default: &ldquo;for the csl docs feature we want this optional and a config option as we might not be able to enable it in all cases&rdquo;. I also wanted to say exactly what goes in, an explicit repo plus path. Some of my sources are a whole repo of notes. Others are a decision record folder inside a repo that is mostly code. A source can be either.</p>
+<p>That shipped as an opt-in docs index in csl v0.41.0. It lives under <code>semantic.docs</code> in the config. <code>csl index --docs</code> builds it. <code>csl semantic docs</code> asks it a question from the shell, and agents get the same thing through the <code>csl_docs_search</code> MCP tool.</p>
+<p>The first live check ran on 410 files and 4,285 sections, and the build took 211 seconds while a rebuild with nothing changed took 0.11 seconds, and not one zero vector came out of it. It scored 8 of 12 in first place and 11 of 12 in the top five. The one miss was &ldquo;how do we stop two background jobs running at the same time&rdquo;, which came back at place 11. Narrowed to its repo, it came back first. A big pile of notes can crowd out a decision record that way, and <code>--repo</code> is the fix for now.</p>
+<p>On my Mac the index now covers three sources. The first build read 448 files into 4,383 sections in 3 minutes 46 seconds, and a rebuild with no changes takes 0.15 seconds. One search from the shell, with the model warm, takes about 0.12 seconds.</p>
+<p>Once it ran I looked at the settings and saw the code semantic index was on too. That was not what I wanted: &ldquo;I like to have only lexical + semantic docs only&rdquo;. So code search stays lexical, and meaning search runs over the docs alone.</p>
+<p>Here is a sample run against the decision records in thismoon. A word search for the words in a question finds nothing:</p>
+<pre><code class="language-sh">csl search 'agents edit checkout' --docs --repo thismoon
 </code></pre>
-<p>That one is easy, since &ldquo;seatbelt&rdquo; is in the title. The harder one is the question from the top of this post:</p>
-<pre><code>$ csl search 'agents edit checkout' --docs --repo thismoon
-no matches
-
-$ csl semantic docs 'what happens when two agents edit the same checkout' --repo thismoon --limit 1
-mad01/thismoon/docs/adr/0014-loom-skill-only-worktree-coordination.md score=0.54
-  37-47 0.54 ADR-0014: worktree coordination is skill-only; git is the state store &gt; Consequences
-  9-18 0.44 ADR-0014: worktree coordination is skill-only; git is the state store &gt; Context
-  18-37 0.39 ADR-0014: worktree coordination is skill-only; git is the state store &gt; Decision
-</code></pre>
-<h3 id="the-word-search-stays-in-scope">The word search stays in scope</h3>
-<p>The word &ldquo;mise&rdquo; matches 584 files across every repo csl indexes on this machine. With <code>--docs</code> it matches 59, all markdown, all inside the listed sources. A word search over notes, without the code drowning it.</p>
-<h3 id="will-an-agent-use-it">Will an agent use it?</h3>
-<p>In the <a href="/blog/csl-ask-let-the-small-model-read/">csl_ask post</a>, a rule in the instruction file did nothing. The agent only changed course when the tools themselves pushed. Here a rule worked, on the second try.</p>
-<p>My first wording named the tool: find a note with <code>csl_docs_search</code> when the tool is there. I started two fresh agents with no hint and asked each about an old decision. Both could quote the line and both had the tool. Both opened with a plain code search anyway. Asked why, they said a question like &ldquo;which one did I settle on&rdquo; didn&rsquo;t read to them as &ldquo;find a note&rdquo;.</p>
-<p>The second wording names the situation, as in the lines above. A question about what I decided, chose or looked into before is a question for the notes, and its first search is the docs search. I asked the same two questions of two new agents. Both loaded the tool, searched by meaning first, and cited file and line.</p>
-<p>That&rsquo;s four runs, so it&rsquo;s a reading and not a result. What I take from it is that a rule has to name the moment it applies. The agent matches on the question in front of it, not on a tool&rsquo;s name.</p>
-<h2 id="what-to-expect">What to expect</h2>
-<p>It always answers. The meaning search returns its closest sections even when the answer isn&rsquo;t there. I asked the thismoon ADR folder for a parental leave policy, and an unrelated ADR came first at 0.29. The right files above scored 0.44 and 0.54. Three questions don&rsquo;t make a threshold, which is why the agent lines say to check the note and say &ldquo;not found&rdquo;.</p>
-<p>The top section is sometimes the title block. In the seatbelt hit, lines 1 to 11 are the title and its status lines, and the decision itself came third. Read the file, not just the first line.</p>
-<p>It reads main checkouts only. A note on a branch in a worktree won&rsquo;t show up until it lands and the main checkout is pulled.</p>
-<p>The two searches share a scope but not an index. Each reads its own, and a few files differ. The word search finds markdown that git doesn&rsquo;t track, and the docs index skips it. For files under most hidden folders it&rsquo;s the other way round. There&rsquo;s a full table in the <a href="https://github.com/mad01/thismoon/blob/main/services/csl/docs/semantic.md#word-search-over-the-same-sources">csl docs</a>.</p>
-<p>It&rsquo;s markdown only. A wiki or a PDF has to become markdown in git first.</p>
-<p>The first query after idle is slower. Ollama keeps the model loaded for 20 minutes after a request, and the next query after that pays a model load, a second or two by the csl docs.</p>
-<p>And the proof is thin. Twelve questions, two agent runs, one laptop. I use it to find leads, and I wouldn&rsquo;t quote a hit rate from it.</p>
-<h2 id="pinning-the-model">Pinning the model</h2>
-<p>A model name in Ollama is a label, and the file behind it can change. A tag moves upstream, another quantisation gets pulled under the same name, or a typo in the config loads some other model. Ollama never checks a file again once it&rsquo;s on disk. On most machines that&rsquo;s fine. On a machine where a model file must be reviewed before it runs, the name isn&rsquo;t enough.</p>
-<p>Set <code>model_sha256</code>, and csl checks the bytes itself. Before it embeds, it asks Ollama which file the name loads and hashes that file. It also reads Ollama&rsquo;s manifests for the name and requires exactly one weight file, since Ollama can load more model layers than the one it reports. It sends nothing to the model unless the hash matches the pin, and when it can&rsquo;t decide, it refuses. <code>csl doctor</code> shows the result on its <code>docs-model-pin</code> line. Hashing takes about a second, and csl caches the hash by path, size and modification time between full checks.</p>
-<p>csl publishes the file it was tested with as a release of the thismoon repo:</p>
-<table>
-<thead>
-<tr>
-<th>what</th>
-<th>value</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>tag</td>
-<td><a href="https://github.com/mad01/thismoon/releases/tag/models/qwen3-embedding-0.6b-q8_0/v1"><code>models/qwen3-embedding-0.6b-q8_0/v1</code></a></td>
-</tr>
-<tr>
-<td>file</td>
-<td><code>Qwen3-Embedding-0.6B-Q8_0.gguf</code></td>
-</tr>
-<tr>
-<td>size</td>
-<td>639,150,592 bytes</td>
-</tr>
-<tr>
-<td>next to it</td>
-<td><code>SHA256SUMS</code>, <code>LICENSE</code> (Apache-2.0), <code>SOURCE.md</code></td>
-</tr>
-</tbody>
-</table>
-<p>I checked the hash against Qwen&rsquo;s own file in <code>Qwen/Qwen3-Embedding-0.6B-GGUF</code> on Hugging Face, and against the model layer Ollama&rsquo;s registry serves for <code>qwen3-embedding:0.6b</code>. Same size and same hash in all three. That&rsquo;s why a plain <code>ollama pull</code> passes the pin today. The release keeps the tested file in one place in case the tag moves.</p>
-<p>To load the release file instead, following the csl docs:</p>
-<pre><code class="language-sh">gh release download models/qwen3-embedding-0.6b-q8_0/v1 --repo mad01/thismoon --dir qwen3-q8
-cd qwen3-q8
-shasum -a 256 -c SHA256SUMS
-echo &quot;FROM $PWD/Qwen3-Embedding-0.6B-Q8_0.gguf&quot; &gt; Modelfile
-ollama create qwen3-embedding:0.6b -f Modelfile
-csl doctor          # the docs-model-pin line names the hash it computed
-csl index --docs    # re-embeds every store once, under the pin
-</code></pre>
-<p>The pin doesn&rsquo;t prove the weights are safe. It proves the file is the published one, and a few things are out of its reach. A replaced or hostile Ollama can name any file. Another process running as the same user can swap the file between the check and the embed. A local port that forwards to another machine runs the embeds where csl can&rsquo;t read the file. The pin needs Ollama on the same machine; with <code>ollama_url</code> on another host, a pin refuses every embed.</p>
-<p>Why this model? I also looked at Microsoft&rsquo;s <code>harrier-oss-v1-0.6b</code>, a model of the same size. Microsoft publishes it as safetensors only, with no GGUF file (the format Ollama loads), so a pin would have to match a file someone else converted. A bigger model costs build time and index size, and a few hundred notes don&rsquo;t need one.</p>
-<p>The docs index shipped in csl v0.41.0, the word search in v0.42.0 and the pin in v0.43.0.</p>
-<h2 id="try-it">Try it</h2>
-<p>List one notes repo or one ADR folder as a source and run <code>csl index --docs</code>. Then ask it something you know the answer to, in words the note doesn&rsquo;t use. The <a href="https://github.com/mad01/thismoon/blob/main/services/csl/docs/semantic.md">semantic search doc</a> has every key and flag, and the code is in <a href="https://github.com/mad01/thismoon">thismoon</a>.</p>
+<p>No matches. The meaning search with the same question puts ADR-0014 first, at 0.54. The words &ldquo;agents&rdquo; and &ldquo;edit&rdquo; appear zero times in ADR-0014. That gap is the whole reason for the feature.</p>
+<p>The other side of it is that a meaning search always returns its closest sections, even when no source holds an answer. A question about parental leave got an unrelated decision record back at 0.29. I don&rsquo;t have a threshold for &ldquo;no answer&rdquo; yet. Three questions don&rsquo;t make one.</p>
+<p>I also asked for a word search over the same files. It shipped in v0.42.0 as <code>--docs</code> on <code>csl search</code>, and as <code>docs: true</code> on the <code>csl_search</code> tool. A search for &ldquo;mise&rdquo; matches 584 files across all my repos and 59 with <code>--docs</code>, all markdown: 49 notes, and 7 and 3 from two decision record folders. The word search and the docs index read different indexes, so a few files can differ between them.</p>
+<h2 id="pinning-the-model-file">Pinning the model file</h2>
+<p>The model is a single file of 639,150,592 bytes. I wanted it hosted in thismoon as a download, and I wanted it treated as untrusted. The research found that my local copy has the same SHA-256 as Qwen&rsquo;s 8-bit file on Hugging Face (<code>Qwen/Qwen3-Embedding-0.6B-GGUF</code>) and as the layer Ollama&rsquo;s registry serves for <code>qwen3-embedding:0.6b</code>. Apache-2.0 allows hosting it again. 639 MB fits in a GitHub release. Nobody signs the file, not Qwen and not Ollama, so a hash match with the publisher is the best check there is.</p>
+<p>My first idea was a gzip of it. Gzip saves under 5 percent and breaks the hash match with the publisher, and &ldquo;i think a release file feels better&rdquo;. It is now a thismoon release with a checksum, the license and a note on where it came from.</p>
+<p>The same research turned up a model-pull bug in the Ollama I had installed, 0.31.1. The fix landed in 0.35.0, so I upgraded to 0.40.19.</p>
+<p>Then the pin itself. csl checks the model file Ollama loads against a SHA-256 in the config. The first version trusted the one weight file Ollama reports. A review showed Ollama can load extra weight files that its answer leaves out, so the check now fails closed unless there is exactly one. That is in csl v0.43.0. The pin does not prove the weights are safe, only that they are the bytes the publisher put out, and it needs Ollama on the same machine, and it can&rsquo;t see a hostile Ollama, a file swapped between the check and the embed, or a forwarded port.</p>
+<p>I did look at bigger models. A test of the Qwen3 4B embedding model got started, and then I said &ldquo;stick to the one we have&rdquo;. It stopped with no score. I also asked about Microsoft&rsquo;s harrier-oss-v1, first the 27B and then the 0.6B. The 0.6B is better on multilingual and worse on English retrieval, and it ships as safetensors only, no GGUF. The 27B file is 16.6 GB at a low quality setting. &ldquo;stick to what we have then.&rdquo; Whether either would rank my notes better is not measured.</p>
+<p>The last part was getting agents to use it. My first check ran from the build session, and it did not count: a test agent quoted the old instruction line word for word, because subagents get the text loaded at session start. From a new session, both fresh agents had the tool and the new line, and both opened with a plain code search anyway, even though their answers were right, because the line named the tool and a question like &ldquo;which one did I settle on&rdquo; did not read to them as &ldquo;find a note&rdquo;. The second wording names the situation. With it, both fresh agents loaded <code>csl_docs_search</code>, searched with it first, and cited file and line.</p>
+<p>What is left is mostly small. The first query after a while idle pays for loading the model. A top section can be a title block. The index reads main checkouts only and markdown only, which is what I asked for when I said never code, but it also means a note I am still writing on a branch is not in it yet. Twelve questions is a small test, where one question moves the first-place score by about 8 points. I still don&rsquo;t know why Ollama returned zero vectors at 32k. And the notes change faster than code: &ldquo;we might want freshness like we have on code and such same need but for docs&rdquo;. A docs search now refreshes notes that changed, as of later the same day.</p>
+<p>The code is in <a href="https://github.com/mad01/thismoon/tree/main/services/csl">csl in thismoon</a>. The <a href="https://github.com/mad01/thismoon/blob/main/services/csl/docs/semantic.md">semantic doc</a> covers the config, with a <a href="https://github.com/mad01/thismoon/blob/main/services/csl/docs/semantic.md#word-search-over-the-same-sources">section on the word search</a>. The model is the <a href="https://github.com/mad01/thismoon/releases/tag/models/qwen3-embedding-0.6b-q8_0/v1">qwen3-embedding 0.6B release</a>. For how csl got here, see <a href="/blog/csl-local-mcp-for-code-search/">csl as a local MCP for code search</a> and <a href="/blog/csl-ask-let-the-small-model-read/">csl ask</a>.</p>
         </article>
 
         <footer>
@@ -572,7 +408,7 @@ csl index --docs    # re-embeds every store once, under the pin
         </footer>
     </div>
 
-    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post on the docs search in code-search-local (csl, part of github.com/mad01/thismoon). An opt-in semantic index over a configured list of markdown sources (a notes repo, architecture decision record folders), cut into sections by heading and embedded with qwen3-embedding:0.6b through a local Ollama, plus a lexical word search kept to the same sources. Covers the semantic.docs config, the CLI (csl index --docs, csl semantic docs, csl search --docs), the MCP tools (csl_docs_search, csl_search with docs: true), instruction-file lines for coding agents, measured build times, a 12-question retrieval test against a code embedding model, limits, and pinning the model file by SHA-256 against a published GitHub release.</section>
+    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post on the docs search in code-search-local (csl, part of github.com/mad01/thismoon). The author halted a hosted knowledge service after about 11 of about 1,500 agent sessions used it and csl scored 12 of 12 against its 9 of 12 on a 12-question test. csl then got an opt-in semantic index over a configured list of markdown sources (repo plus path), cut into sections by heading and embedded with qwen3-embedding:0.6b through a local Ollama, and a lexical --docs search kept to the same sources. Covers a model test against a code embedding model over 420 files (8 and 10 of 12 against 9 and 11 of 12), a failed whole-file run at a 32k window that returned all-zero vectors, build numbers on the author&#x27;s Mac (448 files, 4,383 sections, 3 min 46 s, 0.15 s no-change rebuild), releases v0.41.0 to v0.43.0, publishing the model file as a GitHub release and pinning it by SHA-256, two rounds of fresh-agent checks on the instruction wording, and the limits that remain.</section>
 
     <script type="application/ld+json">
 {
@@ -580,7 +416,7 @@ csl index --docs    # re-embeds every store once, under the pin
     "@type": "BlogPosting",
     "headline": "Find the note by what it means",
     "datePublished": "2026-12-02",
-    "description": "csl now searches a chosen list of markdown notes and decision records by meaning, with a small embedding model in a local Ollama, and by word over the same files. The config, the agent wiring, a 12-question test, and how to pin the model file by hash.",
+    "description": "I stopped building a hosted knowledge service and gave csl a local meaning search over a chosen list of markdown notes and decision records, plus a word search over the same files. How it was tested, built and pinned.",
     "author": {
         "@type": "Organization",
         "name": "dropbrain studio"

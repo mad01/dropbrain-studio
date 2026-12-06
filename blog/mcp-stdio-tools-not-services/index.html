@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MCP stdio is just a subprocess — dropbrain blog</title>
-    <meta name="description" content="Exposing a local code-search CLI to Claude Code as native tools via MCP&#x27;s stdio transport. No daemon, no port, just a subprocess the client spawns per call.">
+    <meta name="description" content="I exposed a local code-search CLI to Claude Code as MCP tools over stdio. The MCP part is a subprocess the client spawns, not a service. The search daemon behind it still runs.">
     <meta property="og:title" content="MCP stdio is just a subprocess">
-    <meta property="og:description" content="Exposing a local code-search CLI to Claude Code as native tools via MCP&#x27;s stdio transport. No daemon, no port, just a subprocess the client spawns per call.">
+    <meta property="og:description" content="I exposed a local code-search CLI to Claude Code as MCP tools over stdio. The MCP part is a subprocess the client spawns, not a service. The search daemon behind it still runs.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://dropbrain.io/blog/mcp-stdio-tools-not-services/">
     
@@ -344,42 +344,30 @@ footer a:hover {
 
         <article class="post-content">
 <h1 id="mcp-stdio-is-just-a-subprocess">MCP stdio is just a subprocess</h1>
-<p>I&rsquo;ve been using <code>ks</code>, the little session manager I wrote for kitty and Claude Code, as my local code search. It indexes all my checked-out repos with zoekt, runs a background gRPC daemon that keeps shards in memory, and exposes a <code>ks search</code> / <code>ks count</code> / <code>ks read</code> / <code>ks repo</code> surface. When I want to know where something lives, I ask Claude, Claude runs <code>ks search ...</code>, done.</p>
-<p>Except it wasn&rsquo;t really done. Every <code>ks</code> call triggered a permission prompt. The first search of each session blocked on a full 42-repo index. And Claude didn&rsquo;t always reach for the CLI on its own. I had to nudge it, because the knowledge that <code>ks</code> existed lived in a paragraph of my global <code>CLAUDE.md</code> that got buried under everything else.</p>
-<p>I wanted Claude to know about <code>ks</code> the same way it knows about <code>Read</code> and <code>Grep</code>. Tools in the tool list, with descriptions, no prose.</p>
-<h2 id="what-i-considered">What I considered</h2>
-<p>Four options. A Bash allowlist makes the prompts go away, but Claude still has to build the shell string and parse text output. A skill loads on-demand when the task description matches, which is better, but you still write bash commands inside the skill and the trigger depends on the skill router matching correctly. A slash command is user-invoked, which is the opposite of what I wanted. Or I could build an MCP server.</p>
-<p>I reflexively ruled out MCP because &ldquo;server&rdquo; sounded like something I&rsquo;d have to keep alive. I have enough background processes already. I didn&rsquo;t want another <code>launchctl</code> plist to maintain.</p>
-<p>That was the wrong mental model.</p>
-<h2 id="what-stdio-mcp-actually-is">What stdio MCP actually is</h2>
-<p>For the stdio transport, &ldquo;server&rdquo; is the wrong word. The MCP client (Claude Code, in this case) spawns your binary as a subprocess when it needs the tools. It pipes JSON-RPC 2.0 messages over stdin and stdout. Your process answers each request by writing a JSON response line. When the client closes stdin, your process exits.</p>
-<p>No port, no socket, no service to run. The lifecycle is the same as any <code>Bash()</code> call Claude already makes: short-lived subprocess, stdin in, stdout out, exit. The only real difference is that the wire protocol is structured JSON instead of shell string construction, and the tool metadata (names, descriptions, JSON schemas) lives in code instead of in a CLAUDE.md paragraph.</p>
-<p>Once I understood that, MCP stopped feeling like infrastructure. It&rsquo;s a packaging format for a CLI.</p>
-<h2 id="what-it-looks-like-when-the-tools-are-native">What it looks like when the tools are native</h2>
-<p>When <code>ks_repo_lookup</code> and <code>ks_search</code> are registered MCP tools, Claude sees them in its tool list at plan time, with their descriptions attached. The description string is the prompt for when to use the tool. You write it once, carefully, and Claude discovers it naturally while working.</p>
-<p>Here&rsquo;s what I ended up with for the repo lookup tool:</p>
-<blockquote>
-<p>Resolve a git repo name to its local checkout path. Use when the user mentions a repo by name and you need its absolute path before cd-ing, reading, or grepping inside it. Matching is case-insensitive regex against the org/repo name. Returns an empty matches array if the repo is not checked out locally; in that case, tell the user the repo is not present locally and do not guess a path.</p>
-</blockquote>
-<p>Claude reads that at plan time. If the task looks like &ldquo;find where the tboi repo is checked out&rdquo;, the tool fires. If the task looks like something unrelated, it doesn&rsquo;t. The second-person phrasing (&ldquo;use when&hellip;&rdquo;) does almost all the work. No CLAUDE.md section required. I ended up removing about 45 lines of <code>ks</code> documentation from my global CLAUDE.md after wiring this up, because the tool descriptions now carry that weight.</p>
-<h2 id="how-the-subcommand-is-built">How the subcommand is built</h2>
-<p><code>ks mcp</code> is one new cobra subcommand. Inside, it imports <code>github.com/modelcontextprotocol/go-sdk/mcp</code>, calls <code>mcp.NewServer</code>, registers five tools with <code>mcp.AddTool</code>, and runs a <code>StdioTransport</code>. Each tool handler is a thin adapter over the same internal Go packages that back the existing CLI commands. There&rsquo;s no reimplementation of zoekt search, repo discovery, or file reading. The existing gRPC search daemon keeps running exactly as before; the new MCP subprocess connects to it as a client, so zoekt index shards stay mmap&rsquo;d across MCP calls.</p>
-<p>The whole thing is about 400 lines of Go, most of it tool input/output structs with <code>jsonschema</code> struct tags that the SDK uses to infer the schemas automatically.</p>
-<p>Registration with Claude Code is a one-liner:</p>
-<pre><code class="language-bash">claude mcp add --scope user ks -- ks mcp
+<p>Every time Claude used my code search, it asked me for permission first. And it didn&rsquo;t always think to use it at all.</p>
+<p>The code search lived in <code>ks</code>, my session manager for kitty and Claude Code. I had added it that afternoon. It keeps a zoekt index of every repo I have checked out, and a gRPC daemon holds the index shards in memory between calls. The daemon starts on the first search and shuts itself down after ten minutes idle. On top of that sit <code>ks search</code>, <code>ks count</code>, <code>ks read</code> and the older <code>ks repo</code>.</p>
+<p>Three things were wrong with how Claude used it. Each <code>ks</code> call went through Bash, so each one raised a permission prompt, and the first search of a session blocked while a full index was built. And Claude only knew <code>ks</code> existed because I had written a paragraph about it in my global <code>CLAUDE.md</code>. I wrote that paragraph the same afternoon, but it already sat under everything else in that file, so Claude did not always reach for the CLI on its own.</p>
+<p>What I wanted was for Claude to know <code>ks</code> the way it knows <code>Read</code> and <code>Grep</code>: tools in the tool list, each with a description, and no prose for Claude to remember.</p>
+<p>I looked at four ways to do it: a Bash allowlist, a skill, a slash command, or an MCP server. I crossed off MCP first, because &ldquo;server&rdquo; sounded like one more background process to keep alive and one more <code>launchctl</code> plist.</p>
+<p>That was the wrong guess. With the stdio transport the client starts your binary as a subprocess, pipes JSON-RPC 2.0 messages to it over stdin and reads the answers from stdout. When stdin closes, the process exits. There is no port and nothing to keep running.</p>
+<p>So the MCP side adds no daemon. To be exact about it, the search daemon from earlier in the day is still there, and the MCP process talks to it like the CLI does.</p>
+<p>The same evening I added one cobra subcommand, <code>ks mcp</code>. It uses the official Go SDK, <code>github.com/modelcontextprotocol/go-sdk/mcp</code>, where <code>mcp.NewServer</code> makes the server, <code>mcp.AddTool</code> registers each tool, and <code>StdioTransport</code> connects it to stdin and stdout. The input schemas come from <code>jsonschema</code> tags on the Go structs, so I didn&rsquo;t write any schema by hand.</p>
+<p>There are five tools: <code>ks_repo_lookup</code>, <code>ks_search</code>, <code>ks_count</code>, <code>ks_read</code> and <code>ks_query_validate</code>. Search, count and query try the daemon first, because going through it keeps the zoekt shards mmap&rsquo;d across MCP calls, so each new subprocess doesn&rsquo;t load them again. They fall back to doing the work in-process.</p>
+<p>The tool description is where the work is, because it is what Claude reads to decide when to call the tool. The one for repo lookup starts with &ldquo;Resolve a git repo name to its local checkout path.&rdquo; and then says when to use it.</p>
+<p>Registering it is one command:</p>
+<pre><code>claude mcp add --scope user ks -- ks mcp
 </code></pre>
-<p>That writes a user-scoped MCP entry. The next time I open Claude Code, the five <code>ks_*</code> tools show up in the tool list alongside <code>Read</code>, <code>Grep</code>, and <code>Bash</code>.</p>
-<h2 id="before-and-after">Before and after</h2>
-<p>Before, if I asked Claude &ldquo;find where the tboi repo is checked out&rdquo;, it would recall the <code>ks repo --json | jq</code> recipe from my CLAUDE.md, build the bash command, ask for permission, run it, and parse the output.</p>
-<p>After, it calls <code>ks_repo_lookup({name: "tboi"})</code> and hands me the path.</p>
-<p>For search: &ldquo;how many iOS projects do I have locally&rdquo; becomes <code>ks_search({query: "file:\\.pbxproj$"})</code> and I get 15 results back in structured form.</p>
-<p>The difference isn&rsquo;t raw speed. Both flows take a few hundred milliseconds. The difference is that the second one happens without me having told Claude about <code>ks</code>. The tool is in the registry, the description explains the trigger, and Claude finds it the same way it finds any built-in.</p>
-<h2 id="what-i-took-away">What I took away</h2>
-<p>If you have a local CLI you want an agent to use on its own, the interesting question is how to expose it as typed tools with clear descriptions, not how to document it in prose so the model remembers it exists. For stdio MCP, that&rsquo;s one cobra subcommand and one line in <code>~/.claude.json</code>. No running service to maintain, and no nudging Claude toward tools it should already be reaching for.</p>
-<h2 id="reference">Reference</h2>
-<ul>
-<li><a href="https://github.com/mad01/kitty-session"><code>ks</code> source on GitHub</a> — the <code>ks mcp</code> subcommand lives under <code>internal/mcpserver/</code>.</li>
-</ul>
+<p>The README also has a smoke test. You pipe three JSON-RPC lines into <code>ks mcp</code> (<code>initialize</code>, <code>notifications/initialized</code> and <code>tools/list</code>), and you should get back an <code>initialize</code> response and then a <code>tools/list</code> response with the five <code>ks_*</code> tools.</p>
+<p>The new Go came to 587 lines across the server, the tool files and the subcommand.</p>
+<p>Before, finding a repo meant Claude had to recall a <code>ks repo --json | jq</code> recipe from <code>CLAUDE.md</code>, and then it built the Bash command, asked me for permission, ran it and parsed the output.</p>
+<p>After, it&rsquo;s one call:</p>
+<pre><code>ks_repo_lookup({name: &quot;tboi&quot;})
+</code></pre>
+<p>A minute after the <code>ks mcp</code> commit, I cut the code-search sections in my global <code>CLAUDE.md</code>, and that change removed 40 lines and added 5. Claude now learns about the search from the tool list.</p>
+<p>There are limits. A tool only fires when its description matches the task in front of Claude, so if the description is off, Claude won&rsquo;t pick the tool. And it isn&rsquo;t faster than the CLI. The search does the same work either way. What changed is that Claude finds it.</p>
+<p>The MCP subprocess also still depends on the gRPC search daemon, which starts on the first search and stops after ten minutes idle, the same as it did for the CLI.</p>
+<p>At the time, the server sat in <code>internal/mcpserver/</code> in <a href="https://github.com/mad01/kitty-session">kitty-session</a>. It didn&rsquo;t stay there. Five days later I added repo health tools. The day after that, I moved the MCP server, the search daemon and the search commands out of <code>ks</code> into their own tool, which later became csl. <code>ks repo</code> stayed behind in kitty-session.</p>
+<p>The protocol itself is documented at <a href="https://modelcontextprotocol.io">modelcontextprotocol.io</a>.</p>
         </article>
 
         <footer>
@@ -388,7 +376,7 @@ footer a:hover {
         </footer>
     </div>
 
-    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post about adding an MCP stdio subcommand to a Go CLI (ks) to expose local code-search functionality as native Claude Code tools. Explains that MCP stdio is subprocess IPC, not a running service, and shows the implementation shape.</section>
+    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post about adding an `ks mcp` subcommand to ks, a Go session manager for kitty and Claude Code, so its local zoekt code search shows up in Claude Code as five native tools. Explains that the MCP stdio transport is a subprocess the client spawns and talks JSON-RPC to over stdin and stdout, so the MCP side needs no extra background process; the existing gRPC search daemon still serves the searches. Covers the options weighed, the Go SDK pieces used, the registration command, the 40 lines removed from the global CLAUDE.md, the limits, and that the code later moved out of ks into a separate tool, csl.</section>
 
     <script type="application/ld+json">
 {
@@ -396,7 +384,7 @@ footer a:hover {
     "@type": "BlogPosting",
     "headline": "MCP stdio is just a subprocess",
     "datePublished": "2026-04-10",
-    "description": "Exposing a local code-search CLI to Claude Code as native tools via MCP's stdio transport. No daemon, no port, just a subprocess the client spawns per call.",
+    "description": "I exposed a local code-search CLI to Claude Code as MCP tools over stdio. The MCP part is a subprocess the client spawns, not a service. The search daemon behind it still runs.",
     "author": {
         "@type": "Organization",
         "name": "dropbrain studio"

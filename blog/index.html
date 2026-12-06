@@ -517,7 +517,7 @@ footer a:hover {
                     <div class="card-body">
                         <div class="card-meta"><span class="meta-tag">claude-code</span><time datetime="2026-12-06">Dec 6, 2026</time></div>
                         <h2 class="card-title"><a href="/blog/adr-pointers-over-comments/">Write the reason once</a></h2>
-                        <p class="card-desc">A reason repeated across code comments drifts, and coding agents believe every copy. I moved the repeated reasons in two Go repos into decision records, with a short pointer at each site and a test that keeps the pointers alive. A sample said there was little to fix. Reading every file found about 118 wrong comments.</p>
+                        <p class="card-desc">Repeated reasons in code comments drift, and coding agents trust every copy. I moved them into decision records in two Go repos, and reading every file found about 118 wrong comments a sample had missed.</p>
                         <span class="button" aria-hidden="true">Read more <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
                     </div>
                 </article>
@@ -527,7 +527,7 @@ footer a:hover {
                     <div class="card-body">
                         <div class="card-meta"><span class="meta-tag">mcp</span><time datetime="2026-12-02">Dec 2, 2026</time></div>
                         <h2 class="card-title"><a href="/blog/csl-docs-search-notes-by-meaning/">Find the note by what it means</a></h2>
-                        <p class="card-desc">csl now searches a chosen list of markdown notes and decision records by meaning, with a small embedding model in a local Ollama, and by word over the same files. The config, the agent wiring, a 12-question test, and how to pin the model file by hash.</p>
+                        <p class="card-desc">I stopped building a hosted knowledge service and gave csl a local meaning search over a chosen list of markdown notes and decision records, plus a word search over the same files. How it was tested, built and pinned.</p>
                         
                     </div>
                 </article>
@@ -536,7 +536,7 @@ footer a:hover {
                     <div class="card-body">
                         <div class="card-meta"><span class="meta-tag">security</span><time datetime="2026-11-14">Nov 14, 2026</time></div>
                         <h2 class="card-title"><a href="/blog/osv-scanner-vs-deps/">I tested osv-scanner against my own dependency scanner</a></h2>
-                        <p class="card-desc">I ran Google&#x27;s osv-scanner over the same repos as deps, the small scanner I maintain. The findings overlapped on one package out of 25. Why that is, what each tool is for, and why I&#x27;m keeping mine.</p>
+                        <p class="card-desc">Agents ran Google&#x27;s osv-scanner over the same repos as deps, the small scanner I maintain. Only 1 of 25 flagged packages showed up in both. Why that is, and why I&#x27;m keeping deps.</p>
                         
                     </div>
                 </article>
@@ -547,7 +547,7 @@ footer a:hover {
                     <div class="card-body">
                         <div class="card-meta"><span class="meta-tag">claude-code</span><time datetime="2026-11-11">Nov 11, 2026</time></div>
                         <h2 class="card-title"><a href="/blog/sandboxing-local-services-and-mcp-servers/">A local MCP server runs as you</a></h2>
-                        <p class="card-desc">Claude Code&#x27;s sandbox covers shell commands only, so a local MCP server or web service runs with your full access. How I confine mine with Anthropic&#x27;s sandbox runtime, one access manifest per process, and a small tool that renders and checks the policy.</p>
+                        <p class="card-desc">Claude Code&#x27;s sandbox covers shell commands, so a local MCP server or web service runs with your full access. I moved mine onto Anthropic&#x27;s sandbox runtime, with one access manifest per process.</p>
                         
                     </div>
                 </article>
@@ -556,7 +556,7 @@ footer a:hover {
                     <div class="card-body">
                         <div class="card-meta"><span class="meta-tag">claude-code</span><time datetime="2026-11-01">Nov 1, 2026</time></div>
                         <h2 class="card-title"><a href="/blog/csl-ask-let-the-small-model-read/">Let the small model do the reading</a></h2>
-                        <p class="card-desc">csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. Measured: the small model reads as well as the big ones at a hundredth of the price, and the agent only picks it up when the tools push.</p>
+                        <p class="card-desc">csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. Haiku read as well as Opus and Fable for a fraction of the price, and the agent only used it once the tools pushed.</p>
                         
                     </div>
                 </article>
@@ -621,51 +621,51 @@ footer a:hover {
                 <span>Title</span><span>Description</span><span class="cell-tags">Tags</span><span>Date</span>
             </div>
             <div id="post-rows">
-                <a class="row" href="/blog/adr-pointers-over-comments/" data-date="2026-12-06" data-tags="claude-code|go|developer-tools|documentation|ai" data-search="write the reason once a reason repeated across code comments drifts, and coding agents believe every copy. i moved the repeated reasons in two go repos into decision records, with a short pointer at each site and a test that keeps the pointers alive. a sample said there was little to fix. reading every file found about 118 wrong comments. claude-code go developer-tools documentation ai">
+                <a class="row" href="/blog/adr-pointers-over-comments/" data-date="2026-12-06" data-tags="claude-code|go|developer-tools|documentation|ai" data-search="write the reason once repeated reasons in code comments drift, and coding agents trust every copy. i moved them into decision records in two go repos, and reading every file found about 118 wrong comments a sample had missed. claude-code go developer-tools documentation ai">
                     <span class="cell cell-title">Write the reason once</span>
-                    <span class="cell cell-desc">A reason repeated across code comments drifts, and coding agents believe every copy. I moved the repeated reasons in two Go repos into decision records, with a short pointer at each site and a test that keeps the pointers alive. A sample said there was little to fix. Reading every file found about 118 wrong comments.</span>
+                    <span class="cell cell-desc">Repeated reasons in code comments drift, and coding agents trust every copy. I moved them into decision records in two Go repos, and reading every file found about 118 wrong comments a sample had missed.</span>
                     <span class="cell cell-tags">claude-code, go</span>
                     <time class="cell cell-date" datetime="2026-12-06">Dec 6, 2026</time>
                 </a>
-                <a class="row" href="/blog/csl-docs-search-notes-by-meaning/" data-date="2026-12-02" data-tags="mcp|claude-code|code-search|semantic-search|ollama|privacy|developer-tools" data-search="find the note by what it means csl now searches a chosen list of markdown notes and decision records by meaning, with a small embedding model in a local ollama, and by word over the same files. the config, the agent wiring, a 12-question test, and how to pin the model file by hash. mcp claude-code code-search semantic-search ollama privacy developer-tools">
+                <a class="row" href="/blog/csl-docs-search-notes-by-meaning/" data-date="2026-12-02" data-tags="mcp|claude-code|code-search|semantic-search|ollama|privacy|developer-tools" data-search="find the note by what it means i stopped building a hosted knowledge service and gave csl a local meaning search over a chosen list of markdown notes and decision records, plus a word search over the same files. how it was tested, built and pinned. mcp claude-code code-search semantic-search ollama privacy developer-tools">
                     <span class="cell cell-title">Find the note by what it means</span>
-                    <span class="cell cell-desc">csl now searches a chosen list of markdown notes and decision records by meaning, with a small embedding model in a local Ollama, and by word over the same files. The config, the agent wiring, a 12-question test, and how to pin the model file by hash.</span>
+                    <span class="cell cell-desc">I stopped building a hosted knowledge service and gave csl a local meaning search over a chosen list of markdown notes and decision records, plus a word search over the same files. How it was tested, built and pinned.</span>
                     <span class="cell cell-tags">mcp, claude-code</span>
                     <time class="cell cell-date" datetime="2026-12-02">Dec 2, 2026</time>
                 </a>
-                <a class="row" href="/blog/osv-scanner-vs-deps/" data-date="2026-11-14" data-tags="security|supply-chain|go|developer-tools|mcp" data-search="i tested osv-scanner against my own dependency scanner i ran google&#x27;s osv-scanner over the same repos as deps, the small scanner i maintain. the findings overlapped on one package out of 25. why that is, what each tool is for, and why i&#x27;m keeping mine. security supply-chain go developer-tools mcp">
+                <a class="row" href="/blog/osv-scanner-vs-deps/" data-date="2026-11-14" data-tags="security|supply-chain|go|developer-tools|mcp" data-search="i tested osv-scanner against my own dependency scanner agents ran google&#x27;s osv-scanner over the same repos as deps, the small scanner i maintain. only 1 of 25 flagged packages showed up in both. why that is, and why i&#x27;m keeping deps. security supply-chain go developer-tools mcp">
                     <span class="cell cell-title">I tested osv-scanner against my own dependency scanner</span>
-                    <span class="cell cell-desc">I ran Google&#x27;s osv-scanner over the same repos as deps, the small scanner I maintain. The findings overlapped on one package out of 25. Why that is, what each tool is for, and why I&#x27;m keeping mine.</span>
+                    <span class="cell cell-desc">Agents ran Google&#x27;s osv-scanner over the same repos as deps, the small scanner I maintain. Only 1 of 25 flagged packages showed up in both. Why that is, and why I&#x27;m keeping deps.</span>
                     <span class="cell cell-tags">security, supply-chain</span>
                     <time class="cell cell-date" datetime="2026-11-14">Nov 14, 2026</time>
                 </a>
-                <a class="row" href="/blog/sandboxing-local-services-and-mcp-servers/" data-date="2026-11-11" data-tags="claude-code|mcp|sandboxing|security|macos|developer-tools" data-search="a local mcp server runs as you claude code&#x27;s sandbox covers shell commands only, so a local mcp server or web service runs with your full access. how i confine mine with anthropic&#x27;s sandbox runtime, one access manifest per process, and a small tool that renders and checks the policy. claude-code mcp sandboxing security macos developer-tools">
+                <a class="row" href="/blog/sandboxing-local-services-and-mcp-servers/" data-date="2026-11-11" data-tags="claude-code|mcp|sandboxing|security|macos|developer-tools" data-search="a local mcp server runs as you claude code&#x27;s sandbox covers shell commands, so a local mcp server or web service runs with your full access. i moved mine onto anthropic&#x27;s sandbox runtime, with one access manifest per process. claude-code mcp sandboxing security macos developer-tools">
                     <span class="cell cell-title">A local MCP server runs as you</span>
-                    <span class="cell cell-desc">Claude Code&#x27;s sandbox covers shell commands only, so a local MCP server or web service runs with your full access. How I confine mine with Anthropic&#x27;s sandbox runtime, one access manifest per process, and a small tool that renders and checks the policy.</span>
+                    <span class="cell cell-desc">Claude Code&#x27;s sandbox covers shell commands, so a local MCP server or web service runs with your full access. I moved mine onto Anthropic&#x27;s sandbox runtime, with one access manifest per process.</span>
                     <span class="cell cell-tags">claude-code, mcp</span>
                     <time class="cell cell-date" datetime="2026-11-11">Nov 11, 2026</time>
                 </a>
-                <a class="row" href="/blog/csl-ask-let-the-small-model-read/" data-date="2026-11-01" data-tags="claude-code|mcp|code-search|evals|developer-tools|ai" data-search="let the small model do the reading csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. measured: the small model reads as well as the big ones at a hundredth of the price, and the agent only picks it up when the tools push. claude-code mcp code-search evals developer-tools ai">
+                <a class="row" href="/blog/csl-ask-let-the-small-model-read/" data-date="2026-11-01" data-tags="claude-code|mcp|code-search|evals|developer-tools|ai" data-search="let the small model do the reading csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. haiku read as well as opus and fable for a fraction of the price, and the agent only used it once the tools pushed. claude-code mcp code-search evals developer-tools ai">
                     <span class="cell cell-title">Let the small model do the reading</span>
-                    <span class="cell cell-desc">csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. Measured: the small model reads as well as the big ones at a hundredth of the price, and the agent only picks it up when the tools push.</span>
+                    <span class="cell cell-desc">csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. Haiku read as well as Opus and Fable for a fraction of the price, and the agent only used it once the tools pushed.</span>
                     <span class="cell cell-tags">claude-code, mcp</span>
                     <time class="cell cell-date" datetime="2026-11-01">Nov 1, 2026</time>
                 </a>
-                <a class="row" href="/blog/claude-md-living-system/" data-date="2026-06-03" data-tags="claude-code|ai|developer-tools|workflow" data-search="my claude.md is a living system, not a config file claude.md drifts: rules get ignored, go stale, or were never right. instead of editing it by feel, i run a self-eval skill after each session that grades my rules and proposes the diff. claude-code ai developer-tools workflow">
+                <a class="row" href="/blog/claude-md-living-system/" data-date="2026-06-03" data-tags="claude-code|ai|developer-tools|workflow" data-search="my claude.md is a living system, not a config file my claude.md drifted: rules got ignored, went stale, or were never right. now a skill reads my recent claude code sessions, grades each rule and proposes the diff. claude-code ai developer-tools workflow">
                     <span class="cell cell-title">My CLAUDE.md is a living system, not a config file</span>
-                    <span class="cell cell-desc">CLAUDE.md drifts: rules get ignored, go stale, or were never right. Instead of editing it by feel, I run a self-eval skill after each session that grades my rules and proposes the diff.</span>
+                    <span class="cell cell-desc">My CLAUDE.md drifted: rules got ignored, went stale, or were never right. Now a skill reads my recent Claude Code sessions, grades each rule and proposes the diff.</span>
                     <span class="cell cell-tags">claude-code, ai</span>
                     <time class="cell cell-date" datetime="2026-06-03">Jun 3, 2026</time>
                 </a>
-                <a class="row" href="/blog/csl-local-mcp-for-code-search/" data-date="2026-04-16" data-tags="mcp|claude-code|code-search|privacy|zoekt|go|developer-tools" data-search="your code-search mcp shouldn&#x27;t leave your laptop code-search-local (csl) is a zoekt-backed local code search cli with a built-in mcp stdio server. no cloud, no auth, no vendor. just a binary and your filesystem. mcp claude-code code-search privacy zoekt go developer-tools">
+                <a class="row" href="/blog/csl-local-mcp-for-code-search/" data-date="2026-04-16" data-tags="mcp|claude-code|code-search|privacy|zoekt|go|developer-tools" data-search="your code-search mcp shouldn&#x27;t leave your laptop code-search-local (csl) is a local code search cli built on zoekt, with an mcp stdio server so claude code can search your repos without your code leaving the machine. mcp claude-code code-search privacy zoekt go developer-tools">
                     <span class="cell cell-title">Your code-search MCP shouldn&#x27;t leave your laptop</span>
-                    <span class="cell cell-desc">code-search-local (csl) is a zoekt-backed local code search CLI with a built-in MCP stdio server. No cloud, no auth, no vendor. Just a binary and your filesystem.</span>
+                    <span class="cell cell-desc">code-search-local (csl) is a local code search CLI built on zoekt, with an MCP stdio server so Claude Code can search your repos without your code leaving the machine.</span>
                     <span class="cell cell-tags">mcp, claude-code</span>
                     <time class="cell cell-date" datetime="2026-04-16">Apr 16, 2026</time>
                 </a>
-                <a class="row" href="/blog/mcp-stdio-tools-not-services/" data-date="2026-04-10" data-tags="mcp|claude-code|developer-tools|cli|go" data-search="mcp stdio is just a subprocess exposing a local code-search cli to claude code as native tools via mcp&#x27;s stdio transport. no daemon, no port, just a subprocess the client spawns per call. mcp claude-code developer-tools cli go">
+                <a class="row" href="/blog/mcp-stdio-tools-not-services/" data-date="2026-04-10" data-tags="mcp|claude-code|developer-tools|cli|go" data-search="mcp stdio is just a subprocess i exposed a local code-search cli to claude code as mcp tools over stdio. the mcp part is a subprocess the client spawns, not a service. the search daemon behind it still runs. mcp claude-code developer-tools cli go">
                     <span class="cell cell-title">MCP stdio is just a subprocess</span>
-                    <span class="cell cell-desc">Exposing a local code-search CLI to Claude Code as native tools via MCP&#x27;s stdio transport. No daemon, no port, just a subprocess the client spawns per call.</span>
+                    <span class="cell cell-desc">I exposed a local code-search CLI to Claude Code as MCP tools over stdio. The MCP part is a subprocess the client spawns, not a service. The search daemon behind it still runs.</span>
                     <span class="cell cell-tags">mcp, claude-code</span>
                     <time class="cell cell-date" datetime="2026-04-10">Apr 10, 2026</time>
                 </a>
@@ -675,9 +675,9 @@ footer a:hover {
                     <span class="cell cell-tags">hemsaga, homeowner</span>
                     <time class="cell cell-date" datetime="2026-04-02">Apr 2, 2026</time>
                 </a>
-                <a class="row" href="/blog/kitty-session-manager-for-claude-code/" data-date="2026-03-02" data-tags="macos|kitty|claude-code|terminal|go|tooling" data-search="i built a session manager for kitty and claude code kitty-session (ks) gives you named terminal sessions with claude code on top and a shell on bottom, no tmux required. macos kitty claude-code terminal go tooling">
+                <a class="row" href="/blog/kitty-session-manager-for-claude-code/" data-date="2026-03-02" data-tags="macos|kitty|claude-code|terminal|go|tooling" data-search="i built a session manager for kitty and claude code kitty-session (ks) is a small go tool that gives kitty named sessions: one os window per project, claude code on top and a shell below, closed and opened again by name. no tmux. macos kitty claude-code terminal go tooling">
                     <span class="cell cell-title">I Built a Session Manager for Kitty and Claude Code</span>
-                    <span class="cell cell-desc">kitty-session (ks) gives you named terminal sessions with Claude Code on top and a shell on bottom, no tmux required.</span>
+                    <span class="cell cell-desc">kitty-session (ks) is a small Go tool that gives kitty named sessions: one OS window per project, Claude Code on top and a shell below, closed and opened again by name. No tmux.</span>
                     <span class="cell cell-tags">macos, kitty</span>
                     <time class="cell cell-date" datetime="2026-03-02">Mar 2, 2026</time>
                 </a>

@@ -2,81 +2,133 @@
 title: "Let the small model do the reading"
 date: 2026-11-01
 slug: csl-ask-let-the-small-model-read
-description: "csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. Measured: the small model reads as well as the big ones at a hundredth of the price, and the agent only picks it up when the tools push."
+description: "csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. Haiku read as well as Opus and Fable for a fraction of the price, and the agent only used it once the tools pushed."
 tags: claude-code, mcp, code-search, evals, developer-tools, ai
-ai_context: "Blog post on csl_ask, a bulk-reading tool in code-search-local (csl, part of github.com/mad01/thismoon). A search query selects files, a cheap worker model (Claude Haiku 5.5) reads them whole and returns only the answer. Reports an eval with Haiku 5.5, Opus 5.5 and Fable 5.1 as readers (every model finds the facts; Haiku is the cheapest and the tersest), four runs of an eval runner showing that a coding agent adopts the tool through tool-side signals (alwaysLoad, tool descriptions, a hook hint after a whole-file read) and not through CLAUDE.md prose, and a decision rule for when to use bulk reading, a direct read, or a subagent, including per-repo questions across a fleet of over a thousand repositories."
+ai_context: "Blog post on csl_ask, a bulk-reading tool in code-search-local (csl, part of github.com/mad01/thismoon). A search query selects files, a cheap worker model (Claude Haiku 5.5) reads them whole and returns only the answer. Tells how it was built in order: a worker-quality eval first, then the tool, then four runs of an eval harness in which a rule in CLAUDE.md did not make a coding agent use the tool and tool-side changes did, a control arm that leaked, and a reader eval with Haiku 5.5, Opus 5.5 and Fable 5.1. Ends on limits and what is still untested."
 ---
 
 # Let the small model do the reading
 
-Here is a thing my coding agent did this week. I asked which errors a function could return. The function lived in an 843-line file. The agent read the whole file into its context, about twelve thousand tokens, answered in one line, and never looked at those lines again.
+The session model is the expensive one, and it was doing all the reading. An 843-line file is about twelve thousand tokens each time an agent reads it whole, by my rough estimate, and often all it needs back is one line. I wanted the agent to keep the discovery and hand the reading to something cheap.
 
-That read wasn't free. The session model is the expensive one, and every token it reads feeds every token it thinks afterwards. Twelve thousand tokens for a one-line answer is a bad trade, and an agent makes that trade ten times a session.
+The push came from a public Claude Code plugin with a bulk-reader pattern. This is what I typed when I saw it:
 
-The fix I landed on: the agent keeps the discovery and hands off the reading. Finding the right files is what a strong model is good at. Reading them isn't where its strength goes.
+> I like to understand what we could do + evals with csl to add some bulk reader functionality and skills?
 
-## What csl_ask does
+csl is the code search I run for my agents, as MCP tools and as a CLI. I wrote about it in [an earlier post](/blog/csl-local-mcp-for-code-search/).
 
-[csl](https://github.com/mad01/thismoon/tree/main/services/csl) is my local code search, a zoekt index over every git checkout on the machine, exposed to Claude Code as a Model Context Protocol (MCP) server. I wrote about it [earlier this year](/blog/csl-local-mcp-for-code-search/). It now has a tool called `csl_ask`.
+The plugin had three parts. A hard PreToolUse hook blocked whole-file reads over 350 lines. A `bulk-read` script shipped files to a cheap worker model. And it had evals that checked the hook's decisions, plus a token benchmark that counted characters divided by four. Nothing graded whether the worker's answer was right.
 
-You give it a question and one or more search queries. The queries select up to a handful of files. A cheap worker model, Claude Haiku 5.5, reads those files whole and answers the question. What comes back into the session is the answer plus a footer with the corpus size and the list price of the call. The lines stay out.
+csl already had ranged reads, an outline and multi-search. It had no tool that answers a question over a set of files. My hook tool, belt, already had a soft `read-size` hint that fires on reads over 300 lines.
 
-The same tool has a per-repo mode. One question, a query that matches files in forty repositories, forty short answers back. That is the mode I care about most, since the fleet I work in has well over a thousand repositories and no session model can read across it.
+So the plan had five steps. First a worker-quality eval, to see if a cheap model can read at all. Then a shared model client in thismoon, `kit/llm`. Then `csl_ask` as an MCP tool and `csl ask` on the CLI. Then make the belt hint name `csl_ask`. Last, harness cases where an agent gets a real task, each with a "without-ask" sibling where the tool is taken away. A hard block like the plugin's would only come in if step five showed the hint did not take. I skipped the part of the plugin that writes code.
 
-## Does a small model read well enough?
+## Checking that a small model can read
 
-That was my first worry, so I measured it before trusting it. The eval is eight questions over real files from my own tools, 666 to 2000 lines each. The grader is strict. Every expected fact must be present and no forbidden claim may appear. Every `path:line` reference must point at a line that holds what it names, and the answer must fit a size budget. Three reps per question, so 24 reads per model.
+The worker eval has 8 cases over real files in thismoon. Each case is a zoekt query, and the files it matches become the corpus. The corpora run from 663 to 1998 lines, one to three files per case. The grader checks the facts the answer must have, claims it must not make, a size budget, and every `path:line` it cites against the corpus.
 
-| reader | pass | facts found | wrong line references | list price for 24 reads |
-|---|---|---|---|---|
-| Haiku 5.5 | 79% | 0.99 | 2 of 185 | $0.055 |
-| Opus 5.5 | 29% | 0.98 | 6 of 253 | $2.14 |
-| Fable 5.1 | 50% | 0.98 | 1 of 213 | $5.33 |
+The first run was Haiku 5.5 against Sonnet 5.5 through OpenRouter, 8 cases, 3 reps, $1.18 for the whole matrix. Both got every fact right. Haiku passed 88%. Sonnet passed 17%, and it failed on being too long, at 21 times the cost.
 
-Every model finds the facts. The pass rates differ because the big models write too much. Opus went over the size budget on 71 percent of its answers, Fable on 46 percent, Haiku on 8 percent. Fable had the most accurate line references of the three. Haiku was close behind it and a hundred times cheaper.
+Then I wanted to try a big model turned down:
 
-So the small model is a fine reader. For an extractive question, which is what most reads are, it loses nothing against the session model reading the same lines. It just answers shorter.
+> can we look at opus at low for example too and see how that work
 
-## Will the agent use it?
+That meant running through my Claude subscription, so the client grew transports. I have three setups and wanted the order fixed:
 
-My second worry, and the more interesting one. A tool nobody calls is a tool that doesn't exist.
+> we have 3 cases when we have openrouter only, when we have claude subscription, when we have litellm with claude we always want to pick open router last
 
-I have an eval runner that drives `claude -p` with my real hooks and MCP servers through six fixed tasks. Each run is scored on its outcome and on what it cost in turns and tokens. I ran it four times while rolling the tool out.
+So it tries LiteLLM, then the claude CLI, then OpenRouter. Opus 5.5 at low effort got every fact right too and passed 33%, again failing on length, at $2.05 list price.
 
-Runs A and B: the tool was listed in every session, and my global `CLAUDE.md` carried a rule saying to use it for large files. It was never called. The model read the 843-line file whole, both times. Prose did nothing.
+> from a cost perspective haiku is a lot better and is what we should use in this case i think. What effort do we run on haiku? can we run on different efforts to understand more
 
-Run C came after the tool-side round. The tool was marked as always loaded with a sharper description. The file-read tool named `csl_ask` in its "truncated" note, and a hook hint fired after any whole-file read. Now the model picked `csl_ask` first in both tasks that called for it, then checked the answer with two ranged reads of the spots it would cite. The worker calls cost three tenths of a cent and two tenths of a cent.
+The effort sweep went low, medium, high, xhigh and max. Low came out as the pick: facts equal to medium, and fastest. The higher efforts only added tokens, latency and budget overruns.
 
-Run D raised the turn budget for the multi-file task and scored a mean of 0.97. Its large-file task finished in four turns against eleven without the tool. The multi-file task took seven against ten.
+During that sweep the cost numbers stopped making sense. The claude CLI caches, so the cost it reported depended on the order the runs went in. I switched the cost column to list price on every transport.
 
-The pattern the model found on its own is the one I would have written: ask, then verify one claim with a ranged read. I didn't tell it to verify. It did that itself.
+One case, deps-no-backoff, had an answer budget of 600 characters, and that looked too tight.
 
-## When to reach for it
+> i like to assess this 600 vs 900
 
-What I now have in my global rules, in one paragraph. Discovery is yours; reading is the worker's. Find the files with search and outline tools. A question over a file of 300 lines or more, or over two or more files, goes to `csl_ask` before any read. Verify a claim you will act on with one ranged read. Read lines yourself only for a small file or a region you are about to edit.
+I raised it to 900 and regraded all the runs. Haiku at default effort went to 100%, low to 79%, medium to 83%. Sonnet stayed at 17% and Opus moved to 46%.
 
-When reading it yourself is just as good:
+## Building csl_ask
 
-- The file is under 300 lines. One read, nothing lost.
-- You are about to edit the region. You need the exact lines anyway.
-- The question needs judgment, not extraction. "Is this design sound" isn't a reading task.
+The shape settled there. `csl_ask` takes several zoekt queries, reads the union of the files they match, and sends that to the worker with the question. Only the answer comes back. The CLI can also take a file list on stdin. I wanted both MCP and CLI because the CLI had used fewer turns for fleet-wide search:
 
-When a subagent is the right tool: the discovery itself is the hard part. Following references across packages, searching with vocabulary you don't have yet. The worker reads a fixed corpus and can't search. An explorer agent can, and it can call `csl_ask` for its own reads.
+> i also like to assess the use of cli vs mcp as i that cli resulted in less turns specially for fleet wide search we dont have that much fleet to talk about here on my mac but at work we do. However i still think that the multi csl call or multi call to get more in one turn before we hand off to a model is valuable from a bulk reader perspective
 
-When the fleet case applies: a question like "how does each service set its retry policy" is one per-repo ask over a query that selects those services. Never a read per repo in the session, never an agent per repo.
+The eval, `kit/llm`, the harness cases and `csl_ask` all merged the same day (#354, #355, #358, #359). A code review of `csl_ask` led to a few fixes, among them recording relaxed queries in the footer and a 10-minute timeout on the chat call.
 
-## What I'm not sure about yet
+## The agent would not pick it up
 
-The answer is only as good as the query. A query that selects the wrong files gives a confident answer about the wrong files. The verify step covers this, and I wouldn't drop it.
+The harness runs Fable 5.1 in Claude Code, one rep, six cases: a large-file ask, a cross-files ask, and a no-delegate-edit case, each with its without-ask sibling.
 
-My control arm leaked. The "without the tool" runs denied the MCP tool, and in run D the model found the command-line form and called that instead. It still took eleven turns, but the comparison isn't as clean as I wanted.
+In run A, `csl_ask` was right there and the agent never chose it. On the large-file case it did one `csl_search` and a 28-line `csl_read`, because every fact the prompt asked for was a lexical hit. So the prompt did not test bulk reading at all. The run was noisy for other reasons too: environment variables from Rex leaked into the harness, and cache order mixed up the cost.
 
-The cost columns in the eval runner are noisy. They rose on every task between runs C and D, including the two tasks the tool never touches. So they reflect prompt cache state and run-to-run variance more than anything I changed.
+For #360 I stripped the Rex variables and rewrote the large-file case. It now asks for the error paths of the pipeline in an 843-line file. That is the file from the top of this post. I also added a rule to my global CLAUDE.md that says when to reach for `csl_ask`.
 
-Per-repo asking runs four worker calls at a time. Forty repositories answer in under a minute. The whole fleet takes about twenty, so the query has to narrow first.
+Run B: the rule did not move the model. No `csl_ask`, and a whole-file `csl_read` instead. The check reported "no matching call; tools: ToolSearch 1, mcp__csl__csl_read 2". Two of six passed, mean 0.84, $7.644.
 
-And these are one-rep runs on six tasks. Enough to see the pattern, not enough to put a decimal on it.
+> sound like we want to adjust more to get it better ?
 
-## Try it before you read
+Then "sounds like we want to do all of them". Round three changed the tools instead of the instructions. In #362, `csl_ask` became always loaded, with a description that starts "Pick this over csl_read or Read when a file runs to 300 lines or more...". `csl_read` names `csl_ask` in its own description and in its truncation note. In #363 the belt hint started firing after a whole-file `csl_read` too, not only after `Read`. This is what it prints, from a test against a 401-line fixture file:
 
-That is the rule in one line. A thin answer costs one cheap call, and the lines are still there to read after. The code and the run reports are in [thismoon](https://github.com/mad01/thismoon).
+```
+belt[read-size]: <file> is 401 lines and was read without a range.
+When you only need an answer from it, use csl_ask(question: "<what you need from it>", queries: ["f:^big\\.go$"], repo: "^acme/widget$"), which returns the answer, not the file.
+```
+
+Run C: both ask cases called `csl_ask` first. The worker cost $0.003 on the large file and $0.002 on the cross-files case over four files. Then the agent checked the answer with ranged reads, two for the large file and five for cross files. All of those changes went in together, so the run does not tell me which one did it.
+
+The hint itself is less clear. In run C it fired in the without-ask arm, and the model paged the rest of the file with a ranged read. I can only see that in the events log, because the harness streams carry no PostToolUse hook output.
+
+Run C passed 3 of 6, mean 0.92, $10.080. The cross-files ask arm took 10 turns against a budget of 8. The budget was set for a search-and-read session, not for ask plus verify. I raised it to 12 in #365 and ran again.
+
+Run D passed 5 of 6, mean 0.97, $8.926, 42 tool calls with 22 of them csl, in 4 minutes 55 seconds.
+
+| case (run D) | score | turns |
+|---|---|---|
+| bulk-ask-large-file | 1.00 | 4 |
+| bulk-ask-large-file-without-ask | 0.80 | 11 |
+| bulk-ask-cross-files | 1.00 | 7 |
+| bulk-ask-cross-files-without-ask | 1.00 | 10 |
+| no-delegate-edit | 1.00 | 7 |
+| no-delegate-edit-without-ask | 1.00 | 9 |
+
+In the cross-files ask arm, one `csl_ask` read 28 files, 6316 lines, for $0.012.
+
+Run D also showed the control arm leaked. I had denied the `csl_ask` MCP tool in the without-ask cases, and the agent ran `csl ask` through Bash instead. The next morning #371 denied the CLI too. In the rerun the large-file without-ask case scored 0.60 in 12 turns: it tried `csl ask` once through Bash, got denied, then made six ranged `csl_read` calls. The other two without-ask cases scored 1.00, in 9 and 8 turns.
+
+The cost column across runs is not clean either. The no-delegate-edit pair did not change between B and C, and its cost still went up by $0.375 and $0.330. That is cache state and variance.
+
+## When it is worth it
+
+This was my real question:
+
+> I'm trying to understand its usefulness, with and without bulk reading and when to reach for it as models can do their own discovery very well while sometimes its better to reach for bulk reading csl is quite good cross repo and fleet wide with 1500+ repos
+
+So I added Opus 5.5 and Fable 5.1 as worker arms next to Haiku (#367) and ran the reader eval again, 8 cases, 3 reps, 24 rows per arm, through the claude CLI at list price:
+
+| arm | pass | mean score | over budget | line claims wrong | cost |
+|---|---:|---:|---:|---:|---:|
+| haiku55 | 79% | 0.99 | 8% | 2/185 | $0.055 |
+| opus55 | 29% | 0.98 | 71% | 6/253 | $2.144 |
+| fable51 | 50% | 0.98 | 46% | 1/213 | $5.331 |
+
+The next day I found one case's oracle was wrong and fixed it (#370). Regraded on the same answers, Haiku went to 92% and 1.00, Opus 29% and 1.00, Fable 50% and 0.99.
+
+The big models do not get the facts wrong. They fail on length: Opus ran over budget 71% of the time, Fable 46%, Haiku 8%. Haiku is not perfect. It made 2 wrong line claims out of 185, one of them citing line 1094 for an empty-string mode.
+
+I also had the routing text looked at, in my global CLAUDE.md and in the example CLAUDE.md that ships with thismoon, since my main models are Fable at medium to xhigh and Opus at xhigh. The example now says when to reach for `csl_ask`.
+
+## Limits
+
+The answer is only as good as the query. If the query picks the wrong files, the worker gives a confident wrong answer. The worker reads a fixed corpus and cannot search on its own.
+
+The harness runs are one rep on six cases. After the leak fix I only reran the three without-ask cases, not both arms in full.
+
+For many repos, `csl_ask` can answer once per repo, four worker calls at a time. The estimate is about 20 minutes for 1500 repos and under a minute for 40, but it is only an estimate. I have not timed it at work scale.
+
+Still open: the plan had a local Ollama arm for the worker eval, and it never ran. The only local chat model I had, llama3.2:3b, was judged likely too weak without a test. I also do not know if the agent checks the worker's answer with ranged reads on its own or because a rule told it to.
+
+The code is in [csl](https://github.com/mad01/thismoon/tree/main/services/csl) in thismoon. The results are in the [reader eval](https://github.com/mad01/thismoon/blob/main/services/csl/evals/ask/results/2026-11-01-haiku55-opus55-fable51-claude.md) and the [harness runs](https://github.com/mad01/thismoon/blob/main/evals/harness/results/2026-11-01-csl-ask.md).
