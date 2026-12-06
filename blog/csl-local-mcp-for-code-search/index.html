@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Your code-search MCP shouldn&#x27;t leave your laptop — dropbrain blog</title>
-    <meta name="description" content="code-search-local (csl) is a zoekt-backed local code search CLI with a built-in MCP stdio server. No cloud, no auth, no vendor. Just a binary and your filesystem.">
+    <meta name="description" content="code-search-local (csl) is a local code search CLI built on zoekt, with an MCP stdio server so Claude Code can search your repos without your code leaving the machine.">
     <meta property="og:title" content="Your code-search MCP shouldn&#x27;t leave your laptop">
-    <meta property="og:description" content="code-search-local (csl) is a zoekt-backed local code search CLI with a built-in MCP stdio server. No cloud, no auth, no vendor. Just a binary and your filesystem.">
+    <meta property="og:description" content="code-search-local (csl) is a local code search CLI built on zoekt, with an MCP stdio server so Claude Code can search your repos without your code leaving the machine.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://dropbrain.io/blog/csl-local-mcp-for-code-search/">
     
@@ -344,60 +344,25 @@ footer a:hover {
 
         <article class="post-content">
 <h1 id="your-code-search-mcp-shouldnt-leave-your-laptop">Your code-search MCP shouldn&rsquo;t leave your laptop</h1>
-<p>The pattern is so familiar by now it&rsquo;s almost automatic. Someone builds a useful thing. The useful thing becomes an MCP server. The MCP server lives on their infrastructure. You sign up, you authenticate, you send your data over the wire so that a model on someone else&rsquo;s laptop can reason about it.</p>
-<p>For a lot of things, that&rsquo;s fine. Some tools genuinely need network effects or shared state. A calendar MCP has to talk to a calendar API. A ticketing MCP has to talk to Jira.</p>
-<p>But code search? My code search doesn&rsquo;t need to phone home. The repos I work on are already on my laptop. A zoekt index is already a solved problem. The only reason to ship my code off-site to get it back as search results is that nobody has bothered to build a local-first alternative.</p>
-<p>So I built one. It&rsquo;s called <a href="https://github.com/mad01/code-search-local"><code>csl</code></a>, short for code-search-local, and it does exactly what the name says.</p>
-<h2 id="the-problem-with-remote-code-search-mcp">The problem with remote code-search MCP</h2>
-<p>Most of the code-search MCP integrations I&rsquo;ve looked at assume a remote indexer. You point them at a repo hosting provider, they crawl it, they expose search tools that query their backend.</p>
-<p>That&rsquo;s a reasonable design when the code lives somewhere public. It falls apart for everything else. Private code means jumping through approval hoops to let a third party index your work, or not using the tool at all. Offline on a plane, the tools stop working. The vendor changes pricing or gets acquired, and you lose access to your own search. Searching across repos from three different hosts means three different integrations.</p>
-<p>The remote model works when network access is free. Code search pays for that convenience in ways I don&rsquo;t want to keep paying.</p>
-<h2 id="what-local-gets-you">What local gets you</h2>
-<p>The obvious one is privacy. If the index lives on my laptop and the MCP server reads from it, no code I haven&rsquo;t explicitly published ever leaves the machine. Nothing to audit, no terms of service. The data just doesn&rsquo;t move.</p>
-<p>The less obvious one is latency. A local zoekt query over 45 repos takes milliseconds once the shards are warm. Round-tripping that through a SaaS is two orders of magnitude slower, and you pay the cost on every call. When Claude does ten searches to trace a function, the difference between a warm local daemon and a cloud service is the difference between instant and waiting.</p>
-<p>Then there&rsquo;s the airplane problem. I write a lot of code on planes and in hotel rooms with flaky wifi, and a tool that only works when the network is up is a tool I can&rsquo;t count on.</p>
-<p>And the lock-in problem. If I install <code>csl</code> today and the author abandons it tomorrow, I still have the binary and the index. Worst case I stop getting updates. Nothing to close, nothing to export.</p>
-<h2 id="how-it-works">How it works</h2>
-<p>The architecture is deliberately boring.</p>
-<pre><code>┌──────────────┐  spawn         ┌───────────┐  unix socket   ┌──────────────┐
-│ Claude Code  │ ─────────────▶ │  csl mcp  │ ─────────────▶ │  csl daemon  │
-│  (client)    │ ◀──JSON-RPC─── │  (stdio)  │ ◀──gRPC─────── │   (zoekt)    │
-└──────────────┘                └───────────┘                └──────────────┘
+<p>A code-search MCP that runs as a remote service sends your queries, and the code they hit, through someone else&rsquo;s machine. I wanted Claude Code to search my repos without that, so I built code-search-local (csl): a code search CLI on top of zoekt, with an MCP stdio server built in. No cloud, no auth, no vendor. A binary and your filesystem.</p>
+<p>Privacy is the first reason. Code I haven&rsquo;t published never leaves the machine. Latency is the second, because a warm daemon on the same machine answers without a round trip to a service somewhere. It also works offline, on a plane or on hotel wifi that barely works. And there is no lock-in: if I stop working on it, the binary and the index are still on disk and still work.</p>
+<p>It didn&rsquo;t start as an argument, though. The first version was a fallback, and I gave its CLI flags the same shape as an existing code-search MCP so it could drop in when that one wasn&rsquo;t available.</p>
+<p>The search code first lived in ks (kitty-session), my session manager for kitty tabs, which I wrote about <a href="/blog/kitty-session-manager-for-claude-code/">last month</a>. The first commit landed on April 10 and added <code>ks search</code>, <code>ks count</code>, <code>ks read</code>, <code>ks query</code>, <code>ks index</code> and <code>ks doctor</code>.</p>
+<p>It indexes the working tree, not only the git objects, so uncommitted changes are searchable. Each repo gets a fingerprint made of HEAD, the branch and the dirty state, and a change in that fingerprint is what triggers a re-index. A gRPC daemon on a Unix socket keeps the zoekt shards loaded between calls, and it starts on the first search and shuts itself down after 10 minutes idle. Only one instance runs at a time. When shards change on disk, fsnotify reloads them without a restart. There was also an <code>ks index --repair</code> command and a container test suite from the first commit, and later that day the daemon got log rotation, capped at 5 MB.</p>
+<h2 id="the-mcp-server">The MCP server</h2>
+<p>The same day I added <code>ks mcp</code>, which runs ks as an MCP stdio server. Registering it with Claude Code was one line:</p>
+<pre><code>claude mcp add --scope user ks -- ks mcp
 </code></pre>
-<p>Claude Code spawns <code>csl mcp</code> as a subprocess when it needs the tools. The subprocess talks JSON-RPC over stdin/stdout, same as any MCP stdio server. When Claude&rsquo;s done, stdin closes and the subprocess exits.</p>
-<p>The subprocess itself is just an adapter. It forwards every search call to a long-running gRPC daemon over a unix socket at <code>~/.config/csl/search-daemon.sock</code>. The daemon keeps zoekt shards mmap&rsquo;d in memory, so the hundredth call costs the same as the second. The daemon starts itself on demand and shuts down after idle timeout. There&rsquo;s no systemd unit, no plist, no service manager. You never have to think about it.</p>
-<p>If the daemon is unreachable, the subprocess falls back to in-process search. It&rsquo;s slower because it reopens the shards, but it works. You can literally <code>rm ~/.config/csl/*</code> and the tools keep functioning, just less efficiently, until the next invocation rebuilds what it needs.</p>
-<h2 id="what-the-tools-look-like">What the tools look like</h2>
-<p><code>csl</code> registers eight tools with Claude Code. The pattern is: search, count, read, validate for code content, plus lookup, info, pull, reindex for repo management.</p>
-<ul>
-<li><code>csl_search</code> runs a zoekt query across all indexed repos. Returns file paths by default, matching lines with context if you ask.</li>
-<li><code>csl_count</code> returns how many matches a query has, optionally grouped by repo or language. Cheap way to answer &ldquo;does this codebase even contain X&rdquo;.</li>
-<li><code>csl_read</code> reads a file from a named repo by relative path, with optional line range slicing.</li>
-<li><code>csl_query_validate</code> parses a zoekt query and tells you what it means. Useful before running an expensive search.</li>
-<li><code>csl_repo_lookup</code> resolves a repo name to its local checkout path. Case-insensitive regex.</li>
-<li><code>csl_repo_info</code> reports git health and index state for a repo and returns a suggested action (ready, commit_or_stash, pull_recommended, needs_reindex).</li>
-<li><code>csl_repo_pull</code> does a fast-forward git pull with safety checks for dirty working trees.</li>
-<li><code>csl_repo_reindex</code> rebuilds the zoekt index for a single repo after significant changes.</li>
-</ul>
-<p>A typical Claude session might call <code>csl_repo_lookup</code> to find where a repo lives, <code>csl_repo_info</code> to check git health before making changes, <code>csl_search</code> to locate a function, <code>csl_read</code> to pull the relevant lines. Four tool calls, all local, total latency measured in milliseconds.</p>
-<h2 id="install">Install</h2>
-<pre><code class="language-bash">go install github.com/mad01/code-search-local/cmd/csl@latest
-mkdir -p ~/.config/csl
-cat &gt; ~/.config/csl/config.yaml &lt;&lt;EOF
-dirs:
-  - ~/code/src/github.com/yourorg
-  - ~/workspace
-EOF
-claude mcp add --scope user csl -- csl mcp
-</code></pre>
-<p>That&rsquo;s the whole setup. <code>csl doctor</code> will show you the index state and whether the daemon is reachable. <code>csl search "func main"</code> warms things up.</p>
-<h2 id="why-i-split-it-out-from-ks">Why I split it out from ks</h2>
-<p>The search tooling used to live inside <a href="https://github.com/mad01/kitty-session"><code>ks</code></a>, the kitty session manager I wrote about <a href="/blog/kitty-session-manager-for-claude-code/">last month</a>. That made sense when I was the only user and the two concerns happened to share a repo. It stopped making sense the moment I realized the search half was useful to anyone with a terminal, not just kitty users.</p>
-<p>So I pulled the MCP server, the daemon, the zoekt integration, and all the supporting code into its own project. <code>ks</code> is back to being a small kitty session manager. <code>csl</code> is a standalone local code-search tool that works anywhere Go runs. They don&rsquo;t depend on each other. The repo discovery code lives in both, duplicated on purpose, because coupling them would defeat the split.</p>
-<p>The general lesson: when two things in the same repo aren&rsquo;t really about the same topic, separate them. The awkwardness of maintaining two repos is almost always less than the awkwardness of explaining what the combined thing does.</p>
-<h2 id="try-it">Try it</h2>
-<p>Source: <a href="https://github.com/mad01/code-search-local">github.com/mad01/code-search-local</a>. MIT licensed. It works today, with two honest caveats: zoekt is a lot of dependency to pull in for a search CLI, and first-run indexing of a big workspace takes a minute. After that, it stays out of your way.</p>
-<p>If the pattern interests you but you don&rsquo;t care about the implementation, go read <a href="/blog/mcp-stdio-tools-not-services/">MCP stdio is just a subprocess</a>. That post covers why shipping this kind of tool as an MCP server is easier than it sounds.</p>
+<p>It had five tools at first: <code>ks_repo_lookup</code>, <code>ks_search</code>, <code>ks_count</code>, <code>ks_read</code> and <code>ks_query_validate</code>. Search, count and query try the daemon first. Going through the daemon is the point, because the shards stay memory-mapped across MCP calls instead of being opened again for every one. The in-process fallback still answers when the daemon is unreachable, but it is slower since it has to reopen the shards.</p>
+<p>There is no server to run for any of this. Claude Code starts <code>ks mcp</code> as a child process and talks to it over stdin and stdout, which I wrote about the same day in <a href="/blog/mcp-stdio-tools-not-services/">MCP stdio is just a subprocess</a>.</p>
+<p>On April 15 I added three tools for repo health. <code>ks_repo_info</code> reports the branch, the dirty state, how stale the index is and a suggested action. <code>ks_repo_pull</code> runs <code>git pull --ff-only</code> and refuses on a dirty tree or a detached HEAD. <code>ks_repo_reindex</code> rebuilds a repo&rsquo;s index. Repo lookup also started returning the remote and the host, and with those three that made eight tools.</p>
+<h2 id="splitting-it-out">Splitting it out</h2>
+<p>By April 16 it was clear the search had nothing to do with kitty and was useful to anyone with a terminal, so I moved it out of ks into its own tool, csl.</p>
+<p>The MCP server, the daemon with its proto, the search package and the <code>mcp</code>, <code>search</code>, <code>count</code>, <code>doctor</code>, <code>index</code>, <code>query</code> and read commands all moved. ks dropped a pile of dependencies with them: the MCP Go SDK, zoekt, gRPC, protobuf and lumberjack. The generated proto file alone was 838 lines. The search index tests were 762.</p>
+<p>The repo discovery package stayed in ks, because <code>ks repo</code> still needs it, so csl got an identical copy and the duplication is on purpose.</p>
+<p>The tools kept their shape and took the csl prefix: <code>csl_repo_lookup</code>, <code>csl_repo_info</code>, <code>csl_repo_pull</code>, <code>csl_repo_reindex</code>, <code>csl_search</code>, <code>csl_count</code>, <code>csl_read</code> and <code>csl_query_validate</code>. From the first search commit to the split was six days.</p>
+<p>Some of it isn&rsquo;t great: zoekt is a lot of dependency for a search CLI, and first-run indexing of a big workspace takes a while before the first search can answer. The repo discovery code now lives in two places. And when the daemon is down, every search pays for reopening the shards.</p>
+<p>The code lives in the thismoon monorepo now, at <a href="https://github.com/mad01/thismoon/tree/main/services/csl">services/csl</a>, and ks is at <a href="https://github.com/mad01/kitty-session">mad01/kitty-session</a>.</p>
         </article>
 
         <footer>
@@ -406,7 +371,7 @@ claude mcp add --scope user csl -- csl mcp
         </footer>
     </div>
 
-    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post introducing code-search-local (csl), an open-source Go tool that indexes local git repositories with zoekt and exposes them to Claude Code as an MCP stdio server. Available at github.com/mad01/code-search-local. Argues that code-search MCP tools should run locally rather than as remote SaaS, for reasons of privacy, latency, offline availability, and avoiding lock-in.</section>
+    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post about code-search-local (csl), a Go tool that indexes local git repositories with zoekt and exposes them to Claude Code through an MCP stdio server with eight tools. It began as a fallback inside kitty-session (ks) on 2026-04-10, gained an MCP server and repo health tools, and was split into its own tool on 2026-04-16. The post argues code search for agents should run locally for privacy, latency, offline use and no lock-in, and names its limits: a heavy zoekt dependency, slow first-run indexing, duplicated repo discovery code and a slower fallback when the daemon is down. The code lives at github.com/mad01/thismoon/tree/main/services/csl.</section>
 
     <script type="application/ld+json">
 {
@@ -414,7 +379,7 @@ claude mcp add --scope user csl -- csl mcp
     "@type": "BlogPosting",
     "headline": "Your code-search MCP shouldn't leave your laptop",
     "datePublished": "2026-04-16",
-    "description": "code-search-local (csl) is a zoekt-backed local code search CLI with a built-in MCP stdio server. No cloud, no auth, no vendor. Just a binary and your filesystem.",
+    "description": "code-search-local (csl) is a local code search CLI built on zoekt, with an MCP stdio server so Claude Code can search your repos without your code leaving the machine.",
     "author": {
         "@type": "Organization",
         "name": "dropbrain studio"

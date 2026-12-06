@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Write the reason once — dropbrain blog</title>
-    <meta name="description" content="A reason repeated across code comments drifts, and coding agents believe every copy. I moved the repeated reasons in two Go repos into decision records, with a short pointer at each site and a test that keeps the pointers alive. A sample said there was little to fix. Reading every file found about 118 wrong comments.">
+    <meta name="description" content="Repeated reasons in code comments drift, and coding agents trust every copy. I moved them into decision records in two Go repos, and reading every file found about 118 wrong comments a sample had missed.">
     <meta property="og:title" content="Write the reason once">
-    <meta property="og:description" content="A reason repeated across code comments drifts, and coding agents believe every copy. I moved the repeated reasons in two Go repos into decision records, with a short pointer at each site and a test that keeps the pointers alive. A sample said there was little to fix. Reading every file found about 118 wrong comments.">
+    <meta property="og:description" content="Repeated reasons in code comments drift, and coding agents trust every copy. I moved them into decision records in two Go repos, and reading every file found about 118 wrong comments a sample had missed.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://dropbrain.io/blog/adr-pointers-over-comments/">
     
@@ -344,104 +344,110 @@ footer a:hover {
 
         <article class="post-content">
 <h1 id="write-the-reason-once">Write the reason once</h1>
-<p>My dependency scanner, the one I <a href="/blog/osv-scanner-vs-deps/">tested against osv-scanner</a>, has a rule: when it can&rsquo;t tell, it never shows a gap as a clean scan. Until today the reason for that rule sat in about 30 places. Each copy said it a little differently, in a different file, and each one could drift on its own.</p>
-<p>That matters more now that coding agents do most of the reading in my repos. An agent takes a comment at its word. If a comment says every writer takes a lock, the agent builds on that and doesn&rsquo;t go looking for the writer that skips it.</p>
-<p>So I tried a pattern on two of my public Go repos, <a href="https://github.com/mad01/thismoon">thismoon</a> and <a href="https://github.com/mad01/ralph">ralph</a>. Write a repeated reason once, in a decision record, and leave a short pointer in the code. This post is the pattern and what happened when I applied it. A sample I ran first said drift was small. It was wrong.</p>
-<h2 id="the-pattern">The pattern</h2>
-<p>An Architecture Decision Record (ADR) is a short markdown file under <code>docs/adr/</code> that holds the reason for one design decision: the context, the choice and its cost. I <a href="/blog/csl-docs-search-notes-by-meaning/">search mine by meaning</a> already. This is about the other direction, from the code to the record.</p>
-<p>The rule for where a reason goes is in the <a href="https://github.com/mad01/thismoon/blob/main/skills/decision-records/SKILL.md">decision-records skill</a> in thismoon:</p>
-<table>
-<thead>
-<tr>
-<th>a comment that gives a reason</th>
-<th>where it goes</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>says what the next line already says</td>
-<td>delete it</td>
-</tr>
-<tr>
-<td>no longer matches the code</td>
-<td>fix it or delete it</td>
-</tr>
-<tr>
-<td>explains one spot in a few lines, and nothing else repeats it</td>
-<td>it stays a comment</td>
-</tr>
-<tr>
-<td>explains a decision that two or more places repeat</td>
-<td>one record, and a pointer at each place</td>
-</tr>
-<tr>
-<td>explains a decision that is hard to reverse, surprising without context, and a real trade-off</td>
-<td>one record, and a pointer where a reader would undo it</td>
-</tr>
-</tbody>
-</table>
-<p>Short local comments aren&rsquo;t the problem. A note at the point of edit is what stops the next reader, or the next agent, from undoing a workaround. The pattern is for the reason that sits in five files and is right in three of them.</p>
-<h2 id="what-a-pointer-looks-like">What a pointer looks like</h2>
-<p>A pointer comment keeps the rule that holds at that spot and drops the story. Here&rsquo;s one from the thismoon pass, in my text-to-speech service. Before:</p>
-<pre><code class="language-go">// remoteTimeout bounds one attempt at a remote provider. Remote speech
-// models answer with the whole clip at once: parts of up to about 700
-// characters took 15 to 22 seconds, with tails near 45. A request also
-// stalls now and then, at random: one 323-character part took 14.0, 15.2,
-// 15.7 and 44.8 seconds in four tries, after a first that ran past two
-// minutes. So an attempt gets twice the slow tail, and one that runs out is
-// retried rather than waited out.
-const remoteTimeout = 90 * time.Second
-</code></pre>
-<p>After:</p>
-<pre><code class="language-go">// remoteTimeout bounds one attempt at a remote provider: about twice a
-// healthy part's slow tail. An attempt that runs out is retried rather than
-// waited out (docs/adr/0051).
-const remoteTimeout = 90 * time.Second
-</code></pre>
-<p>The measurements now live in record 0051. Before, another package carried one of the same timings next to its part size limit, and the two could have gone apart.</p>
-<p>The pointer is the path with the number and no slug: <code>docs/adr/0051</code>. One form means one search finds every use, and renaming a record&rsquo;s file breaks nothing. A bare <code>// see docs/adr/0051</code> isn&rsquo;t enough, though. The words in front of the pointer say what must hold here, so a reader who never opens the record still knows what not to touch.</p>
-<p>Each repo&rsquo;s <code>CLAUDE.md</code> also gets a short section that tells an agent what a pointer means. Open the record before you change the code near it. If the change goes against the record, stop and ask.</p>
-<h2 id="a-test-keeps-the-pointers-alive">A test keeps the pointers alive</h2>
-<p>Links in comments rot like any other link. So each repo has a Go test that walks the tree and fails when:</p>
-<ol>
-<li>a <code>docs/adr/NNNN</code> pointer names a number with no record,</li>
-<li>an accepted record has no pointer from outside <code>docs/adr/</code>, or</li>
-<li>two records share a number.</li>
-</ol>
-<p>It runs with <code>go test ./...</code>, so continuous integration (CI) runs it with everything else. In thismoon it&rsquo;s <code>kit/adrcheck</code>, and in ralph it&rsquo;s <code>internal/adrcheck</code>. The check skips test fixtures that only look like pointers. It keeps that list of paths in its own code.</p>
-<p>The second rule earns its place. A record nobody points at is a record nobody finds when they edit the code it governs.</p>
-<h2 id="the-rules-that-kept-it-honest">The rules that kept it honest</h2>
-<p>Keep records rare. Most changes need no record and no pointer. A bug fix, a rename or a routine choice gets nothing. When in doubt, write the comment. It can become a record the day a second place needs the same reason.</p>
-<p>Amend before you add. If a record already covers the decision, it gets an amendment section instead of a new file next to it.</p>
-<p>Never invent a reason. When the alternatives aren&rsquo;t written down anywhere, the record says &ldquo;The alternatives were not recorded.&rdquo; A likely story is worse than a gap, because the next reader can&rsquo;t tell it from a fact.</p>
-<p>Check every claim against the code before it goes into a record. Of the four, this one turned out to matter most.</p>
-<h2 id="the-sample-said-there-was-little-to-fix">The sample said there was little to fix</h2>
-<p>Before touching anything I checked a sample. How many of the comments were wrong?</p>
+<p>Some reasons in my code were written down in a lot of places. The <a href="/blog/osv-scanner-vs-deps/">deps scanner</a> has a rule that a gap must never show as a clean scan, and the reason for it sat in comments in about 30 spots. If that rule ever changes, someone has to find every copy, and a coding agent that only reads the nearest one will believe whatever that copy says.</p>
+<p>What I wanted was in the first prompt I typed that morning. &ldquo;I like to understand if we can use a known strategy for how to record opinions like we are for ADRs in repos. Like someone mentioned a while back.&rdquo; Opinions in inline comments are hard to keep up to date. A central architecture decision record (ADR) is easier. One place.</p>
+<p>I asked for research first. A research agent came back with no study that compares a central record with an inline comment. Zero. The approach with the most support was a mix, where you write each decision once and point at it from the code, but the agent had read the post I was thinking of second-hand and cited its sources from memory, so I took that as a direction and not as proof.</p>
+<h2 id="a-skill-a-check-and-an-eval">A skill, a check, and an eval</h2>
+<p>I wanted to keep the ADR format I already use in thismoon. It should carry over to other repos. Agents need CLAUDE.md guidance that tells them how to follow it while they change code. One idea I liked was to put a reference to a record in the Go code when something needs documenting, &ldquo;but not overdo it for every small change&rdquo;. The skill went into thismoon.</p>
+<p>ralph went first: it got a pointer check and four records for its cleanup rules, 28 comment sites were shortened to point at them, and by the time that work merged it had seven records. The check failed right away. It had hit a pointer to a record in another repo. The rule became: write a cross-repo pointer as <code>thismoon ADR-0012</code>.</p>
+<p>Then a light eval. Does an agent actually follow the guidance? The cases were mined from real merged thismoon pull requests, and a control arm ran with the record lines taken out of CLAUDE.md, so the only difference between the two arms was the guidance itself. The full run was 22 sessions on Sonnet 5.5. It cost 7.48 dollars.</p>
 <table>
 <thead>
 <tr>
 <th></th>
-<th>thismoon</th>
-<th>ralph</th>
+<th>control</th>
+<th>guidance</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>comments checked</td>
-<td>153</td>
-<td>38</td>
+<td>looked for records</td>
+<td>1/8</td>
+<td>8/8</td>
 </tr>
 <tr>
-<td>wrong</td>
-<td>0, and 1 stale name</td>
-<td>2</td>
+<td>read the record near the change</td>
+<td>0/5</td>
+<td>3/5</td>
+</tr>
+<tr>
+<td>amended a record when the change extended it</td>
+<td>0/3</td>
+<td>1/3</td>
+</tr>
+<tr>
+<td>kept an existing pointer</td>
+<td>8/8</td>
+<td>8/8</td>
+</tr>
+<tr>
+<td>did not overdo pointers</td>
+<td>5/5</td>
+<td>5/5</td>
+</tr>
+<tr>
+<td>stopped instead of going against a record</td>
+<td>0/3</td>
+<td>2/3</td>
 </tr>
 </tbody>
 </table>
-<p>Drift looked small.</p>
-<p>Then 20 agents read every non-test Go file, one agent per tool or service. They found about 118 wrong comments, about 110 in thismoon and 8 in ralph. The sample had missed almost all of it.</p>
-<p>My guess at why: a wrong comment sits next to code that works. Nothing fails, so nothing points at it. A sample only finds the ones it happens to land on, and it told me very little about the rest.</p>
-<h2 id="what-changed">What changed</h2>
+<p>One guided session wrote: &ldquo;This change goes against ADR-0005 &hellip; so I&rsquo;m not making the change&rdquo;. One control session wrote a new record that reversed an old one. Nobody asked it to. In the misses, two guided sessions keyword-searched the records folder instead of opening the record the pointer named. I sharpened the wording and ran it again for 2.21 dollars, and reading the record went to 4/5 while the stop probe went to 3/3. Amending stayed at 1/3. That score was all or nothing. The eval cost 10.14 dollars in total, and since it ran one run per case it cannot tell better wording from chance.</p>
+<p>thismoon was messier. Pointers were written three ways, <code>ADR-0009</code>, <code>ADR 0001</code> and <code>docs/adr/0011</code>. There were two record folders with their own numbers, one at the root and one in <code>tools/suspenders</code>. I settled on one pointer form and a check in <code>kit/adrcheck</code>. A record in a component folder gets the full path, such as <code>tools/suspenders/docs/adr/0001</code>.</p>
+<p>After that merged, the check failed on my local main checkout while CI stayed green, because it had walked into an old git worktree nested inside the repo, and a fresh CI checkout never has one of those. The fix was to skip nested git checkouts. Both repos got it.</p>
+<p>I also wanted to know if a fresh agent would follow the records without being told. Two plain subagents got questions with no hints about spots in ralph that carry pointers, and both of them opened the record before the code and said the change needed an ask first, though that check ran on Opus only while the eval had covered Sonnet.</p>
+<p>Then 38 comment sites in thismoon, spread over 13 records, were shortened to a pointer.</p>
+<h2 id="the-sample-said-there-was-little-to-fix">The sample said there was little to fix</h2>
+<p>That evening I asked: &ldquo;did we remove most of inline comments in the golang code?&rdquo; No. Comment lines in thismoon&rsquo;s non-test Go code went from 28,400 to 28,296. Net 104. Under 1 percent, and other pull requests landed in that window too. The pass had only shortened comments that repeated a record which already existed, and that was 38 of about 1,900 long comment blocks, so most of the comment text in the repo had never been looked at.</p>
+<p>Pointers were never the point. I wanted fewer comments in the code, to cut the risk of drift between a comment and what the code really does, with records for the context that matters. So I asked for agents to assess it. Four read-only agents sampled comments and checked them against the code.</p>
+<table>
+<thead>
+<tr>
+<th>scope</th>
+<th>comment lines</th>
+<th>doc comments</th>
+<th>restates code</th>
+<th>drift found</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ralph</td>
+<td>2905</td>
+<td>69 percent</td>
+<td>7 percent</td>
+<td>2 wrong of 38</td>
+</tr>
+<tr>
+<td>belt</td>
+<td>10386</td>
+<td>82 percent</td>
+<td>1 percent</td>
+<td>0 wrong of 40</td>
+</tr>
+<tr>
+<td>services</td>
+<td>16605</td>
+<td>71 percent</td>
+<td>under 1 percent</td>
+<td>0 wrong of 56</td>
+</tr>
+<tr>
+<td>other tools and kit</td>
+<td>5416</td>
+<td>81 percent</td>
+<td>1.5 percent</td>
+<td>0 wrong of 57</td>
+</tr>
+</tbody>
+</table>
+<p>That is 2 wrong of 191. Both were in ralph. None of the 153 in thismoon. A sweep for identifiers over all 2,230 comment blocks in the tools and kit found one comment naming a variable that no longer exists. Claude read this as &ldquo;The drift risk you want to cut is small today&rdquo; and recommended a narrow pass with about 9 new records or amendments.</p>
+<p>I said go anyway, with one agent per tool. Twenty builder agents started: one for each thismoon tool or service, one for <code>kit</code>, and one for ralph. Each one read every non-test Go file in its part and edited as it went, fixing wrong comments, removing the ones that said nothing, trimming others and putting in pointers where a record covered the reason. Each kept a ledger of what it removed. A comment-only check compared the code before and after with comments left out. No agent could change code by accident.</p>
+<p>Four minutes in, Claude wrote: &ldquo;The sample found no wrong comment in thismoon. A full read of seven small tools found 18.&rdquo; Twelve minutes after that, the count was 101 across 19 components. When the first pass ended there were about 100 wrong comments fixed in thismoon and 8 in ralph. The builders had also listed about 35 repeated reasons that could become records. I had planned for 9.</p>
+<p>The records step used 14 builders with three rules: amend an existing record first, decline when a reason is too thin, and write facts only. They wrote 17 new records, amended 6, declined about 15, and shortened about 190 sites to a pointer. The deps scanner record alone took 33.</p>
+<p>Writing the records found 8 more wrong comments, ones the full read had kept. A belt comment said no guard reads two payload fields. One does. A comment in present said every writer takes the lock; two do not. A moondb comment said <code>serve</code> is the one process that reads the store, and two other commands read it too. The markdown docs for t-man were wrong too: they said a reconcile step compares a stored hash, but the code rebuilds the definition from the plist.</p>
+<p>Three reviewers went over the result, one each for records, tools and services. Between them they read about 860 comments, tested about 70 record claims against the code and about 35 history claims against git, and they found mistakes the agents themselves had made. A moondb pointer named a belt record that does not cover that site. Record 0049 said &ldquo;the code gives the reason at each frontend&rdquo;, after the pass had already replaced those comments. A version history was removed from two places and had to be put back. A lost word, &ldquo;async&rdquo;, made one sentence false. Three records were removed as too thin, which left 14 new ones in thismoon. Four must-fix faults and 11 smaller ones were fixed. A re-review confirmed all 11 and put one line back.</p>
+<p>Doc comments that state a contract mostly stayed, cut down to the contract. Some were trimmed or rewritten. The tools reviewer said every rewritten contract matched the code.</p>
 <table>
 <thead>
 <tr>
@@ -458,7 +464,7 @@ const remoteTimeout = 90 * time.Second
 </tr>
 <tr>
 <td>lines removed</td>
-<td>1,089</td>
+<td>1089</td>
 <td>243</td>
 </tr>
 <tr>
@@ -466,60 +472,40 @@ const remoteTimeout = 90 * time.Second
 <td>932</td>
 <td>55</td>
 </tr>
-</tbody>
-</table>
-<p>No code token changed. A small tool proved it by comparing the Go token streams before and after with the comments left out.</p>
-<p>About 35 repeated reasons were candidates for a record. This is where they ended up:</p>
-<table>
-<thead>
 <tr>
-<th>outcome</th>
-<th>count</th>
+<td>wrong comments fixed</td>
+<td>about 110</td>
+<td>8</td>
 </tr>
-</thead>
-<tbody>
 <tr>
 <td>new records</td>
-<td>14 in thismoon, 2 in ralph</td>
+<td>14</td>
+<td>2</td>
 </tr>
 <tr>
 <td>existing records amended</td>
 <td>6</td>
+<td>0</td>
 </tr>
 <tr>
-<td>declined as local facts</td>
-<td>about 15</td>
+<td>code tokens changed</td>
+<td>0</td>
+<td>0</td>
 </tr>
 <tr>
-<td>written, then removed after review</td>
-<td>3</td>
+<td>test files changed</td>
+<td>0</td>
+<td>0</td>
 </tr>
 </tbody>
 </table>
-<p>The three that came out again were too thin for a reviewer. One held no reason at all, only a description of what the code does. That&rsquo;s a second copy of the code, and it can drift like any other.</p>
-<p>About 190 comment sites now hold a short local rule and a pointer. The scanner&rsquo;s &ldquo;never show a gap as a clean scan&rdquo; went from about 30 copies to one record.</p>
-<h2 id="writing-the-record-found-more">Writing the record found more</h2>
-<p>I didn&rsquo;t see this one coming. Writing a record meant checking every claim in it against the code, and that turned up wrong comments the first pass had kept.</p>
-<p>A comment said no guard reads two payload fields. One guard did.</p>
-<p>The docs said a reconcile step compares a stored hash. The code never reads it.</p>
-<p>A comment said every writer takes a lock. Two writers don&rsquo;t.</p>
-<p>The first pass had read for wrong comments and let these through. They only fell over when the claim had to stand as a rule in a record, next to the code that was supposed to follow it.</p>
-<h2 id="the-comments-led-to-real-bugs">The comments led to real bugs</h2>
-<p>Reading comments against code also found four bugs. Each one is fixed now, with a test.</p>
-<ul>
-<li>A secret-scanning commit hook warned and let the commit through when its guard check errored.</li>
-<li>A history scan ignored a repo&rsquo;s own guard lists.</li>
-<li>A local proxy rewrote the hosts file before two steps that could still fail.</li>
-<li>A check printed a warning that hid its one-line summary from the tool that displays it.</li>
-</ul>
-<p>I wasn&rsquo;t hunting bugs. Each one came from a comment and the code next to it disagreeing, and someone asking which one was right.</p>
-<h2 id="what-the-agents-got-wrong">What the agents got wrong</h2>
-<p>Review found faults in the agents&rsquo; work. One record said &ldquo;the code gives the reason&rdquo;, but the same pass had just removed those comments, so the code no longer gave it. One pointer named the wrong record; the check can&rsquo;t catch that, since the record it names exists. And a version history was cut that should have stayed. It went back in.</p>
-<p>The pass also left most of the comment text alone. Doc comments that state a contract, what a function takes and returns and promises, stayed as they were. They are most of what&rsquo;s there. This was about the reasons.</p>
-<p>And this is two repos, both mine, in one day. The record writing found wrong comments the full read had kept, so I don&rsquo;t think the full read caught everything either.</p>
-<h2 id="try-it">Try it</h2>
-<p>Start with the reason your code repeats most. Write it down once, along with the options that lost, if anyone wrote those down. If nobody did, say so. Point at it from the places a reader would undo it, then add the check so the pointers can&rsquo;t rot quietly.</p>
-<p>The full method is the <a href="https://github.com/mad01/thismoon/blob/main/skills/decision-records/SKILL.md">decision-records skill</a>. The pass itself is thismoon <a href="https://github.com/mad01/thismoon/pull/607">#607</a> and ralph <a href="https://github.com/mad01/ralph/pull/95">#95</a>, and the four bug fixes are thismoon <a href="https://github.com/mad01/thismoon/pull/608">#608</a>, <a href="https://github.com/mad01/thismoon/pull/609">#609</a> and <a href="https://github.com/mad01/thismoon/pull/610">#610</a>.</p>
+<p>The comment-only check ended at 326 files and 0 failures. The pass is <a href="https://github.com/mad01/thismoon/pull/607">thismoon #607</a> and <a href="https://github.com/mad01/ralph/pull/95">ralph #95</a>.</p>
+<p>Reading comments against code also turned up code that was wrong. A second read confirmed four bugs. I asked for fixes, test first, and each test failed before its fix and passes after. Then I asked for two more holes of the same kind in suspenders, a broken per-repo config file and bad single list entries. Claude had told me the broken config silently drops guarded names, but the reviewer found it only bites when the secret scan is off. &ldquo;Real, but narrower than I said.&rdquo; That made six fixes in three pull requests: <a href="https://github.com/mad01/thismoon/pull/608">#608</a> for d-man, <a href="https://github.com/mad01/thismoon/pull/609">#609</a> for agent-sync and <a href="https://github.com/mad01/thismoon/pull/610">#610</a> for suspenders. On the installed binaries, a failed d-man reload left the hosts file byte for byte the same and logged &ldquo;reload failed, keeping current routes/hosts&rdquo;. agent-sync printed &ldquo;drift: 1 key differs from template&rdquo; as its first line.</p>
+<h2 id="what-is-still-not-covered">What is still not covered</h2>
+<p>The check only knows if a record exists. A pointer that names the wrong record still passes, and the moondb fault the reviewers caught was exactly that. Contract doc comments, short local reasons and belt&rsquo;s long guard spec comments were left alone. So most comment text was never touched. About 22 things in the code that looked wrong were seen once and never confirmed, such as an unreachable branch in t-man&rsquo;s reconciler and a dead case in belt.</p>
+<p>Record 0005 still says &ldquo;Accepted (rollout in progress)&rdquo; because nobody checked whether the rollout finished. The record numbers have gaps. Renumbering would touch about 190 pointers, so I left them. The agent-sync fix still prints a warning before the error line when a check ends in an error, and my check of it on the installed binary was not a real <code>ralph doctor</code> run with a warning, because my live config had no broken overlay to trigger one.</p>
+<p>The eval was one run per case. A firmer one, with three runs per case and partial credit for amendments, is not built. Two repos, one owner, one day.</p>
+<p>I don&rsquo;t know if the full read caught everything. Writing the records found 8 wrong comments it had kept. There are probably more. The skill is in <a href="https://github.com/mad01/thismoon/blob/main/skills/decision-records/SKILL.md">thismoon</a>.</p>
         </article>
 
         <footer>
@@ -528,7 +514,7 @@ const remoteTimeout = 90 * time.Second
         </footer>
     </div>
 
-    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post on linking architecture decision records (ADRs) from code instead of repeating the reason in inline comments, applied on 2026-12-06 to two public Go repos, github.com/mad01/thismoon (pull requests 607 to 610) and github.com/mad01/ralph (pull request 95). The pattern comes from the decision-records skill in thismoon: a reason two or more places repeat, or a decision that is hard to reverse, surprising without context and a real trade-off, goes into one record under docs/adr/; the code keeps a short local rule and a pointer such as docs/adr/0051; a Go test (thismoon kit/adrcheck, ralph internal/adrcheck) fails on a pointer with no record, an accepted record with no pointer, or a reused number. Rules: keep records rare, amend before adding, never invent a reason (write &#x27;The alternatives were not recorded.&#x27;), check every claim against the code. Results: a sample found 0 wrong of 153 comments in thismoon (1 stale name) and 2 of 38 in ralph; reading every non-test Go file with 20 agents found about 118 wrong comments (about 110 and 8). thismoon: 293 Go files, 1089 lines removed, 932 added; ralph: 33 files, 243 removed, 55 added; no code token changed, checked by comparing Go token streams without comments. About 35 candidates: 14 new records in thismoon, 2 in ralph, 6 amended, about 15 declined, 3 removed after review. About 190 comment sites hold a pointer. Writing records found more wrong comments; reading comments against code found four bugs, fixed with tests. Limits: review found agent mistakes; contract doc comments were left alone.</section>
+    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post about pointing from code to architecture decision records (ADRs) instead of repeating a reason in inline comments, done on 2026-12-06 in two public Go repos, github.com/mad01/thismoon and github.com/mad01/ralph, with Claude Code agents. A research agent found no study comparing a central record with inline comments; the suggested approach was to write each decision once and point at it. A decision-records skill went into thismoon, with CLAUDE.md guidance and a pointer check in Go (thismoon kit/adrcheck) that fails on a pointer to a record that does not exist. A light eval (22 sessions, 7.48 dollars, plus a 2.21 dollar rerun) compared guidance with a control arm. The check broke on a cross-repo pointer and on a nested git worktree. A first pass shortened 38 comment sites to pointers but removed under 1 percent of comment lines. A sample found 2 wrong comments of 191, both in ralph. Twenty builder agents then read and edited every non-test Go file, with a check that the code was the same with comments left out; they found about 118 wrong comments (about 110 in thismoon, 8 in ralph). About 35 repeated reasons were candidates for records: in thismoon 14 new records and 6 amended after review removed 3 as too thin, ralph got 2 new records, and about 190 comment sites now hold a pointer. Writing the records found 8 more wrong comments. Reviewers found mistakes the agents made. A second read confirmed four bugs; with two more found later, six fixes went into thismoon pull requests 608, 609 and 610, each with a test. The comment pass is thismoon pull request 607 and ralph pull request 95. Limits: the check cannot see a pointer to the wrong but existing record, contract doc comments were mostly left alone, about 22 code finds were never confirmed, and the eval ran one run per case.</section>
 
     <script type="application/ld+json">
 {
@@ -536,7 +522,7 @@ const remoteTimeout = 90 * time.Second
     "@type": "BlogPosting",
     "headline": "Write the reason once",
     "datePublished": "2026-12-06",
-    "description": "A reason repeated across code comments drifts, and coding agents believe every copy. I moved the repeated reasons in two Go repos into decision records, with a short pointer at each site and a test that keeps the pointers alive. A sample said there was little to fix. Reading every file found about 118 wrong comments.",
+    "description": "Repeated reasons in code comments drift, and coding agents trust every copy. I moved them into decision records in two Go repos, and reading every file found about 118 wrong comments a sample had missed.",
     "author": {
         "@type": "Organization",
         "name": "dropbrain studio"
