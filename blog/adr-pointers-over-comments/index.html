@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Write the reason once — dropbrain blog</title>
+    <meta name="description" content="A reason repeated across code comments drifts, and coding agents believe every copy. I moved the repeated reasons in two Go repos into decision records, with a short pointer at each site and a test that keeps the pointers alive. A sample said there was little to fix. Reading every file found about 118 wrong comments.">
+    <meta property="og:title" content="Write the reason once">
+    <meta property="og:description" content="A reason repeated across code comments drifts, and coding agents believe every copy. I moved the repeated reasons in two Go repos into decision records, with a short pointer at each site and a test that keeps the pointers alive. A sample said there was little to fix. Reading every file found about 118 wrong comments.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://dropbrain.io/blog/adr-pointers-over-comments/">
+    
+    <script>try{if(localStorage.getItem('db-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+    <link rel="stylesheet" href="/assets/theme.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/styles/atom-one-dark.min.css">
+    <style>
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* Neutral palette (light default + dark) lives in /assets/theme.css */
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+    content: '';
+    display: block;
+    height: 3px;
+    background: linear-gradient(
+        to right,
+        #61BB46, #FDB827, #F5821F, #E03A3E, #963D97, #009DDC
+    );
+}
+
+a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: var(--text);
+}
+
+.page {
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+header {
+    padding: 44px 0 0;
+    animation: fadeDown 0.7s ease both;
+}
+
+.wordmark {
+    font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', 'Monaco', 'Cascadia Mono', monospace;
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+.wordmark span {
+    color: var(--text-muted);
+    font-weight: 400;
+    font-size: 0.75em;
+    margin-left: 2px;
+}
+
+footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 0 36px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: fadeUp 0.55s ease 0.55s both;
+}
+
+footer a {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+footer a:hover {
+    color: var(--text);
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 680px) {
+    header {
+        padding: 32px 0 0;
+    }
+    footer {
+        flex-direction: column;
+        gap: 6px;
+        text-align: center;
+    }
+}
+
+@media (max-width: 400px) {
+    .page {
+        padding: 0 16px;
+    }
+}
+
+.post-header {
+    padding: 56px 0 32px;
+    animation: fadeUp 0.7s ease 0.1s both;
+}
+
+.post-title {
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    color: var(--text);
+}
+
+.post-meta {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.post-date {
+    font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+
+.post-tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.post-tags .tag {
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    letter-spacing: 0.01em;
+}
+
+.post-content {
+    padding-bottom: 56px;
+    animation: fadeUp 0.7s ease 0.2s both;
+}
+
+.post-content h1 {
+    font-size: 1.8rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    margin: 48px 0 16px;
+    color: var(--text);
+}
+
+.post-content h2 {
+    font-size: 1.45rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin: 40px 0 14px;
+    color: var(--text);
+}
+
+.post-content h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    margin: 32px 0 12px;
+    color: var(--text);
+}
+
+.post-content h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 28px 0 10px;
+    color: var(--text-secondary);
+}
+
+.post-content p {
+    font-size: 1rem;
+    line-height: 1.72;
+    color: var(--text-secondary);
+    margin-bottom: 18px;
+    font-weight: 300;
+    letter-spacing: -0.01em;
+}
+
+.post-content ul,
+.post-content ol {
+    margin: 0 0 18px 24px;
+    color: var(--text-secondary);
+    font-weight: 300;
+    line-height: 1.72;
+}
+
+.post-content li {
+    margin-bottom: 6px;
+}
+
+.post-content li::marker {
+    color: var(--text-muted);
+}
+
+.post-content blockquote {
+    border-left: 3px solid var(--border-hover);
+    margin: 24px 0;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-radius: 0 8px 8px 0;
+}
+
+.post-content blockquote p {
+    color: var(--text-secondary);
+    font-style: italic;
+    margin-bottom: 0;
+}
+
+.post-content code {
+    font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
+    font-size: 0.88em;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2px 6px;
+    color: var(--text);
+}
+
+.post-content pre {
+    margin: 24px 0;
+    border-radius: 10px;
+    overflow-x: auto;
+    background: #282c34;
+    padding: 16px 18px;
+}
+
+.post-content pre code {
+    background: none;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    font-size: 0.85rem;
+    line-height: 1.6;
+    color: #abb2bf; /* atom-one-dark foreground — code blocks stay dark in both themes */
+}
+
+.post-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+    margin: 24px 0;
+    display: block;
+}
+
+.post-content .image-caption {
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: -16px;
+    margin-bottom: 24px;
+    font-style: italic;
+}
+
+.post-content a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--border-hover);
+    transition: text-decoration-color 0.2s ease;
+}
+
+.post-content a:hover {
+    text-decoration-color: var(--text);
+}
+
+.post-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 0.92rem;
+}
+
+.post-content th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--text);
+    padding: 10px 14px;
+    border-bottom: 2px solid var(--border);
+}
+
+.post-content td {
+    padding: 10px 14px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+}
+
+.post-content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+}
+
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header>
+            <a href="/blog/" class="wordmark">&larr; dropbrain<span>.studio/blog</span></a>
+        </header>
+
+        <div class="post-header">
+            <h1 class="post-title">Write the reason once</h1>
+            <div class="post-meta">
+                <span class="post-date">December 06, 2026</span>
+                <div class="post-tags"><span class="tag">claude-code</span><span class="tag">go</span><span class="tag">developer-tools</span><span class="tag">documentation</span><span class="tag">ai</span></div>
+            </div>
+        </div>
+
+        <article class="post-content">
+<h1 id="write-the-reason-once">Write the reason once</h1>
+<p>My dependency scanner, the one I <a href="/blog/osv-scanner-vs-deps/">tested against osv-scanner</a>, has a rule: when it can&rsquo;t tell, it never shows a gap as a clean scan. Until today the reason for that rule sat in about 30 places. Each copy said it a little differently, in a different file, and each one could drift on its own.</p>
+<p>That matters more now that coding agents do most of the reading in my repos. An agent takes a comment at its word. If a comment says every writer takes a lock, the agent builds on that and doesn&rsquo;t go looking for the writer that skips it.</p>
+<p>So I tried a pattern on two of my public Go repos, <a href="https://github.com/mad01/thismoon">thismoon</a> and <a href="https://github.com/mad01/ralph">ralph</a>. Write a repeated reason once, in a decision record, and leave a short pointer in the code. This post is the pattern and what happened when I applied it. A sample I ran first said drift was small. It was wrong.</p>
+<h2 id="the-pattern">The pattern</h2>
+<p>An Architecture Decision Record (ADR) is a short markdown file under <code>docs/adr/</code> that holds the reason for one design decision: the context, the choice and its cost. I <a href="/blog/csl-docs-search-notes-by-meaning/">search mine by meaning</a> already. This is about the other direction, from the code to the record.</p>
+<p>The rule for where a reason goes is in the <a href="https://github.com/mad01/thismoon/blob/main/skills/decision-records/SKILL.md">decision-records skill</a> in thismoon:</p>
+<table>
+<thead>
+<tr>
+<th>a comment that gives a reason</th>
+<th>where it goes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>says what the next line already says</td>
+<td>delete it</td>
+</tr>
+<tr>
+<td>no longer matches the code</td>
+<td>fix it or delete it</td>
+</tr>
+<tr>
+<td>explains one spot in a few lines, and nothing else repeats it</td>
+<td>it stays a comment</td>
+</tr>
+<tr>
+<td>explains a decision that two or more places repeat</td>
+<td>one record, and a pointer at each place</td>
+</tr>
+<tr>
+<td>explains a decision that is hard to reverse, surprising without context, and a real trade-off</td>
+<td>one record, and a pointer where a reader would undo it</td>
+</tr>
+</tbody>
+</table>
+<p>Short local comments aren&rsquo;t the problem. A note at the point of edit is what stops the next reader, or the next agent, from undoing a workaround. The pattern is for the reason that sits in five files and is right in three of them.</p>
+<h2 id="what-a-pointer-looks-like">What a pointer looks like</h2>
+<p>A pointer comment keeps the rule that holds at that spot and drops the story. Here&rsquo;s one from the thismoon pass, in my text-to-speech service. Before:</p>
+<pre><code class="language-go">// remoteTimeout bounds one attempt at a remote provider. Remote speech
+// models answer with the whole clip at once: parts of up to about 700
+// characters took 15 to 22 seconds, with tails near 45. A request also
+// stalls now and then, at random: one 323-character part took 14.0, 15.2,
+// 15.7 and 44.8 seconds in four tries, after a first that ran past two
+// minutes. So an attempt gets twice the slow tail, and one that runs out is
+// retried rather than waited out.
+const remoteTimeout = 90 * time.Second
+</code></pre>
+<p>After:</p>
+<pre><code class="language-go">// remoteTimeout bounds one attempt at a remote provider: about twice a
+// healthy part's slow tail. An attempt that runs out is retried rather than
+// waited out (docs/adr/0051).
+const remoteTimeout = 90 * time.Second
+</code></pre>
+<p>The measurements now live in record 0051. Before, another package carried one of the same timings next to its part size limit, and the two could have gone apart.</p>
+<p>The pointer is the path with the number and no slug: <code>docs/adr/0051</code>. One form means one search finds every use, and renaming a record&rsquo;s file breaks nothing. A bare <code>// see docs/adr/0051</code> isn&rsquo;t enough, though. The words in front of the pointer say what must hold here, so a reader who never opens the record still knows what not to touch.</p>
+<p>Each repo&rsquo;s <code>CLAUDE.md</code> also gets a short section that tells an agent what a pointer means. Open the record before you change the code near it. If the change goes against the record, stop and ask.</p>
+<h2 id="a-test-keeps-the-pointers-alive">A test keeps the pointers alive</h2>
+<p>Links in comments rot like any other link. So each repo has a Go test that walks the tree and fails when:</p>
+<ol>
+<li>a <code>docs/adr/NNNN</code> pointer names a number with no record,</li>
+<li>an accepted record has no pointer from outside <code>docs/adr/</code>, or</li>
+<li>two records share a number.</li>
+</ol>
+<p>It runs with <code>go test ./...</code>, so continuous integration (CI) runs it with everything else. In thismoon it&rsquo;s <code>kit/adrcheck</code>, and in ralph it&rsquo;s <code>internal/adrcheck</code>. The check skips test fixtures that only look like pointers. It keeps that list of paths in its own code.</p>
+<p>The second rule earns its place. A record nobody points at is a record nobody finds when they edit the code it governs.</p>
+<h2 id="the-rules-that-kept-it-honest">The rules that kept it honest</h2>
+<p>Keep records rare. Most changes need no record and no pointer. A bug fix, a rename or a routine choice gets nothing. When in doubt, write the comment. It can become a record the day a second place needs the same reason.</p>
+<p>Amend before you add. If a record already covers the decision, it gets an amendment section instead of a new file next to it.</p>
+<p>Never invent a reason. When the alternatives aren&rsquo;t written down anywhere, the record says &ldquo;The alternatives were not recorded.&rdquo; A likely story is worse than a gap, because the next reader can&rsquo;t tell it from a fact.</p>
+<p>Check every claim against the code before it goes into a record. Of the four, this one turned out to matter most.</p>
+<h2 id="the-sample-said-there-was-little-to-fix">The sample said there was little to fix</h2>
+<p>Before touching anything I checked a sample. How many of the comments were wrong?</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>thismoon</th>
+<th>ralph</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>comments checked</td>
+<td>153</td>
+<td>38</td>
+</tr>
+<tr>
+<td>wrong</td>
+<td>0, and 1 stale name</td>
+<td>2</td>
+</tr>
+</tbody>
+</table>
+<p>Drift looked small.</p>
+<p>Then 20 agents read every non-test Go file, one agent per tool or service. They found about 118 wrong comments, about 110 in thismoon and 8 in ralph. The sample had missed almost all of it.</p>
+<p>My guess at why: a wrong comment sits next to code that works. Nothing fails, so nothing points at it. A sample only finds the ones it happens to land on, and it told me very little about the rest.</p>
+<h2 id="what-changed">What changed</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>thismoon</th>
+<th>ralph</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Go files changed</td>
+<td>293</td>
+<td>33</td>
+</tr>
+<tr>
+<td>lines removed</td>
+<td>1,089</td>
+<td>243</td>
+</tr>
+<tr>
+<td>lines added</td>
+<td>932</td>
+<td>55</td>
+</tr>
+</tbody>
+</table>
+<p>No code token changed. A small tool proved it by comparing the Go token streams before and after with the comments left out.</p>
+<p>About 35 repeated reasons were candidates for a record. This is where they ended up:</p>
+<table>
+<thead>
+<tr>
+<th>outcome</th>
+<th>count</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>new records</td>
+<td>14 in thismoon, 2 in ralph</td>
+</tr>
+<tr>
+<td>existing records amended</td>
+<td>6</td>
+</tr>
+<tr>
+<td>declined as local facts</td>
+<td>about 15</td>
+</tr>
+<tr>
+<td>written, then removed after review</td>
+<td>3</td>
+</tr>
+</tbody>
+</table>
+<p>The three that came out again were too thin for a reviewer. One held no reason at all, only a description of what the code does. That&rsquo;s a second copy of the code, and it can drift like any other.</p>
+<p>About 190 comment sites now hold a short local rule and a pointer. The scanner&rsquo;s &ldquo;never show a gap as a clean scan&rdquo; went from about 30 copies to one record.</p>
+<h2 id="writing-the-record-found-more">Writing the record found more</h2>
+<p>I didn&rsquo;t see this one coming. Writing a record meant checking every claim in it against the code, and that turned up wrong comments the first pass had kept.</p>
+<p>A comment said no guard reads two payload fields. One guard did.</p>
+<p>The docs said a reconcile step compares a stored hash. The code never reads it.</p>
+<p>A comment said every writer takes a lock. Two writers don&rsquo;t.</p>
+<p>The first pass had read for wrong comments and let these through. They only fell over when the claim had to stand as a rule in a record, next to the code that was supposed to follow it.</p>
+<h2 id="the-comments-led-to-real-bugs">The comments led to real bugs</h2>
+<p>Reading comments against code also found four bugs. Each one is fixed now, with a test.</p>
+<ul>
+<li>A secret-scanning commit hook warned and let the commit through when its guard check errored.</li>
+<li>A history scan ignored a repo&rsquo;s own guard lists.</li>
+<li>A local proxy rewrote the hosts file before two steps that could still fail.</li>
+<li>A check printed a warning that hid its one-line summary from the tool that displays it.</li>
+</ul>
+<p>I wasn&rsquo;t hunting bugs. Each one came from a comment and the code next to it disagreeing, and someone asking which one was right.</p>
+<h2 id="what-the-agents-got-wrong">What the agents got wrong</h2>
+<p>Review found faults in the agents&rsquo; work. One record said &ldquo;the code gives the reason&rdquo;, but the same pass had just removed those comments, so the code no longer gave it. One pointer named the wrong record; the check can&rsquo;t catch that, since the record it names exists. And a version history was cut that should have stayed. It went back in.</p>
+<p>The pass also left most of the comment text alone. Doc comments that state a contract, what a function takes and returns and promises, stayed as they were. They are most of what&rsquo;s there. This was about the reasons.</p>
+<p>And this is two repos, both mine, in one day. The record writing found wrong comments the full read had kept, so I don&rsquo;t think the full read caught everything either.</p>
+<h2 id="try-it">Try it</h2>
+<p>Start with the reason your code repeats most. Write it down once, along with the options that lost, if anyone wrote those down. If nobody did, say so. Point at it from the places a reader would undo it, then add the check so the pointers can&rsquo;t rot quietly.</p>
+<p>The full method is the <a href="https://github.com/mad01/thismoon/blob/main/skills/decision-records/SKILL.md">decision-records skill</a>. The pass itself is thismoon <a href="https://github.com/mad01/thismoon/pull/607">#607</a> and ralph <a href="https://github.com/mad01/ralph/pull/95">#95</a>, and the four bug fixes are thismoon <a href="https://github.com/mad01/thismoon/pull/608">#608</a>, <a href="https://github.com/mad01/thismoon/pull/609">#609</a> and <a href="https://github.com/mad01/thismoon/pull/610">#610</a>.</p>
+        </article>
+
+        <footer>
+            <a href="/blog/">&larr; Back to blog</a>
+            <a href="/">dropbrain.studio</a>
+        </footer>
+    </div>
+
+    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post on linking architecture decision records (ADRs) from code instead of repeating the reason in inline comments, applied on 2026-12-06 to two public Go repos, github.com/mad01/thismoon (pull requests 607 to 610) and github.com/mad01/ralph (pull request 95). The pattern comes from the decision-records skill in thismoon: a reason two or more places repeat, or a decision that is hard to reverse, surprising without context and a real trade-off, goes into one record under docs/adr/; the code keeps a short local rule and a pointer such as docs/adr/0051; a Go test (thismoon kit/adrcheck, ralph internal/adrcheck) fails on a pointer with no record, an accepted record with no pointer, or a reused number. Rules: keep records rare, amend before adding, never invent a reason (write &#x27;The alternatives were not recorded.&#x27;), check every claim against the code. Results: a sample found 0 wrong of 153 comments in thismoon (1 stale name) and 2 of 38 in ralph; reading every non-test Go file with 20 agents found about 118 wrong comments (about 110 and 8). thismoon: 293 Go files, 1089 lines removed, 932 added; ralph: 33 files, 243 removed, 55 added; no code token changed, checked by comparing Go token streams without comments. About 35 candidates: 14 new records in thismoon, 2 in ralph, 6 amended, about 15 declined, 3 removed after review. About 190 comment sites hold a pointer. Writing records found more wrong comments; reading comments against code found four bugs, fixed with tests. Limits: review found agent mistakes; contract doc comments were left alone.</section>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Write the reason once",
+    "datePublished": "2026-12-06",
+    "description": "A reason repeated across code comments drifts, and coding agents believe every copy. I moved the repeated reasons in two Go repos into decision records, with a short pointer at each site and a test that keeps the pointers alive. A sample said there was little to fix. Reading every file found about 118 wrong comments.",
+    "author": {
+        "@type": "Organization",
+        "name": "dropbrain studio"
+    },
+    "url": "https://dropbrain.io/blog/adr-pointers-over-comments/"
+}
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script defer src="/assets/theme.js"></script>
+</body>
+</html>
