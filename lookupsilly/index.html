@@ -7,272 +7,92 @@
     <meta name="description" content="Break the scroll habit with mindful challenges. Block distracting apps and complete a quick mental challenge before opening them. Privacy-first, free forever.">
     <script>try{if(localStorage.getItem('db-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
     <link rel="stylesheet" href="/assets/theme.css">
+    <link rel="stylesheet" href="/assets/site.css">
     <style>
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-        :root {
-            --accent: #B5651D;
-            --accent-dim: rgba(181, 101, 29, 0.08);
-        }
-
+        :root { --accent: #B5651D; }
         [data-theme="dark"] { --accent: #F4A261; }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
-            min-height: 100vh;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        body::before {
-            content: '';
-            display: block;
-            height: 3px;
-            background: linear-gradient(to right, #61BB46, #FDB827, #F5821F, #E03A3E, #963D97, #009DDC);
-        }
-
-        .page {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        /* ── Header ── */
-        header {
-            padding: 40px 0 0;
-            animation: fadeDown 0.7s ease both;
-        }
-
-        header a {
-            font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
-            font-size: 0.85rem;
-            font-weight: 400;
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        header a:hover { color: var(--text-secondary); }
-
-        /* ── App Hero ── */
-        .app-hero {
-            padding: 56px 0 48px;
-            animation: fadeUp 0.7s ease 0.1s both;
-        }
-
-        .app-hero h1 {
-            font-size: clamp(2rem, 5vw, 2.8rem);
-            font-weight: 600;
-            letter-spacing: -0.035em;
-            color: var(--accent);
-        }
-
-        .app-hero .tagline {
-            font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
-            font-size: 0.75rem;
-            font-weight: 400;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
-            margin-top: 6px;
-        }
-
-        /* ── Features ── */
-        .features {
-            animation: fadeUp 0.6s ease 0.2s both;
-        }
-
-        .feature {
-            padding: 28px 0;
-            border-top: 1px solid var(--border);
-        }
-
-        .feature h2 {
-            font-size: 1.15rem;
-            font-weight: 600;
-            letter-spacing: -0.02em;
-            color: var(--text);
-            margin-bottom: 8px;
-        }
-
-        .feature p {
-            font-size: 0.95rem;
-            font-weight: 300;
-            color: var(--text-secondary);
-            line-height: 1.65;
-            letter-spacing: -0.01em;
-        }
-
-        /* ── Callout ── */
-        .callout {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 24px;
-            margin: 8px 0;
-        }
-
-        .callout.privacy {
-            border-left: 3px solid #4caf50;
-        }
-
-        .callout.free {
-            border-left: 3px solid var(--accent);
-        }
-
-        .callout h3 {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: var(--text);
-            margin-bottom: 8px;
-        }
-
-        .callout p {
-            font-size: 0.9rem;
-            font-weight: 300;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        /* ── CTA ── */
-        .cta {
-            padding: 48px 0;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            justify-content: center;
-            animation: fadeUp 0.6s ease 0.3s both;
-        }
-
-        .cta a, .cta span {
-            font-size: 0.9rem;
-            font-weight: 500;
-            text-decoration: none;
-            padding: 12px 28px;
-            border-radius: 8px;
-            transition: all 0.25s;
-        }
-
-        .cta span.coming-soon {
-            background: var(--surface);
-            color: var(--text-muted);
-            border: 1px solid var(--border);
-            font-style: italic;
-        }
-
-        .cta a.secondary {
-            background: var(--surface);
-            color: var(--text-secondary);
-            border: 1px solid var(--border);
-        }
-
-        .cta a.secondary:hover {
-            color: var(--text);
-            border-color: var(--text-muted);
-        }
-
-        /* ── Footer ── */
-        footer {
-            border-top: 1px solid var(--border);
-            padding: 24px 0 32px;
-            display: flex;
-            justify-content: center;
-            gap: 24px;
-            flex-wrap: wrap;
-            animation: fadeUp 0.6s ease 0.4s both;
-        }
-
-        footer a {
-            font-size: 0.82rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        footer a:hover { color: var(--text); }
-
-        /* ── Animations ── */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeDown {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ── Responsive ── */
-        @media (max-width: 600px) {
-            .page { padding: 0 16px; }
-            header { padding: 28px 0 0; }
-            .app-hero { padding: 40px 0 36px; }
-            .cta { flex-direction: column; align-items: center; width: fit-content; margin-left: auto; margin-right: auto; }
-            .cta a.secondary, .cta span { width: 100%; text-align: center; box-sizing: border-box; }
-        }
     </style>
 </head>
 <body>
     <div class="page">
-        <header>
-            <a href="../">&#8592; dropbrain.studio</a>
+        <header class="site-header">
+            <a href="/" class="wordmark">dropbrain<span>.studio</span></a>
+            <nav class="site-nav">
+                <a href="/" aria-current="page">Apps</a>
+                <a href="/blog/">Blog</a>
+                <a href="/support.html">Support</a>
+            </nav>
         </header>
 
-        <section class="app-hero">
-            <h1>Look Up, Silly!</h1>
-            <p class="tagline">Break the Scroll Habit</p>
-        </section>
-
-        <div class="features">
-            <div class="feature">
-                <h2>How It Works</h2>
-                <p>Choose which apps to block. Before you can open them, complete a quick mental challenge. This simple friction creates a moment of awareness, helping you decide if you really need that app right now. It's not about restriction — it's about intention.</p>
+        <main class="shell">
+            <div class="intro">
+                <img class="tile" src="/assets/icons/lookupsilly.png" alt="" width="168" height="168">
+                <h1>Look Up, Silly!</h1>
+                <p class="kind">Break the Scroll Habit</p>
+                <p>Break the scroll habit. Block distracting apps and complete quick mental challenges that create the pause you need to use your phone intentionally.</p>
+                <div class="get"><span class="soon">Coming Soon to App Store</span></div>
+                <ul class="facts">
+                    <li class="go"><a href="/lookupsilly/support.html">Support</a></li>
+                    <li class="go"><a href="/lookupsilly/privacy_policy.html">Privacy Policy</a></li>
+                    <li class="go"><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms of Use</a></li>
+                    <li class="go"><a href="/">All Apps</a></li>
+                </ul>
             </div>
 
-            <div class="feature">
-                <h2>Five Unique Challenges</h2>
-                <p>Path Recall — remember and trace a pattern. Color Tap — match colors, not words (Stroop effect). Quick Math — solve simple arithmetic. Tic-Tac-Toe — beat the AI. Micro 2048 — complete a mini puzzle. Each takes just seconds but creates the pause you need.</p>
+            <div>
+                <section>
+                    <h2 class="label">Features <span>5</span></h2>
+
+                    <article class="row static">
+                        <h2>How It Works</h2>
+                        <p class="desc">Choose which apps to block. Before you can open them, complete a quick mental challenge. This simple friction creates a moment of awareness, helping you decide if you really need that app right now. It's not about restriction — it's about intention.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Five Unique Challenges</h2>
+                        <p class="desc">Path Recall — remember and trace a pattern. Color Tap — match colors, not words (Stroop effect). Quick Math — solve simple arithmetic. Tic-Tac-Toe — beat the AI. Micro 2048 — complete a mini puzzle. Each takes just seconds but creates the pause you need.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Powerful Features</h2>
+                        <p class="desc">Block any app using the Screen Time API. Set "Always Allowed" exceptions for essential apps. Pause challenges when you need a break. Schedule blocking times for focus periods. Track your challenge statistics and streaks. Works completely offline.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Why Challenges Work</h2>
+                        <p class="desc">Research shows that adding friction to automatic behaviors helps build awareness. Instead of mindlessly opening an app, you take a breath, engage your brain, and make a conscious choice.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Perfect For</h2>
+                        <p class="desc">Anyone wanting to reduce screen time. People breaking social media habits. Those who reach for their phone on autopilot. Students needing focus during study time. Anyone who wants more intentional phone use.</p>
+                    </article>
+                </section>
+
+                <section>
+                    <h2 class="label">Privacy</h2>
+                    <div class="callout">
+                        <h3>Your Data Stays Yours</h3>
+                        <p>Zero access to your data. All settings stored in your private iCloud account. No servers, no analytics, no tracking. Your app usage data never leaves Apple's ecosystem. We cannot see what apps you block or use.</p>
+                    </div>
+                </section>
+
+                <section>
+                    <h2 class="label">Price</h2>
+                    <div class="callout">
+                        <h3>Free Forever, No Ads</h3>
+                        <p>Completely free with all features. No ads, no premium tier, no locked features. Optional one-time contributions support development, but all functionality works without payment. Your focus shouldn't cost extra.</p>
+                    </div>
+                </section>
             </div>
+        </main>
 
-            <div class="feature">
-                <h2>Powerful Features</h2>
-                <p>Block any app using the Screen Time API. Set "Always Allowed" exceptions for essential apps. Pause challenges when you need a break. Schedule blocking times for focus periods. Track your challenge statistics and streaks. Works completely offline.</p>
+        <footer class="site-footer">
+            <p>&copy; 2026 dropbrain</p>
+            <div>
+                <p>All apps: zero tracking, zero ads, your data stays yours.</p>
+                <p><a href="/support.html">Support</a></p>
             </div>
-
-            <div class="feature">
-                <h2>Why Challenges Work</h2>
-                <p>Research shows that adding friction to automatic behaviors helps build awareness. Instead of mindlessly opening an app, you take a breath, engage your brain, and make a conscious choice.</p>
-            </div>
-
-            <div class="callout privacy">
-                <h3>Your Data Stays Yours</h3>
-                <p>Zero access to your data. All settings stored in your private iCloud account. No servers, no analytics, no tracking. Your app usage data never leaves Apple's ecosystem. We cannot see what apps you block or use.</p>
-            </div>
-
-            <div class="callout free">
-                <h3>Free Forever, No Ads</h3>
-                <p>Completely free with all features. No ads, no premium tier, no locked features. Optional one-time contributions support development, but all functionality works without payment. Your focus shouldn't cost extra.</p>
-            </div>
-
-            <div class="feature">
-                <h2>Perfect For</h2>
-                <p>Anyone wanting to reduce screen time. People breaking social media habits. Those who reach for their phone on autopilot. Students needing focus during study time. Anyone who wants more intentional phone use.</p>
-            </div>
-        </div>
-
-        <div class="cta">
-            <span class="coming-soon">Coming Soon to App Store</span>
-            <a href="../" class="secondary">All Apps</a>
-            <a href="support.html" class="secondary">Support</a>
-            <a href="privacy_policy.html" class="secondary">Privacy Policy</a>
-        </div>
-
-        <footer>
-            <a href="support.html">Support</a>
-            <a href="privacy_policy.html">Privacy Policy</a>
-            <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms of Use</a>
         </footer>
     </div>
     <script defer src="/assets/theme.js"></script>

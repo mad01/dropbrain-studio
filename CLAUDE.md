@@ -91,12 +91,14 @@ Place images in `blog/images/` and reference them as `/blog/images/filename.png`
 
 ### Blog index layout
 
-`build.py` generates `blog/index.html` in two parts:
+`build.py` generates `blog/index.html` in the two-column layout of `assets/site.css`. The left column holds the intro and the post count. The right column has two parts:
 
-- **Latest posts**: the newest post as a large card, the next four in side columns (`LEAD_LEFT`, `LEAD_RIGHT`). Only the large card shows a post's `image`.
-- **All posts**: every post as a compact row, with tag filter, sort, search and "See more" (12 rows at a time). The tag menu lists tags used by at least `MIN_TAG_POSTS` posts. Without JavaScript, all rows show.
+- **Latest**: the newest post as one featured block. It shows the post's `image` when it has one.
+- **All posts**: every post as a row with its date, title and up to `ROW_TAGS_SHOWN` tags, with tag filter, sort, search and "See more" (12 rows at a time). The tag menu lists tags used by at least `MIN_TAG_POSTS` posts. Without JavaScript, all rows show.
 
-Post pages use their own template and don't change with the index layout.
+A post page shows the title, description and a meta line (date, tags, reading time) at the top. Below it, a sticky sidebar lists the post's h2 headings and shows read progress and reading time. Under 960px the sidebar is not sticky and shows only the reading time. A leading `# Title` heading that repeats the post title is left out, because the top block already shows it.
+
+`build.py` also rewrites the lines between the `latest-posts` markers in the root `index.html` with the five newest posts. If a marker is missing, it prints a warning and leaves the file alone.
 
 ### Archive posts
 
@@ -115,7 +117,9 @@ Current deploy list:
 
 ## Style
 
-All pages use a warm theme that is **light by default** with a **dark toggle**. Per-page styles are still inlined in each HTML file's `<style>` block (there is no shared component CSS), but the **color palette and theme toggle are shared** via `assets/theme.css` and `assets/theme.js` — see Theming below.
+All pages use a warm theme that is **light by default** with a **dark toggle**. The palette and the toggle come from `assets/theme.css` and `assets/theme.js`. See Theming below.
+
+Layout is shared through `assets/site.css`. Every page links it right after `theme.css`. It holds the header, nav, two-column shell, labels, rows, icon tiles, footer, and the rules the app pages share: callouts, the policy reading column and the per-app color tokens for pages that show several apps. A page keeps only its accent and the few rules that page alone needs in its inline `<style>`. Add a rule that several pages need to `site.css`, not to each page.
 
 ## Theming (light/dark)
 
@@ -137,13 +141,13 @@ The palette comes from the `/present` skill: warm cream light default (`--bg: #F
 
 Pages must **not** redefine the neutral palette variables in their inline `:root` — those come from `theme.css`. Only per-app accents stay inline.
 
-**Per-app accent colors** (`--accent` on app pages; `--dropbrain`/`--migraineme`/… on the root index) are tuned per theme: a darker value in `:root` for contrast on cream, and the brighter original under `[data-theme="dark"]`. Pattern on an app page:
+**Per-app accent colors** (`--accent` on app pages) are tuned per theme: a darker value in `:root` for contrast on cream, and the brighter original under `[data-theme="dark"]`. Pattern on an app page:
 ```css
 :root { --accent: #2D6CB8; }            /* deeper, readable on cream */
 [data-theme="dark"] { --accent: #7AB8FF; } /* original bright value */
 ```
 
-**Adding a new page:** copy the three additions above, drop the neutral palette from its inline `:root`, and give any accent a light + dark value. **Adding a new app:** also add light/dark values for its token to the root `index.html` `:root` and `[data-theme="dark"]` blocks.
+**Adding a new page:** copy the three additions above, drop the neutral palette from its inline `:root`, and give any accent a light + dark value. **Adding a new app:** also add its icon as `assets/icons/<app>.png` (336px square, exported from the app's icon), and a row for it on the home page and in root `support.html`.
 
 **Blog:** `blog/build.py` injects the same three additions into `POST_TEMPLATE` and `INDEX_TEMPLATE`; the neutral palette is **not** in `SHARED_CSS` (it comes from `theme.css`). Code blocks use the `atom-one-dark` highlight theme, so they're given an explicit dark background (`#282c34`) and light foreground (`#abb2bf`) in `POST_CSS` — they stay dark in both themes (don't make them follow `--surface`, or un-highlighted code goes invisible on a light page). Rebuild with `python3 blog/build.py` after any palette/template change.
 

@@ -6,89 +6,75 @@
     <title>DropBrain App Support</title>
     <script>try{if(localStorage.getItem('db-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
     <link rel="stylesheet" href="/assets/theme.css">
+    <link rel="stylesheet" href="/assets/site.css">
     <style>
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-        :root { --accent: #1F8A63; }
-        [data-theme="dark"] { --accent: #5AC8A0; }
-        body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; -webkit-font-smoothing: antialiased; }
-        body::before { content: ''; display: block; height: 3px; background: linear-gradient(to right, #5AC8A0, #7DD8B8, #5AC8A0); }
-        .page { max-width: 720px; margin: 0 auto; padding: 0 24px; }
-        header { padding: 40px 0 0; animation: fadeDown 0.7s ease both; }
-        header a { font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace; font-size: 0.85rem; font-weight: 400; color: var(--text-muted); text-decoration: none; transition: color 0.2s; }
-        header a:hover { color: var(--text-secondary); }
-        .app-hero { padding: 56px 0 48px; animation: fadeUp 0.7s ease 0.1s both; }
-        .app-hero h1 { font-size: clamp(2rem, 5vw, 2.8rem); font-weight: 600; letter-spacing: -0.035em; color: var(--accent); }
-        .app-hero .tagline { font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace; font-size: 0.75rem; font-weight: 400; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.02em; margin-top: 6px; }
-        .contact { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 24px; margin-bottom: 32px; animation: fadeUp 0.6s ease 0.2s both; }
-        .contact h2 { font-size: 1.15rem; font-weight: 600; color: var(--text); margin-bottom: 8px; }
-        .contact p { font-size: 0.95rem; font-weight: 300; color: var(--text-secondary); line-height: 1.65; }
-        .contact a { color: var(--accent); text-decoration: none; }
-        .contact a:hover { text-decoration: underline; }
-        .faq { animation: fadeUp 0.6s ease 0.3s both; }
-        .faq h2 { font-size: 1.15rem; font-weight: 600; color: var(--text); margin-bottom: 16px; }
-        .faq-item { padding: 20px 0; border-top: 1px solid var(--border); }
-        .faq-item h3 { font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 6px; }
-        .faq-item p { font-size: 0.9rem; font-weight: 300; color: var(--text-secondary); line-height: 1.6; }
-        footer { border-top: 1px solid var(--border); padding: 24px 0 32px; margin-top: 32px; display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; animation: fadeUp 0.6s ease 0.4s both; }
-        footer a { font-size: 0.82rem; font-weight: 500; color: var(--text-secondary); text-decoration: none; transition: color 0.2s; }
-        footer a:hover { color: var(--text); }
-        @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
-        @keyframes fadeDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
-        @media (max-width: 600px) { .page { padding: 0 16px; } header { padding: 28px 0 0; } .app-hero { padding: 40px 0 36px; } }
+        :root { --accent: #2D6CB8; }
+        [data-theme="dark"] { --accent: #7AB8FF; }
     </style>
 </head>
 <body>
     <div class="page">
-        <header>
-            <a href="../">&#8592; dropbrain.studio</a>
+        <header class="site-header">
+            <a href="/" class="wordmark">dropbrain<span>.studio</span></a>
+            <nav class="site-nav">
+                <a href="/">Apps</a>
+                <a href="/blog/">Blog</a>
+                <a href="/support.html" aria-current="page">Support</a>
+            </nav>
         </header>
 
-        <section class="app-hero">
-            <h1>DropBrain</h1>
-            <p class="tagline">Support</p>
-        </section>
-
-        <div class="contact">
-            <h2>Contact us</h2>
-            <p>Have a question, found a bug, or want to request a feature?</p>
-            <p style="margin-top: 8px;"><strong><a href="mailto:hello@infralium.com">hello@infralium.com</a></strong></p>
-            <p style="margin-top: 4px;">We typically respond within 48 hours.</p>
-        </div>
-
-        <div class="faq">
-            <h2>Frequently asked questions</h2>
-
-            <div class="faq-item">
-                <h3>Where is my data stored?</h3>
-                <p>All your entries are stored on your device and in your private iCloud account. We don't operate any servers.</p>
+        <main class="shell">
+            <div class="intro">
+                <p class="kind">DropBrain</p>
+                <h1>Support</h1>
+                <p>Have a question, found a bug, or want to request a feature? We typically respond within 48 hours.</p>
+                <ul class="facts">
+                    <li>Contact us <a href="mailto:hello@infralium.com">hello@infralium.com</a></li>
+                    <li class="go"><a href="/dropbrain/">About</a></li>
+                    <li class="go"><a href="/dropbrain/privacy_policy.html">Privacy Policy</a></li>
+                    <li class="go"><a href="/support.html">All Apps Support</a></li>
+                    <li class="go"><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms of Use</a></li>
+                </ul>
             </div>
 
-            <div class="faq-item">
-                <h3>Does DropBrain sync between devices?</h3>
-                <p>Yes. Your timeline syncs automatically between all your Apple devices signed into the same iCloud account.</p>
-            </div>
+            <div>
+                <section>
+                    <h2 class="label">Frequently asked questions <span>5</span></h2>
 
-            <div class="faq-item">
-                <h3>How does the AI writing support work?</h3>
-                <p>The AI features run locally or through Apple's on-device processing. Your writing is not sent to external servers.</p>
-            </div>
+                    <article class="row static">
+                        <h2>Where is my data stored?</h2>
+                        <p class="desc">All your entries are stored on your device and in your private iCloud account. We don't operate any servers.</p>
+                    </article>
 
-            <div class="faq-item">
-                <h3>Can I export my data?</h3>
-                <p>Yes. Go to Settings in the app to export your entries.</p>
-            </div>
+                    <article class="row static">
+                        <h2>Does DropBrain sync between devices?</h2>
+                        <p class="desc">Yes. Your timeline syncs automatically between all your Apple devices signed into the same iCloud account.</p>
+                    </article>
 
-            <div class="faq-item">
-                <h3>How do I cancel my subscription?</h3>
-                <p>Go to your iPhone Settings &gt; Apple ID &gt; Subscriptions &gt; DropBrain &gt; Cancel.</p>
-            </div>
-        </div>
+                    <article class="row static">
+                        <h2>How does the AI writing support work?</h2>
+                        <p class="desc">The AI features run locally or through Apple's on-device processing. Your writing is not sent to external servers.</p>
+                    </article>
 
-        <footer>
-            <a href="./">About</a>
-            <a href="privacy_policy.html">Privacy Policy</a>
-            <a href="../support.html">All Apps Support</a>
-            <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms of Use</a>
+                    <article class="row static">
+                        <h2>Can I export my data?</h2>
+                        <p class="desc">Yes. Go to Settings in the app to export your entries.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>How do I cancel my subscription?</h2>
+                        <p class="desc">Go to your iPhone Settings &gt; Apple ID &gt; Subscriptions &gt; DropBrain &gt; Cancel.</p>
+                    </article>
+                </section>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <p>&copy; 2026 dropbrain</p>
+            <div>
+                <p>All apps: zero tracking, zero ads, your data stays yours.</p>
+                <p><a href="/support.html">Support</a></p>
+            </div>
         </footer>
     </div>
     <script defer src="/assets/theme.js"></script>
