@@ -479,6 +479,14 @@ INDEX_CSS = """\
     white-space: nowrap;
 }
 
+/* The date column fits the date; the shared 5fr share leaves a wide gap.
+   Blog page only: on the home page the post titles line up with the app rows. */
+.feature,
+.post {
+    grid-template-columns: 7rem minmax(0, 1fr);
+    column-gap: 32px;
+}
+
 /* ── Featured post ── */
 .feature img {
     display: block;
@@ -582,6 +590,7 @@ INDEX_CSS = """\
 .see-more button:hover { border-color: var(--text); }
 
 @media (max-width: 620px) {
+    .feature, .post { grid-template-columns: 1fr; }
     .controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .control-search { grid-column: 1 / -1; }
 }
