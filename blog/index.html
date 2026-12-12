@@ -11,117 +11,18 @@
     <meta property="og:url" content="https://dropbrain.io/blog/">
     <script>try{if(localStorage.getItem('db-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
     <link rel="stylesheet" href="/assets/theme.css">
+    <link rel="stylesheet" href="/assets/site.css">
     <style>
-*, *::before, *::after {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-/* Neutral palette (light default + dark) lives in /assets/theme.css */
-
-body {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
-
-body::before {
-    content: '';
-    display: block;
-    height: 3px;
-    background: linear-gradient(
-        to right,
-        #61BB46, #FDB827, #F5821F, #E03A3E, #963D97, #009DDC
-    );
-}
-
-a {
-    color: var(--text-secondary);
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-a:hover {
-    color: var(--text);
-}
-
-.page {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 0 24px;
-}
-
-header {
-    padding: 44px 0 0;
-    animation: fadeDown 0.7s ease both;
-}
-
-.wordmark {
-    font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', 'Monaco', 'Cascadia Mono', monospace;
-    font-size: 1.3rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--text);
-}
-
-.wordmark span {
-    color: var(--text-muted);
-    font-weight: 400;
-    font-size: 0.75em;
-    margin-left: 2px;
-}
-
-footer {
-    border-top: 1px solid var(--border);
-    padding: 28px 0 36px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    animation: fadeUp 0.55s ease 0.55s both;
-}
-
-footer a {
-    font-size: 0.82rem;
-    color: var(--text-muted);
-}
-
-footer a:hover {
-    color: var(--text);
-}
-
-@keyframes fadeUp {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeDown {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@media (max-width: 680px) {
-    header {
-        padding: 32px 0 0;
-    }
-    footer {
-        flex-direction: column;
-        gap: 6px;
-        text-align: center;
-    }
-}
-
-@media (max-width: 400px) {
-    .page {
-        padding: 0 16px;
-    }
-}
-
 [hidden] { display: none !important; }
+
+.mono-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
 
 .sr-only {
     position: absolute;
@@ -132,751 +33,376 @@ footer a:hover {
     white-space: nowrap;
 }
 
-.page {
-    max-width: 1160px;
-    --chip: color-mix(in srgb, var(--border) 70%, var(--surface));
-    --mono: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
+/* ── Featured post ── */
+.feature img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin-top: 16px;
+    border: 1px solid var(--border);
 }
 
-/* ── Latest ── */
-
-.lead-bar {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: 16px;
-    margin-top: 40px;
-    padding: 16px 0;
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    animation: fadeUp 0.6s ease 0.05s both;
-}
-
-.lead-bar h1 {
-    font-size: 0.95rem;
-    font-weight: 650;
-    letter-spacing: -0.01em;
-}
-
-.lead-bar a {
-    font-size: 0.88rem;
-    color: var(--text-muted);
-}
-
-.lead {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.85fr) minmax(0, 1fr);
-    grid-template-areas: "left main right";
-    gap: 40px;
-    padding-top: 32px;
-}
-
-.lead-left { grid-area: left; }
-.lead-right { grid-area: right; }
-
-.lead-col .card + .card {
-    margin-top: 28px;
-    padding-top: 28px;
-    border-top: 1px solid var(--border);
-}
-
-.card {
-    position: relative;
-    animation: fadeUp 0.55s ease both;
-}
-
-.card-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
-    margin-bottom: 12px;
+/* The date sits in the left cell, like the date of a row below. */
+.feature .date {
+    display: block;
+    padding-top: 3px;
+    font-family: var(--mono);
     font-size: 0.82rem;
     color: var(--text-muted);
 }
 
-.card-meta .meta-tag { color: var(--text-secondary); }
-
-.card-title {
-    font-size: 1.28rem;
-    font-weight: 650;
-    line-height: 1.22;
-    letter-spacing: -0.02em;
-    margin-bottom: 10px;
-    text-wrap: balance;
-}
-
-.card-title a { color: var(--text); }
-
-/* The whole card is the link target. */
-.card-title a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-}
-
-.card:hover .card-title a { color: var(--text-secondary); }
-
-.card-desc {
-    font-size: 0.95rem;
-    line-height: 1.6;
-    color: var(--text-secondary);
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-}
-
-.card-image {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    margin-bottom: 18px;
-}
-
-.card-main {
-    grid-area: main;
-    display: flex;
-    flex-direction: column;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 36px 40px 40px;
-    transition: border-color 0.2s ease;
-}
-
-.card-main .card-body {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-}
-
-.card-main:hover { border-color: var(--border-hover); }
-.card-main:hover .card-title a { color: var(--text); }
-
-.card-main .card-title {
-    font-size: clamp(2rem, 3.4vw, 3rem);
-    line-height: 1.08;
-    letter-spacing: -0.035em;
-    margin-bottom: 18px;
-}
-
-.card-main .card-desc {
-    font-size: 1.12rem;
-    max-width: 40em;
-    margin-bottom: 32px;
-    -webkit-line-clamp: 5;
-}
-
-.button {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font: inherit;
-    font-size: 0.92rem;
-    font-weight: 500;
-    color: var(--text);
-    background: var(--chip);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 9px 16px;
-    cursor: pointer;
-    transition: background 0.2s ease, border-color 0.2s ease;
-}
-
-.button svg {
-    width: 15px;
-    height: 15px;
-    transition: transform 0.2s ease;
-}
-
-.card-main .button { margin-top: auto; align-self: flex-start; }
-.card-main:hover .button,
-.button:hover { background: var(--border); border-color: var(--border-hover); }
-.card-main:hover .button svg { transform: translateX(3px); }
-.see-more .button:hover svg { transform: translateY(2px); }
-
-/* ── All posts ── */
-
-.archive {
-    margin-top: 104px;
-    padding-bottom: 72px;
-    scroll-margin-top: 24px;
-}
-
-.archive-title {
-    font-size: clamp(2.4rem, 5.2vw, 3.8rem);
-    font-weight: 650;
-    line-height: 1;
-    letter-spacing: -0.045em;
-}
-
-.archive-count {
-    margin-top: 36px;
-    padding-bottom: 20px;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.88rem;
-    color: var(--text-muted);
-    font-variant-numeric: tabular-nums;
-}
-
+/* ── Controls ── */
 .controls {
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-    padding-top: 22px;
-}
-
-.controls-right {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--border);
 }
 
 .control {
     position: relative;
-    display: inline-flex;
-    align-items: center;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
 
 .control select,
 .control input {
     -webkit-appearance: none;
     appearance: none;
-    height: 40px;
-    padding: 0 38px 0 14px;
-    font: inherit;
-    font-size: 0.9rem;
+    width: 100%;
+    height: 38px;
+    padding: 0 12px;
+    font-family: var(--mono);
+    font-size: 0.8rem;
     color: var(--text);
-    background: var(--surface);
+    background: var(--bg);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    transition: border-color 0.2s ease;
+    border-radius: 0;
+    transition: border-color 0.15s;
 }
 
-.control select { cursor: pointer; }
-.control input { width: 260px; }
+.control select { padding-right: 34px; cursor: pointer; }
 .control input::placeholder { color: var(--text-muted); }
 .control input::-webkit-search-cancel-button { -webkit-appearance: none; }
 
 .control select:hover,
 .control input:hover { border-color: var(--border-hover); }
 
-.control select:focus-visible,
-.control input:focus-visible,
-.button:focus-visible,
-.row:focus-visible {
-    outline: 2px solid var(--text-secondary);
-    outline-offset: 2px;
-}
-
 .control svg {
     position: absolute;
-    right: 12px;
+    right: 11px;
+    bottom: 11px;
     width: 16px;
     height: 16px;
     color: var(--text-muted);
     pointer-events: none;
 }
 
-.table-head,
-.row {
-    display: grid;
-    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1.6fr) minmax(0, 0.8fr) 112px;
-    gap: 28px;
-    align-items: center;
-}
-
-.table-head {
-    margin-top: 28px;
-    padding: 0 14px 14px;
-    border-bottom: 1px solid var(--border);
+/* ── Rows: tags under the title ── */
+.post .row-tags {
+    display: block;
+    margin-top: 3px;
     font-family: var(--mono);
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
     color: var(--text-muted);
 }
-
-.row {
-    padding: 20px 14px;
-    border-bottom: 1px solid var(--border);
-    font-size: 0.95rem;
-    color: var(--text-secondary);
-    transition: background 0.15s ease, box-shadow 0.15s ease;
-}
-
-.row:hover {
-    color: var(--text-secondary);
-    background: var(--surface);
-    border-bottom-color: transparent;
-    border-radius: 12px;
-    box-shadow: 0 0 0 1px var(--border);
-}
-
-.cell {
-    white-space: nowrap;
-    overflow: hidden;
-}
-
-.cell-title,
-.cell-desc,
-.cell-tags {
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 48px), transparent);
-}
-
-.cell-title {
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    color: var(--text);
-}
-
-.cell-date { font-variant-numeric: tabular-nums; }
 
 .no-match {
-    padding: 48px 14px;
+    padding: 40px 0;
+    border-bottom: 1px solid var(--border);
     color: var(--text-muted);
 }
 
-.see-more {
-    display: flex;
-    justify-content: center;
-    padding-top: 44px;
+.see-more { padding-top: 28px; }
+
+.see-more button {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    padding: 11px 18px;
+    cursor: pointer;
+    transition: border-color 0.15s;
 }
 
-@media (max-width: 1020px) {
-    .lead {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-        grid-template-areas: "main main" "left right";
-        gap: 40px 32px;
-    }
-}
+.see-more button:hover { border-color: var(--text); }
 
-@media (max-width: 900px) {
-    .table-head,
-    .row { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.5fr) 104px; }
-    .cell-tags { display: none; }
-}
-
-@media (max-width: 640px) {
-    .lead {
-        grid-template-columns: minmax(0, 1fr);
-        grid-template-areas: "main" "left" "right";
-    }
-    .lead-left,
-    .lead-right {
-        padding-top: 28px;
-        border-top: 1px solid var(--border);
-    }
-    .card-main { padding: 26px 22px 28px; }
-    .archive { margin-top: 72px; }
-    .controls,
-    .controls-right { flex-direction: column; align-items: stretch; }
-    .control select,
-    .control input { width: 100%; }
-    .table-head { display: none; }
-    .row {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 4px;
-        padding: 16px 6px;
-    }
-    .cell-desc { display: none; }
-    .cell-title {
-        white-space: normal;
-        -webkit-mask-image: none;
-        mask-image: none;
-    }
-    .cell-date { font-size: 0.82rem; color: var(--text-muted); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .lead-bar,
-    .card { animation: none; }
+@media (max-width: 620px) {
+    .controls { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .control-search { grid-column: 1 / -1; }
 }
 
     </style>
 </head>
 <body>
     <div class="page">
-        <header>
+        <header class="site-header">
             <a href="/" class="wordmark">dropbrain<span>.studio</span></a>
+            <nav class="site-nav">
+                <a href="/">Apps</a>
+                <a href="/blog/" aria-current="page">Blog</a>
+                <a href="/support.html">Support</a>
+            </nav>
         </header>
 
-        <section aria-labelledby="latest-title">
-            <div class="lead-bar">
-                <h1 id="latest-title">Latest posts</h1>
-                <a href="#all-posts">All 41 posts &darr;</a>
-            </div>
-            <div class="lead">
-                <article class="card card-main" style="animation-delay: 0.1s;">
-                    
-                    <div class="card-body">
-                        <div class="card-meta"><span class="meta-tag">claude-code</span><time datetime="2026-12-06">Dec 6, 2026</time></div>
-                        <h2 class="card-title"><a href="/blog/adr-pointers-over-comments/">Write the reason once</a></h2>
-                        <p class="card-desc">Repeated reasons in code comments drift, and coding agents trust every copy. I moved them into decision records in two Go repos, and reading every file found about 118 wrong comments a sample had missed.</p>
-                        <span class="button" aria-hidden="true">Read more <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span>
-                    </div>
-                </article>
-                <div class="lead-col lead-left">
-                <article class="card card-side" style="animation-delay: 0.18s;">
-                    
-                    <div class="card-body">
-                        <div class="card-meta"><span class="meta-tag">mcp</span><time datetime="2026-12-02">Dec 2, 2026</time></div>
-                        <h2 class="card-title"><a href="/blog/csl-docs-search-notes-by-meaning/">Find the note by what it means</a></h2>
-                        <p class="card-desc">I stopped building a hosted knowledge service and gave csl a local meaning search over a chosen list of markdown notes and decision records, plus a word search over the same files. How it was tested, built and pinned.</p>
-                        
-                    </div>
-                </article>
-                <article class="card card-side" style="animation-delay: 0.26s;">
-                    
-                    <div class="card-body">
-                        <div class="card-meta"><span class="meta-tag">security</span><time datetime="2026-11-14">Nov 14, 2026</time></div>
-                        <h2 class="card-title"><a href="/blog/osv-scanner-vs-deps/">I tested osv-scanner against my own dependency scanner</a></h2>
-                        <p class="card-desc">Agents ran Google&#x27;s osv-scanner over the same repos as deps, the small scanner I maintain. Only 1 of 25 flagged packages showed up in both. Why that is, and why I&#x27;m keeping deps.</p>
-                        
-                    </div>
-                </article>
-                </div>
-                <div class="lead-col lead-right">
-                <article class="card card-side" style="animation-delay: 0.26s;">
-                    
-                    <div class="card-body">
-                        <div class="card-meta"><span class="meta-tag">claude-code</span><time datetime="2026-11-11">Nov 11, 2026</time></div>
-                        <h2 class="card-title"><a href="/blog/sandboxing-local-services-and-mcp-servers/">A local MCP server runs as you</a></h2>
-                        <p class="card-desc">Claude Code&#x27;s sandbox covers shell commands, so a local MCP server or web service runs with your full access. I moved mine onto Anthropic&#x27;s sandbox runtime, with one access manifest per process.</p>
-                        
-                    </div>
-                </article>
-                <article class="card card-side" style="animation-delay: 0.34s;">
-                    
-                    <div class="card-body">
-                        <div class="card-meta"><span class="meta-tag">claude-code</span><time datetime="2026-11-01">Nov 1, 2026</time></div>
-                        <h2 class="card-title"><a href="/blog/csl-ask-let-the-small-model-read/">Let the small model do the reading</a></h2>
-                        <p class="card-desc">csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. Haiku read as well as Opus and Fable for a fraction of the price, and the agent only used it once the tools pushed.</p>
-                        
-                    </div>
-                </article>
-                </div>
-            </div>
-        </section>
-
-        <section class="archive" id="all-posts" aria-labelledby="archive-title">
-            <h2 class="archive-title" id="archive-title">All posts</h2>
-            <p class="archive-count" id="post-count" aria-live="polite">41 posts</p>
-
-            <div class="controls" id="post-controls" hidden>
-                <label class="control">
-                    <span class="sr-only">Filter by tag</span>
-                    <select id="filter-tag">
-                        <option value="">All tags</option>
-                        <option value="python">python (10)</option>
-                        <option value="claude-code">claude-code (8)</option>
-                        <option value="developer-tools">developer-tools (8)</option>
-                        <option value="docker">docker (6)</option>
-                        <option value="go">go (6)</option>
-                        <option value="mcp">mcp (6)</option>
-                        <option value="testing">testing (6)</option>
-                        <option value="ios">ios (4)</option>
-                        <option value="ai">ai (3)</option>
-                        <option value="aws">aws (3)</option>
-                        <option value="code-search">code-search (3)</option>
-                        <option value="privacy">privacy (3)</option>
-                        <option value="backup">backup (2)</option>
-                        <option value="bash">bash (2)</option>
-                        <option value="concurrency">concurrency (2)</option>
-                        <option value="health">health (2)</option>
-                        <option value="jenkins">jenkins (2)</option>
-                        <option value="macos">macos (2)</option>
-                        <option value="migraine">migraine (2)</option>
-                        <option value="productivity">productivity (2)</option>
-                        <option value="security">security (2)</option>
-                        <option value="selenium">selenium (2)</option>
-                        <option value="swift">swift (2)</option>
-                        <option value="zsh">zsh (2)</option>
-                    </select>
-                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-                </label>
-                <div class="controls-right">
-                    <label class="control">
-                        <span class="sr-only">Sort</span>
-                        <select id="filter-sort">
-                            <option value="newest">Newest first</option>
-                            <option value="oldest">Oldest first</option>
-                        </select>
-                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
-                    </label>
-                    <label class="control">
-                        <span class="sr-only">Search posts</span>
-                        <input type="search" id="filter-search" placeholder="Search posts…" autocomplete="off">
-                        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
-                    </label>
-                </div>
+        <main class="shell">
+            <div class="intro">
+                <h1>Blog</h1>
+                <p>App updates, developer tools and engineering notes.</p>
+                <ul class="facts">
+                    <li>Posts <b>41</b></li>
+                    <li>Since <b>2015</b></li>
+                </ul>
             </div>
 
-            <div class="table-head" aria-hidden="true">
-                <span>Title</span><span>Description</span><span class="cell-tags">Tags</span><span>Date</span>
-            </div>
-            <div id="post-rows">
-                <a class="row" href="/blog/adr-pointers-over-comments/" data-date="2026-12-06" data-tags="claude-code|go|developer-tools|documentation|ai" data-search="write the reason once repeated reasons in code comments drift, and coding agents trust every copy. i moved them into decision records in two go repos, and reading every file found about 118 wrong comments a sample had missed. claude-code go developer-tools documentation ai">
-                    <span class="cell cell-title">Write the reason once</span>
-                    <span class="cell cell-desc">Repeated reasons in code comments drift, and coding agents trust every copy. I moved them into decision records in two Go repos, and reading every file found about 118 wrong comments a sample had missed.</span>
-                    <span class="cell cell-tags">claude-code, go</span>
-                    <time class="cell cell-date" datetime="2026-12-06">Dec 6, 2026</time>
-                </a>
-                <a class="row" href="/blog/csl-docs-search-notes-by-meaning/" data-date="2026-12-02" data-tags="mcp|claude-code|code-search|semantic-search|ollama|privacy|developer-tools" data-search="find the note by what it means i stopped building a hosted knowledge service and gave csl a local meaning search over a chosen list of markdown notes and decision records, plus a word search over the same files. how it was tested, built and pinned. mcp claude-code code-search semantic-search ollama privacy developer-tools">
-                    <span class="cell cell-title">Find the note by what it means</span>
-                    <span class="cell cell-desc">I stopped building a hosted knowledge service and gave csl a local meaning search over a chosen list of markdown notes and decision records, plus a word search over the same files. How it was tested, built and pinned.</span>
-                    <span class="cell cell-tags">mcp, claude-code</span>
-                    <time class="cell cell-date" datetime="2026-12-02">Dec 2, 2026</time>
-                </a>
-                <a class="row" href="/blog/osv-scanner-vs-deps/" data-date="2026-11-14" data-tags="security|supply-chain|go|developer-tools|mcp" data-search="i tested osv-scanner against my own dependency scanner agents ran google&#x27;s osv-scanner over the same repos as deps, the small scanner i maintain. only 1 of 25 flagged packages showed up in both. why that is, and why i&#x27;m keeping deps. security supply-chain go developer-tools mcp">
-                    <span class="cell cell-title">I tested osv-scanner against my own dependency scanner</span>
-                    <span class="cell cell-desc">Agents ran Google&#x27;s osv-scanner over the same repos as deps, the small scanner I maintain. Only 1 of 25 flagged packages showed up in both. Why that is, and why I&#x27;m keeping deps.</span>
-                    <span class="cell cell-tags">security, supply-chain</span>
-                    <time class="cell cell-date" datetime="2026-11-14">Nov 14, 2026</time>
-                </a>
-                <a class="row" href="/blog/sandboxing-local-services-and-mcp-servers/" data-date="2026-11-11" data-tags="claude-code|mcp|sandboxing|security|macos|developer-tools" data-search="a local mcp server runs as you claude code&#x27;s sandbox covers shell commands, so a local mcp server or web service runs with your full access. i moved mine onto anthropic&#x27;s sandbox runtime, with one access manifest per process. claude-code mcp sandboxing security macos developer-tools">
-                    <span class="cell cell-title">A local MCP server runs as you</span>
-                    <span class="cell cell-desc">Claude Code&#x27;s sandbox covers shell commands, so a local MCP server or web service runs with your full access. I moved mine onto Anthropic&#x27;s sandbox runtime, with one access manifest per process.</span>
-                    <span class="cell cell-tags">claude-code, mcp</span>
-                    <time class="cell cell-date" datetime="2026-11-11">Nov 11, 2026</time>
-                </a>
-                <a class="row" href="/blog/csl-ask-let-the-small-model-read/" data-date="2026-11-01" data-tags="claude-code|mcp|code-search|evals|developer-tools|ai" data-search="let the small model do the reading csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. haiku read as well as opus and fable for a fraction of the price, and the agent only used it once the tools pushed. claude-code mcp code-search evals developer-tools ai">
-                    <span class="cell cell-title">Let the small model do the reading</span>
-                    <span class="cell cell-desc">csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. Haiku read as well as Opus and Fable for a fraction of the price, and the agent only used it once the tools pushed.</span>
-                    <span class="cell cell-tags">claude-code, mcp</span>
-                    <time class="cell cell-date" datetime="2026-11-01">Nov 1, 2026</time>
-                </a>
-                <a class="row" href="/blog/claude-md-living-system/" data-date="2026-06-03" data-tags="claude-code|ai|developer-tools|workflow" data-search="my claude.md is a living system, not a config file my claude.md drifted: rules got ignored, went stale, or were never right. now a skill reads my recent claude code sessions, grades each rule and proposes the diff. claude-code ai developer-tools workflow">
-                    <span class="cell cell-title">My CLAUDE.md is a living system, not a config file</span>
-                    <span class="cell cell-desc">My CLAUDE.md drifted: rules got ignored, went stale, or were never right. Now a skill reads my recent Claude Code sessions, grades each rule and proposes the diff.</span>
-                    <span class="cell cell-tags">claude-code, ai</span>
-                    <time class="cell cell-date" datetime="2026-06-03">Jun 3, 2026</time>
-                </a>
-                <a class="row" href="/blog/csl-local-mcp-for-code-search/" data-date="2026-04-16" data-tags="mcp|claude-code|code-search|privacy|zoekt|go|developer-tools" data-search="your code-search mcp shouldn&#x27;t leave your laptop code-search-local (csl) is a local code search cli built on zoekt, with an mcp stdio server so claude code can search your repos without your code leaving the machine. mcp claude-code code-search privacy zoekt go developer-tools">
-                    <span class="cell cell-title">Your code-search MCP shouldn&#x27;t leave your laptop</span>
-                    <span class="cell cell-desc">code-search-local (csl) is a local code search CLI built on zoekt, with an MCP stdio server so Claude Code can search your repos without your code leaving the machine.</span>
-                    <span class="cell cell-tags">mcp, claude-code</span>
-                    <time class="cell cell-date" datetime="2026-04-16">Apr 16, 2026</time>
-                </a>
-                <a class="row" href="/blog/mcp-stdio-tools-not-services/" data-date="2026-04-10" data-tags="mcp|claude-code|developer-tools|cli|go" data-search="mcp stdio is just a subprocess i exposed a local code-search cli to claude code as mcp tools over stdio. the mcp part is a subprocess the client spawns, not a service. the search daemon behind it still runs. mcp claude-code developer-tools cli go">
-                    <span class="cell cell-title">MCP stdio is just a subprocess</span>
-                    <span class="cell cell-desc">I exposed a local code-search CLI to Claude Code as MCP tools over stdio. The MCP part is a subprocess the client spawns, not a service. The search daemon behind it still runs.</span>
-                    <span class="cell cell-tags">mcp, claude-code</span>
-                    <time class="cell cell-date" datetime="2026-04-10">Apr 10, 2026</time>
-                </a>
-                <a class="row" href="/blog/hemsaga-keep-track-of-your-home/" data-date="2026-04-02" data-tags="hemsaga|homeowner|maintenance|ios|app" data-search="your home has more moving parts than you think warranties expire, filters need replacing, and that roof guy&#x27;s number is somewhere. a look at what homeowners actually need to track. hemsaga homeowner maintenance ios app">
-                    <span class="cell cell-title">Your Home Has More Moving Parts Than You Think</span>
-                    <span class="cell cell-desc">Warranties expire, filters need replacing, and that roof guy&#x27;s number is somewhere. A look at what homeowners actually need to track.</span>
-                    <span class="cell cell-tags">hemsaga, homeowner</span>
-                    <time class="cell cell-date" datetime="2026-04-02">Apr 2, 2026</time>
-                </a>
-                <a class="row" href="/blog/kitty-session-manager-for-claude-code/" data-date="2026-03-02" data-tags="macos|kitty|claude-code|terminal|go|tooling" data-search="i built a session manager for kitty and claude code kitty-session (ks) is a small go tool that gives kitty named sessions: one os window per project, claude code on top and a shell below, closed and opened again by name. no tmux. macos kitty claude-code terminal go tooling">
-                    <span class="cell cell-title">I Built a Session Manager for Kitty and Claude Code</span>
-                    <span class="cell cell-desc">kitty-session (ks) is a small Go tool that gives kitty named sessions: one OS window per project, Claude Code on top and a shell below, closed and opened again by name. No tmux.</span>
-                    <span class="cell cell-tags">macos, kitty</span>
-                    <time class="cell cell-date" datetime="2026-03-02">Mar 2, 2026</time>
-                </a>
-                <a class="row" href="/blog/dropbrain-v109-reminders-and-reliability/" data-date="2026-02-17" data-tags="ios|swift|adhd|dyslexia|notifications|concurrency" data-search="dropbrain v1.0.9: reminders and reliability dropbrain v1.0.9 adds message reminders with snooze, in-app popups, and background sync reliability fixes for adhd and dyslexia users. ios swift adhd dyslexia notifications concurrency">
-                    <span class="cell cell-title">DropBrain v1.0.9: Reminders and Reliability</span>
-                    <span class="cell cell-desc">DropBrain v1.0.9 adds message reminders with snooze, in-app popups, and background sync reliability fixes for ADHD and dyslexia users.</span>
-                    <span class="cell cell-tags">ios, swift</span>
-                    <time class="cell cell-date" datetime="2026-02-17">Feb 17, 2026</time>
-                </a>
-                <a class="row" href="/blog/migraine-me-v118-smarter-tracking-better-insights/" data-date="2026-02-17" data-tags="ios|swift|migraine|health|swiftui|concurrency" data-search="migraine me v1.1.8: hit-6, widgets, and sync fixes version 1.1.8 adds the hit-6 questionnaire, a statistics dashboard, home screen widgets, pdf report export, and fixes two background sync crashes. ios swift migraine health swiftui concurrency">
-                    <span class="cell cell-title">Migraine Me v1.1.8: HIT-6, Widgets, and Sync Fixes</span>
-                    <span class="cell cell-desc">Version 1.1.8 adds the HIT-6 questionnaire, a statistics dashboard, home screen widgets, PDF report export, and fixes two background sync crashes.</span>
-                    <span class="cell cell-tags">ios, swift</span>
-                    <time class="cell cell-date" datetime="2026-02-17">Feb 17, 2026</time>
-                </a>
-                <a class="row" href="/blog/migraine-me-track-your-patterns/" data-date="2026-02-13" data-tags="ios|health|migraine|privacy|tracking" data-search="migraine me: understanding your migraine patterns how migraine me helps you track migraine episodes, identify triggers, manage medications, and share real data with your doctor. ios health migraine privacy tracking">
-                    <span class="cell cell-title">Migraine Me: Understanding Your Migraine Patterns</span>
-                    <span class="cell cell-desc">How Migraine Me helps you track migraine episodes, identify triggers, manage medications, and share real data with your doctor.</span>
-                    <span class="cell cell-tags">ios, health</span>
-                    <time class="cell cell-date" datetime="2026-02-13">Feb 13, 2026</time>
-                </a>
-                <a class="row" href="/blog/devops-in-reality-vs-recrutment/" data-date="2016-12-20" data-tags="devops|software-engineering|platform-engineering" data-search="different sides of devops in recrutment and engineering the question is what is devops? how do you recruit a devops engineer. the short answer is you don&#x27;t. a devops engineer does not exist. the thing about recruiting a so called… devops software-engineering platform-engineering">
-                    <span class="cell cell-title">different sides of devops in recrutment and engineering</span>
-                    <span class="cell cell-desc">The question is what is devops? How do you recruit a devops engineer. The short answer is you don&#x27;t. a devops engineer does not exist. The thing about recruiting a so called…</span>
-                    <span class="cell cell-tags">devops, software-engineering</span>
-                    <time class="cell cell-date" datetime="2016-12-20">Dec 20, 2016</time>
-                </a>
-                <a class="row" href="/blog/docker-prometheus-exporter-python/" data-date="2016-08-28" data-tags="prometheus|exporter|python" data-search="simple prometheus exporter in python writing a simple prometheus exporter to collect metrics from a external system that needs monitoring. i will use the python official prometheusclient package for python and falcon… prometheus exporter python">
-                    <span class="cell cell-title">simple prometheus exporter in python</span>
-                    <span class="cell cell-desc">writing a simple prometheus exporter to collect metrics from a external system that needs monitoring. I will use the python official prometheusclient package for python and falcon…</span>
-                    <span class="cell cell-tags">prometheus, exporter</span>
-                    <time class="cell cell-date" datetime="2016-08-28">Aug 28, 2016</time>
-                </a>
-                <a class="row" href="/blog/lessons-learned-by-running-docker-in-production/" data-date="2016-08-21" data-tags="docker|mesos|aurora" data-search="lessons learned by running docker on mesos and aurora in production short about how we run docker. the way we are running docker using aurora to scedule on mesos currently both on aws and on on premise. every service have a aurora job defined… docker mesos aurora">
-                    <span class="cell cell-title">lessons learned by running docker on mesos and aurora in production</span>
-                    <span class="cell cell-desc">Short about how we run docker. The way we are running docker using aurora to scedule on mesos currently both on aws and on on premise. Every service have a aurora job defined…</span>
-                    <span class="cell cell-tags">docker, mesos</span>
-                    <time class="cell cell-date" datetime="2016-08-21">Aug 21, 2016</time>
-                </a>
-                <a class="row" href="/blog/breaking-the-traditional-testing-trend/" data-date="2016-08-07" data-tags="testing|strategies" data-search="killing the traditional quality assurance way of testing after years in testing roles it&#x27;s obvious that the traditional way of doing testing will no longer hold up. what i mena with the traditional way of testing is. quality assurance… testing strategies">
-                    <span class="cell cell-title">killing the traditional quality assurance way of testing</span>
-                    <span class="cell cell-desc">After years in testing roles it&#x27;s obvious that the traditional way of doing testing will no longer hold up. What i mena with the traditional way of testing is. Quality assurance…</span>
-                    <span class="cell cell-tags">testing, strategies</span>
-                    <time class="cell cell-date" datetime="2016-08-07">Aug 7, 2016</time>
-                </a>
-                <a class="row" href="/blog/docker-apline-image-size-improvments/" data-date="2016-07-20" data-tags="docker|python|python3|alpine|linux|golang|go" data-search="docker alpine smaller image footprint working with docker images to minimise the footprint i.e the size if a image. there is a few things that you can do to get smaller images. i will show some examples for a small go… docker python python3 alpine linux golang go">
-                    <span class="cell cell-title">Docker alpine smaller image footprint</span>
-                    <span class="cell cell-desc">Working with docker images to minimise the footprint i.e the size if a image. There is a few things that you can do to get smaller images. I will show some examples for a small go…</span>
-                    <span class="cell cell-tags">docker, python</span>
-                    <time class="cell cell-date" datetime="2016-07-20">Jul 20, 2016</time>
-                </a>
-                <a class="row" href="/blog/python-fabric-dynamic-hosts/" data-date="2016-06-30" data-tags="python|fabric|fab|dynamic|hosts" data-search="fabric dynamic hosts tasks using fabric with dynamic hosts. in the fabric documentation most of it is using examples and is assuming that you you have a static set of hosts. that is no longer the case when… python fabric fab dynamic hosts">
-                    <span class="cell cell-title">Fabric dynamic hosts tasks</span>
-                    <span class="cell cell-desc">Using fabric with dynamic hosts. In the fabric documentation most of it is using examples and is assuming that you you have a static set of hosts. That is no longer the case when…</span>
-                    <span class="cell cell-tags">python, fabric</span>
-                    <time class="cell cell-date" datetime="2016-06-30">Jun 30, 2016</time>
-                </a>
-                <a class="row" href="/blog/testing-with-unittess/" data-date="2016-06-05" data-tags="testing|unittest" data-search="why do we do need unit tests you might be thinking well unit tests is kind of a obvious thing that you have when you are writhing code. if you do you are wrong. not all developers want and can write unit… testing unittest">
-                    <span class="cell cell-title">why do we do need unit tests</span>
-                    <span class="cell cell-desc">You might be thinking well unit tests is kind of a obvious thing that you have when you are writhing code. If you do you are wrong. Not all developers want and can write unit…</span>
-                    <span class="cell cell-tags">testing, unittest</span>
-                    <time class="cell cell-date" datetime="2016-06-05">Jun 5, 2016</time>
-                </a>
-                <a class="row" href="/blog/python-click-auto-complete-bash-zsh-nested/" data-date="2016-04-24" data-tags="python|bash|zsh|nested" data-search="python click bash zsh auto complete same files nested command groups sharing the same auto completion for zsh and bash. in zsh there is somthing called bashcompinit that can be used to share the same completion for bash and zsh. here is a small… python bash zsh nested">
-                    <span class="cell cell-title">python click bash zsh auto complete same files nested command groups</span>
-                    <span class="cell cell-desc">Sharing the same auto completion for zsh and bash. In zsh there is somthing called bashcompinit that can be used to share the same completion for bash and zsh. here is a small…</span>
-                    <span class="cell cell-tags">python, bash</span>
-                    <time class="cell cell-date" datetime="2016-04-24">Apr 24, 2016</time>
-                </a>
-                <a class="row" href="/blog/python-click-auto-complete-bash-zsh/" data-date="2016-04-24" data-tags="python|bash|zsh" data-search="python click bash zsh auto complete same files sharing the same auto completion for zsh and bash. in zsh there is somthing called bashcompinit that can be used to share the same completion for bash and zsh. here is a small… python bash zsh">
-                    <span class="cell cell-title">python click bash zsh auto complete same files</span>
-                    <span class="cell cell-desc">Sharing the same auto completion for zsh and bash. In zsh there is somthing called bashcompinit that can be used to share the same completion for bash and zsh. here is a small…</span>
-                    <span class="cell cell-tags">python, bash</span>
-                    <time class="cell cell-date" datetime="2016-04-24">Apr 24, 2016</time>
-                </a>
-                <a class="row" href="/blog/python-protobuf-over-http/" data-date="2016-01-11" data-tags="protobuf|python|http" data-search="python protobuf over http the point of this is a smal example on how you could use protobuf to send data over http. in this example i will be using python and the packet falcon for the server. a command… protobuf python http">
-                    <span class="cell cell-title">python protobuf over http</span>
-                    <span class="cell cell-desc">The point of this is a smal example on how you could use protobuf to send data over http. In this example i will be using Python and the packet falcon for the server. A command…</span>
-                    <span class="cell cell-tags">protobuf, python</span>
-                    <time class="cell cell-date" datetime="2016-01-11">Jan 11, 2016</time>
-                </a>
-                <a class="row" href="/blog/jenkins-test-dashboard/" data-date="2015-11-14" data-tags="jenkins|react|dashboard|testing|stats" data-search="jenkins test result dashboard minimal jenkins test result dashboard jenkins react dashboard testing stats">
-                    <span class="cell cell-title">jenkins test result dashboard</span>
-                    <span class="cell cell-desc">Minimal Jenkins test result dashboard</span>
-                    <span class="cell cell-tags">jenkins, react</span>
-                    <time class="cell cell-date" datetime="2015-11-14">Nov 14, 2015</time>
-                </a>
-                <a class="row" href="/blog/backup-linux-gsutil/" data-date="2015-08-30" data-tags="backup|google|gsutil" data-search="backup of linux vps using gsutil backing up linux servers to google clound storage with gsutil using the storage option nearline. what is needed to do this is a google cloud accound. start by creating a new… backup google gsutil">
-                    <span class="cell cell-title">backup of linux vps using gsutil</span>
-                    <span class="cell cell-desc">Backing up linux servers to google clound storage with gsutil using the storage option nearline. What is needed to do this is a google cloud accound. Start by creating a new…</span>
-                    <span class="cell cell-tags">backup, google</span>
-                    <time class="cell cell-date" datetime="2015-08-30">Aug 30, 2015</time>
-                </a>
-                <a class="row" href="/blog/selenium-service-osx/" data-date="2015-08-15" data-tags="testing|selenium|jenkins|osx" data-search="selenium as a service in osx setting up selenium server as a service in os x that starts on boot. what is needed is a plist service file to start and take stdout and stderr and log the output. i will be using… testing selenium jenkins osx">
-                    <span class="cell cell-title">selenium as a service in osx</span>
-                    <span class="cell cell-desc">Setting up selenium server as a service in os x that starts on boot. What is needed is a plist service file to start and take stdout and stderr and log the output. I will be using…</span>
-                    <span class="cell cell-tags">testing, selenium</span>
-                    <time class="cell cell-date" datetime="2015-08-15">Aug 15, 2015</time>
-                </a>
-                <a class="row" href="/blog/docker-ansible-aws-docker-machine/" data-date="2015-06-13" data-tags="docker|docker-machine|ansible|aws" data-search="docker machine and aws in combination with ansible initial setup with ansible and docker-machine. in this case i have been using aws to run a docker host for me created with docker-machine. i had a goal to provision a ec2 box and… docker docker-machine ansible aws">
-                    <span class="cell cell-title">docker machine and aws in combination with ansible</span>
-                    <span class="cell cell-desc">Initial setup with ansible and docker-machine. In this case i have been using aws to run a docker host for me created with docker-machine. I had a goal to provision a ec2 box and…</span>
-                    <span class="cell cell-tags">docker, docker-machine</span>
-                    <time class="cell cell-date" datetime="2015-06-13">Jun 13, 2015</time>
-                </a>
-                <a class="row" href="/blog/python-sqlite-testing-clean-state/" data-date="2015-06-06" data-tags="testing|python|sqlite" data-search="sqlite3 in memory db for testing db functions in python designing a app to be as testable as posible. when writing a application that you like to, write unit tests the best options it to always on everything written for a application… testing python sqlite">
-                    <span class="cell cell-title">sqlite3 in memory db for testing db functions in python</span>
-                    <span class="cell cell-desc">designing a app to be as testable as posible. When writing a application that you like to, write unit tests the best options it to always on everything written for a application…</span>
-                    <span class="cell cell-tags">testing, python</span>
-                    <time class="cell cell-date" datetime="2015-06-06">Jun 6, 2015</time>
-                </a>
-                <a class="row" href="/blog/backup-s3-arq/" data-date="2015-05-16" data-tags="backup|arq|aws|s3|glacier" data-search="encrypted backup with arq amazon and s3 glacier as most that have any knowledge of it and tech. backup is a big topic also encryption now in the later days when there have been a lot of talk about that our data can be read if… backup arq aws s3 glacier">
-                    <span class="cell cell-title">encrypted backup with arq amazon and s3 glacier</span>
-                    <span class="cell cell-desc">As most that have any knowledge of IT and tech. Backup is a big topic also encryption now in the later days when there have been a lot of talk about that our data can be read if…</span>
-                    <span class="cell cell-tags">backup, arq</span>
-                    <time class="cell cell-date" datetime="2015-05-16">May 16, 2015</time>
-                </a>
-                <a class="row" href="/blog/minaal-travel-gear/" data-date="2015-05-03" data-tags="travel|minaal|minimalism" data-search="my travel gear travel with a minaal. i am using packing cubes to organize my clothes. when i am packing clean clothes i am roling them and packing them in the packing cudes. this stops somewhat… travel minaal minimalism">
-                    <span class="cell cell-title">my travel gear</span>
-                    <span class="cell cell-desc">Travel with a Minaal. I am using packing cubes to organize my clothes. When i am packing clean clothes i am roling them and packing them in the packing cudes. This stops somewhat…</span>
-                    <span class="cell cell-tags">travel, minaal</span>
-                    <time class="cell cell-date" datetime="2015-05-03">May 3, 2015</time>
-                </a>
-                <a class="row" href="/blog/docker-compose-selenium-hub/" data-date="2015-04-24" data-tags="docker|selenium" data-search="docker compose with selenium running a local setup with selenium hub with firefox and google chrome nodes using docker-compose . using docker-compose makes the setup even more convenient the using the docker… docker selenium">
-                    <span class="cell cell-title">docker compose with selenium</span>
-                    <span class="cell cell-desc">Running a local setup with selenium hub with Firefox and Google Chrome nodes using docker-compose . Using docker-compose makes the setup even more convenient the using the docker…</span>
-                    <span class="cell cell-tags">docker, selenium</span>
-                    <time class="cell cell-date" datetime="2015-04-24">Apr 24, 2015</time>
-                </a>
-                <a class="row" href="/blog/theory-of-productivity/" data-date="2015-04-18" data-tags="productivity" data-search="a theory of productivity how to think about productivity. lest take a example a math test. the test contains 20 problems, the total assumed time with no interruption to finish the test with all correct… productivity">
-                    <span class="cell cell-title">a theory of productivity</span>
-                    <span class="cell cell-desc">How to think about productivity. Lest take a example a math test. The test contains 20 problems, the total assumed time with no interruption to finish the test with all correct…</span>
-                    <span class="cell cell-tags">productivity</span>
-                    <time class="cell cell-date" datetime="2015-04-18">Apr 18, 2015</time>
-                </a>
-                <a class="row" href="/blog/aws-ses-python-boto/" data-date="2015-04-11" data-tags="amazon|aws|ses|python|boto" data-search="html email with aws ses and boto sending html email with amazon ses simple email service using the python module boto. amazon aws ses python boto">
-                    <span class="cell cell-title">html email with aws ses and boto</span>
-                    <span class="cell cell-desc">Sending html email with amazon ses simple email service using the python module boto.</span>
-                    <span class="cell cell-tags">amazon, aws</span>
-                    <time class="cell cell-date" datetime="2015-04-11">Apr 11, 2015</time>
-                </a>
-                <a class="row" href="/blog/docker-basic-build/" data-date="2015-04-03" data-tags="docker|debian" data-search="bulding a debian docker base build for a flask app start by pulling down a debian base build. docker pull debian:8.0 .creating a dockerfile for a base build to a python flask app. based on debian 8 docker debian">
-                    <span class="cell cell-title">bulding a debian docker base build for a flask app</span>
-                    <span class="cell cell-desc">Start by pulling down a debian base build. docker pull debian:8.0 .Creating a Dockerfile for a base build to a python flask app. based on debian 8</span>
-                    <span class="cell cell-tags">docker, debian</span>
-                    <time class="cell cell-date" datetime="2015-04-03">Apr 3, 2015</time>
-                </a>
-                <a class="row" href="/blog/python-flask-mongodb-restapi-auth/" data-date="2015-03-28" data-tags="python|rest|docker|mongodb" data-search="python flask rest api auth option storing in mongodb 3.0 running on docker i have been looking on a way to auth rest api endpoints that needs to have auth. i will be using python with flask, flask-restful, yaml, pymongo and passlib. passlib will be used… python rest docker mongodb">
-                    <span class="cell cell-title">python flask rest api auth option storing in mongoDB 3.0 running on docker</span>
-                    <span class="cell cell-desc">I have been looking on a way to auth rest api endpoints that needs to have auth. I will be using Python with flask, flask-restful, yaml, pymongo and passlib. passlib will be used…</span>
-                    <span class="cell cell-tags">python, rest</span>
-                    <time class="cell cell-date" datetime="2015-03-28">Mar 28, 2015</time>
-                </a>
-                <a class="row" href="/blog/productivity/" data-date="2015-03-25" data-tags="productivity" data-search="productivity with pomodoro and micro checklist i have recently started to use a productivity theory called pomodoro. the principe with pomodoro is that you work focused on something for 25 min, having a micro break for 5 min… productivity">
-                    <span class="cell cell-title">productivity with Pomodoro and micro checklist</span>
-                    <span class="cell cell-desc">I have recently started to use a productivity theory called Pomodoro. The principe with Pomodoro is that you work focused on something for 25 min, having a micro break for 5 min…</span>
-                    <span class="cell cell-tags">productivity</span>
-                    <time class="cell cell-date" datetime="2015-03-25">Mar 25, 2015</time>
-                </a>
-                <a class="row" href="/blog/command-line-tools-pitfalls/" data-date="2015-03-21" data-tags="command|line|tools" data-search="pitfalls when writing commandline tools common pitfalls when using template files/support files in the working dir of the script, is easy to miss when you are writing command line tools. in this case using python. some… command line tools">
-                    <span class="cell cell-title">pitfalls when writing commandline tools</span>
-                    <span class="cell cell-desc">Common pitfalls when using template files/support files in the working dir of the script, is easy to miss when you are writing command line tools. In this case using python. Some…</span>
-                    <span class="cell cell-tags">command, line</span>
-                    <time class="cell cell-date" datetime="2015-03-21">Mar 21, 2015</time>
-                </a>
-                <a class="row" href="/blog/test-generation/" data-date="2015-03-15" data-tags="testing|python" data-search="dynamic test generation i what to show a api template i did to generate api post tests with a random varible lenght hex value as the payload in a http post request. in this case i am using python, in… testing python">
-                    <span class="cell cell-title">dynamic test generation</span>
-                    <span class="cell cell-desc">I what to show a api template i did to generate api post tests with a random varible lenght hex value as the payload in a http post request. In this case i am using python, in…</span>
-                    <span class="cell cell-tags">testing, python</span>
-                    <time class="cell cell-date" datetime="2015-03-15">Mar 15, 2015</time>
-                </a>
-                <a class="row" href="/blog/stay-up-tp-date-with-tech/" data-date="2015-03-09" data-tags="tech|news" data-search="stay up to date with tech keeping up with tech. i like read and be aware of what is going on in tech, security, apple, linux, development, testing, and some devops related topics. i have attached a opml… tech news">
-                    <span class="cell cell-title">stay up to date with tech</span>
-                    <span class="cell cell-desc">Keeping up with tech. I like read and be aware of what is going on in tech, security, apple, linux, development, testing, and some devops related topics. I have attached a OPML…</span>
-                    <span class="cell cell-tags">tech, news</span>
-                    <time class="cell cell-date" datetime="2015-03-09">Mar 9, 2015</time>
-                </a>
-                <a class="row" href="/blog/cold-brew-coffee/" data-date="2015-03-08" data-tags="coffee|coldbrew" data-search="cold brew coffee brew some easy and good cold brew coffee. this can be used for just plain ice coffee, ice latte, and many more. a note it that it will be high in caffeine. what you need is. coffee coldbrew">
-                    <span class="cell cell-title">cold brew coffee</span>
-                    <span class="cell cell-desc">Brew some easy and good cold brew coffee. This can be used for just plain ice coffee, ice latte, and many more. A note it that it will be high in caffeine. What you need is.</span>
-                    <span class="cell cell-tags">coffee, coldbrew</span>
-                    <time class="cell cell-date" datetime="2015-03-08">Mar 8, 2015</time>
-                </a>
-                <a class="row" href="/blog/control-temptation-at-work/" data-date="2015-03-04" data-tags="temptation" data-search="control temptation @ work so what do i mean with control temptation @ work. when working with development you have to get it to a problem and try to solve it. doing that requires that you can stay focused… temptation">
-                    <span class="cell cell-title">control temptation @ work</span>
-                    <span class="cell cell-desc">So what do i mean with control temptation @ work. When working with development you have to get it to a problem and try to solve it. Doing that requires that you can stay focused…</span>
-                    <span class="cell cell-tags">temptation</span>
-                    <time class="cell cell-date" datetime="2015-03-04">Mar 4, 2015</time>
-                </a>
-            </div>
-            <p class="no-match" id="no-match" hidden>No posts match. Try another tag or search.</p>
-            <div class="see-more" id="see-more" hidden>
-                <button type="button" class="button">See more <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></button>
-            </div>
-        </section>
+            <div>
+                <section aria-labelledby="latest-title">
+                    <h2 class="label" id="latest-title">Latest</h2>
+                    <article class="feature">
+                        <div class="media"><time class="date" datetime="2026-12-06">Dec 06, 2026</time></div>
+                        <div>
+                            <div class="tags"><span class="on">Latest</span><span class="off">claude-code</span></div>
+                            <h2><a href="/blog/adr-pointers-over-comments/">Write the reason once</a></h2>
+                            <p class="desc">Repeated reasons in code comments drift, and coding agents trust every copy. I moved them into decision records in two Go repos, and reading every file found about 118 wrong comments a sample had missed.</p>
+                        </div>
+                    </article>
+                </section>
 
-        <footer>
-            <a href="/">&larr; dropbrain.studio</a>
-            <a href="/">Home</a>
+                <section id="all-posts" aria-labelledby="archive-title">
+                    <h2 class="label" id="archive-title">All posts <span id="post-count" aria-live="polite">41</span></h2>
+                    <div class="controls" id="post-controls" hidden>
+                        <label class="control">
+                            <span class="mono-label">Tag</span>
+                            <select id="filter-tag">
+                                <option value="">All tags</option>
+                                <option value="python">python (10)</option>
+                                <option value="claude-code">claude-code (8)</option>
+                                <option value="developer-tools">developer-tools (8)</option>
+                                <option value="docker">docker (6)</option>
+                                <option value="go">go (6)</option>
+                                <option value="mcp">mcp (6)</option>
+                                <option value="testing">testing (6)</option>
+                                <option value="ios">ios (4)</option>
+                                <option value="ai">ai (3)</option>
+                                <option value="aws">aws (3)</option>
+                                <option value="code-search">code-search (3)</option>
+                                <option value="privacy">privacy (3)</option>
+                                <option value="backup">backup (2)</option>
+                                <option value="bash">bash (2)</option>
+                                <option value="concurrency">concurrency (2)</option>
+                                <option value="health">health (2)</option>
+                                <option value="jenkins">jenkins (2)</option>
+                                <option value="macos">macos (2)</option>
+                                <option value="migraine">migraine (2)</option>
+                                <option value="productivity">productivity (2)</option>
+                                <option value="security">security (2)</option>
+                                <option value="selenium">selenium (2)</option>
+                                <option value="swift">swift (2)</option>
+                                <option value="zsh">zsh (2)</option>
+                            </select>
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                        </label>
+                        <label class="control">
+                            <span class="mono-label">Sort</span>
+                            <select id="filter-sort">
+                                <option value="newest">Newest first</option>
+                                <option value="oldest">Oldest first</option>
+                            </select>
+                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+                        </label>
+                        <label class="control control-search">
+                            <span class="mono-label">Search</span>
+                            <input type="search" id="filter-search" placeholder="Title, tag or text" autocomplete="off">
+                        </label>
+                    </div>
+                    <div id="post-rows">
+                        <a class="post" href="/blog/adr-pointers-over-comments/" data-date="2026-12-06" data-tags="claude-code|go|developer-tools|documentation|ai" data-search="write the reason once repeated reasons in code comments drift, and coding agents trust every copy. i moved them into decision records in two go repos, and reading every file found about 118 wrong comments a sample had missed. claude-code go developer-tools documentation ai">
+                            <time datetime="2026-12-06">Dec 06, 2026</time>
+                            <span><span class="title">Write the reason once</span><span class="row-tags">claude-code · go</span></span>
+                        </a>
+                        <a class="post" href="/blog/csl-docs-search-notes-by-meaning/" data-date="2026-12-02" data-tags="mcp|claude-code|code-search|semantic-search|ollama|privacy|developer-tools" data-search="find the note by what it means i stopped building a hosted knowledge service and gave csl a local meaning search over a chosen list of markdown notes and decision records, plus a word search over the same files. how it was tested, built and pinned. mcp claude-code code-search semantic-search ollama privacy developer-tools">
+                            <time datetime="2026-12-02">Dec 02, 2026</time>
+                            <span><span class="title">Find the note by what it means</span><span class="row-tags">mcp · claude-code</span></span>
+                        </a>
+                        <a class="post" href="/blog/osv-scanner-vs-deps/" data-date="2026-11-14" data-tags="security|supply-chain|go|developer-tools|mcp" data-search="i tested osv-scanner against my own dependency scanner agents ran google&#x27;s osv-scanner over the same repos as deps, the small scanner i maintain. only 1 of 25 flagged packages showed up in both. why that is, and why i&#x27;m keeping deps. security supply-chain go developer-tools mcp">
+                            <time datetime="2026-11-14">Nov 14, 2026</time>
+                            <span><span class="title">I tested osv-scanner against my own dependency scanner</span><span class="row-tags">security · supply-chain</span></span>
+                        </a>
+                        <a class="post" href="/blog/sandboxing-local-services-and-mcp-servers/" data-date="2026-11-11" data-tags="claude-code|mcp|sandboxing|security|macos|developer-tools" data-search="a local mcp server runs as you claude code&#x27;s sandbox covers shell commands, so a local mcp server or web service runs with your full access. i moved mine onto anthropic&#x27;s sandbox runtime, with one access manifest per process. claude-code mcp sandboxing security macos developer-tools">
+                            <time datetime="2026-11-11">Nov 11, 2026</time>
+                            <span><span class="title">A local MCP server runs as you</span><span class="row-tags">claude-code · mcp</span></span>
+                        </a>
+                        <a class="post" href="/blog/csl-ask-let-the-small-model-read/" data-date="2026-11-01" data-tags="claude-code|mcp|code-search|evals|developer-tools|ai" data-search="let the small model do the reading csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. haiku read as well as opus and fable for a fraction of the price, and the agent only used it once the tools pushed. claude-code mcp code-search evals developer-tools ai">
+                            <time datetime="2026-11-01">Nov 01, 2026</time>
+                            <span><span class="title">Let the small model do the reading</span><span class="row-tags">claude-code · mcp</span></span>
+                        </a>
+                        <a class="post" href="/blog/claude-md-living-system/" data-date="2026-06-03" data-tags="claude-code|ai|developer-tools|workflow" data-search="my claude.md is a living system, not a config file my claude.md drifted: rules got ignored, went stale, or were never right. now a skill reads my recent claude code sessions, grades each rule and proposes the diff. claude-code ai developer-tools workflow">
+                            <time datetime="2026-06-03">Jun 03, 2026</time>
+                            <span><span class="title">My CLAUDE.md is a living system, not a config file</span><span class="row-tags">claude-code · ai</span></span>
+                        </a>
+                        <a class="post" href="/blog/csl-local-mcp-for-code-search/" data-date="2026-04-16" data-tags="mcp|claude-code|code-search|privacy|zoekt|go|developer-tools" data-search="your code-search mcp shouldn&#x27;t leave your laptop code-search-local (csl) is a local code search cli built on zoekt, with an mcp stdio server so claude code can search your repos without your code leaving the machine. mcp claude-code code-search privacy zoekt go developer-tools">
+                            <time datetime="2026-04-16">Apr 16, 2026</time>
+                            <span><span class="title">Your code-search MCP shouldn&#x27;t leave your laptop</span><span class="row-tags">mcp · claude-code</span></span>
+                        </a>
+                        <a class="post" href="/blog/mcp-stdio-tools-not-services/" data-date="2026-04-10" data-tags="mcp|claude-code|developer-tools|cli|go" data-search="mcp stdio is just a subprocess i exposed a local code-search cli to claude code as mcp tools over stdio. the mcp part is a subprocess the client spawns, not a service. the search daemon behind it still runs. mcp claude-code developer-tools cli go">
+                            <time datetime="2026-04-10">Apr 10, 2026</time>
+                            <span><span class="title">MCP stdio is just a subprocess</span><span class="row-tags">mcp · claude-code</span></span>
+                        </a>
+                        <a class="post" href="/blog/hemsaga-keep-track-of-your-home/" data-date="2026-04-02" data-tags="hemsaga|homeowner|maintenance|ios|app" data-search="your home has more moving parts than you think warranties expire, filters need replacing, and that roof guy&#x27;s number is somewhere. a look at what homeowners actually need to track. hemsaga homeowner maintenance ios app">
+                            <time datetime="2026-04-02">Apr 02, 2026</time>
+                            <span><span class="title">Your Home Has More Moving Parts Than You Think</span><span class="row-tags">hemsaga · homeowner</span></span>
+                        </a>
+                        <a class="post" href="/blog/kitty-session-manager-for-claude-code/" data-date="2026-03-02" data-tags="macos|kitty|claude-code|terminal|go|tooling" data-search="i built a session manager for kitty and claude code kitty-session (ks) is a small go tool that gives kitty named sessions: one os window per project, claude code on top and a shell below, closed and opened again by name. no tmux. macos kitty claude-code terminal go tooling">
+                            <time datetime="2026-03-02">Mar 02, 2026</time>
+                            <span><span class="title">I Built a Session Manager for Kitty and Claude Code</span><span class="row-tags">macos · kitty</span></span>
+                        </a>
+                        <a class="post" href="/blog/dropbrain-v109-reminders-and-reliability/" data-date="2026-02-17" data-tags="ios|swift|adhd|dyslexia|notifications|concurrency" data-search="dropbrain v1.0.9: reminders and reliability dropbrain v1.0.9 adds message reminders with snooze, in-app popups, and background sync reliability fixes for adhd and dyslexia users. ios swift adhd dyslexia notifications concurrency">
+                            <time datetime="2026-02-17">Feb 17, 2026</time>
+                            <span><span class="title">DropBrain v1.0.9: Reminders and Reliability</span><span class="row-tags">ios · swift</span></span>
+                        </a>
+                        <a class="post" href="/blog/migraine-me-v118-smarter-tracking-better-insights/" data-date="2026-02-17" data-tags="ios|swift|migraine|health|swiftui|concurrency" data-search="migraine me v1.1.8: hit-6, widgets, and sync fixes version 1.1.8 adds the hit-6 questionnaire, a statistics dashboard, home screen widgets, pdf report export, and fixes two background sync crashes. ios swift migraine health swiftui concurrency">
+                            <time datetime="2026-02-17">Feb 17, 2026</time>
+                            <span><span class="title">Migraine Me v1.1.8: HIT-6, Widgets, and Sync Fixes</span><span class="row-tags">ios · swift</span></span>
+                        </a>
+                        <a class="post" href="/blog/migraine-me-track-your-patterns/" data-date="2026-02-13" data-tags="ios|health|migraine|privacy|tracking" data-search="migraine me: understanding your migraine patterns how migraine me helps you track migraine episodes, identify triggers, manage medications, and share real data with your doctor. ios health migraine privacy tracking">
+                            <time datetime="2026-02-13">Feb 13, 2026</time>
+                            <span><span class="title">Migraine Me: Understanding Your Migraine Patterns</span><span class="row-tags">ios · health</span></span>
+                        </a>
+                        <a class="post" href="/blog/devops-in-reality-vs-recrutment/" data-date="2016-12-20" data-tags="devops|software-engineering|platform-engineering" data-search="different sides of devops in recrutment and engineering the question is what is devops? how do you recruit a devops engineer. the short answer is you don&#x27;t. a devops engineer does not exist. the thing about recruiting a so called… devops software-engineering platform-engineering">
+                            <time datetime="2016-12-20">Dec 20, 2016</time>
+                            <span><span class="title">different sides of devops in recrutment and engineering</span><span class="row-tags">devops · software-engineering</span></span>
+                        </a>
+                        <a class="post" href="/blog/docker-prometheus-exporter-python/" data-date="2016-08-28" data-tags="prometheus|exporter|python" data-search="simple prometheus exporter in python writing a simple prometheus exporter to collect metrics from a external system that needs monitoring. i will use the python official prometheusclient package for python and falcon… prometheus exporter python">
+                            <time datetime="2016-08-28">Aug 28, 2016</time>
+                            <span><span class="title">simple prometheus exporter in python</span><span class="row-tags">prometheus · exporter</span></span>
+                        </a>
+                        <a class="post" href="/blog/lessons-learned-by-running-docker-in-production/" data-date="2016-08-21" data-tags="docker|mesos|aurora" data-search="lessons learned by running docker on mesos and aurora in production short about how we run docker. the way we are running docker using aurora to scedule on mesos currently both on aws and on on premise. every service have a aurora job defined… docker mesos aurora">
+                            <time datetime="2016-08-21">Aug 21, 2016</time>
+                            <span><span class="title">lessons learned by running docker on mesos and aurora in production</span><span class="row-tags">docker · mesos</span></span>
+                        </a>
+                        <a class="post" href="/blog/breaking-the-traditional-testing-trend/" data-date="2016-08-07" data-tags="testing|strategies" data-search="killing the traditional quality assurance way of testing after years in testing roles it&#x27;s obvious that the traditional way of doing testing will no longer hold up. what i mena with the traditional way of testing is. quality assurance… testing strategies">
+                            <time datetime="2016-08-07">Aug 07, 2016</time>
+                            <span><span class="title">killing the traditional quality assurance way of testing</span><span class="row-tags">testing · strategies</span></span>
+                        </a>
+                        <a class="post" href="/blog/docker-apline-image-size-improvments/" data-date="2016-07-20" data-tags="docker|python|python3|alpine|linux|golang|go" data-search="docker alpine smaller image footprint working with docker images to minimise the footprint i.e the size if a image. there is a few things that you can do to get smaller images. i will show some examples for a small go… docker python python3 alpine linux golang go">
+                            <time datetime="2016-07-20">Jul 20, 2016</time>
+                            <span><span class="title">Docker alpine smaller image footprint</span><span class="row-tags">docker · python</span></span>
+                        </a>
+                        <a class="post" href="/blog/python-fabric-dynamic-hosts/" data-date="2016-06-30" data-tags="python|fabric|fab|dynamic|hosts" data-search="fabric dynamic hosts tasks using fabric with dynamic hosts. in the fabric documentation most of it is using examples and is assuming that you you have a static set of hosts. that is no longer the case when… python fabric fab dynamic hosts">
+                            <time datetime="2016-06-30">Jun 30, 2016</time>
+                            <span><span class="title">Fabric dynamic hosts tasks</span><span class="row-tags">python · fabric</span></span>
+                        </a>
+                        <a class="post" href="/blog/testing-with-unittess/" data-date="2016-06-05" data-tags="testing|unittest" data-search="why do we do need unit tests you might be thinking well unit tests is kind of a obvious thing that you have when you are writhing code. if you do you are wrong. not all developers want and can write unit… testing unittest">
+                            <time datetime="2016-06-05">Jun 05, 2016</time>
+                            <span><span class="title">why do we do need unit tests</span><span class="row-tags">testing · unittest</span></span>
+                        </a>
+                        <a class="post" href="/blog/python-click-auto-complete-bash-zsh-nested/" data-date="2016-04-24" data-tags="python|bash|zsh|nested" data-search="python click bash zsh auto complete same files nested command groups sharing the same auto completion for zsh and bash. in zsh there is somthing called bashcompinit that can be used to share the same completion for bash and zsh. here is a small… python bash zsh nested">
+                            <time datetime="2016-04-24">Apr 24, 2016</time>
+                            <span><span class="title">python click bash zsh auto complete same files nested command groups</span><span class="row-tags">python · bash</span></span>
+                        </a>
+                        <a class="post" href="/blog/python-click-auto-complete-bash-zsh/" data-date="2016-04-24" data-tags="python|bash|zsh" data-search="python click bash zsh auto complete same files sharing the same auto completion for zsh and bash. in zsh there is somthing called bashcompinit that can be used to share the same completion for bash and zsh. here is a small… python bash zsh">
+                            <time datetime="2016-04-24">Apr 24, 2016</time>
+                            <span><span class="title">python click bash zsh auto complete same files</span><span class="row-tags">python · bash</span></span>
+                        </a>
+                        <a class="post" href="/blog/python-protobuf-over-http/" data-date="2016-01-11" data-tags="protobuf|python|http" data-search="python protobuf over http the point of this is a smal example on how you could use protobuf to send data over http. in this example i will be using python and the packet falcon for the server. a command… protobuf python http">
+                            <time datetime="2016-01-11">Jan 11, 2016</time>
+                            <span><span class="title">python protobuf over http</span><span class="row-tags">protobuf · python</span></span>
+                        </a>
+                        <a class="post" href="/blog/jenkins-test-dashboard/" data-date="2015-11-14" data-tags="jenkins|react|dashboard|testing|stats" data-search="jenkins test result dashboard minimal jenkins test result dashboard jenkins react dashboard testing stats">
+                            <time datetime="2015-11-14">Nov 14, 2015</time>
+                            <span><span class="title">jenkins test result dashboard</span><span class="row-tags">jenkins · react</span></span>
+                        </a>
+                        <a class="post" href="/blog/backup-linux-gsutil/" data-date="2015-08-30" data-tags="backup|google|gsutil" data-search="backup of linux vps using gsutil backing up linux servers to google clound storage with gsutil using the storage option nearline. what is needed to do this is a google cloud accound. start by creating a new… backup google gsutil">
+                            <time datetime="2015-08-30">Aug 30, 2015</time>
+                            <span><span class="title">backup of linux vps using gsutil</span><span class="row-tags">backup · google</span></span>
+                        </a>
+                        <a class="post" href="/blog/selenium-service-osx/" data-date="2015-08-15" data-tags="testing|selenium|jenkins|osx" data-search="selenium as a service in osx setting up selenium server as a service in os x that starts on boot. what is needed is a plist service file to start and take stdout and stderr and log the output. i will be using… testing selenium jenkins osx">
+                            <time datetime="2015-08-15">Aug 15, 2015</time>
+                            <span><span class="title">selenium as a service in osx</span><span class="row-tags">testing · selenium</span></span>
+                        </a>
+                        <a class="post" href="/blog/docker-ansible-aws-docker-machine/" data-date="2015-06-13" data-tags="docker|docker-machine|ansible|aws" data-search="docker machine and aws in combination with ansible initial setup with ansible and docker-machine. in this case i have been using aws to run a docker host for me created with docker-machine. i had a goal to provision a ec2 box and… docker docker-machine ansible aws">
+                            <time datetime="2015-06-13">Jun 13, 2015</time>
+                            <span><span class="title">docker machine and aws in combination with ansible</span><span class="row-tags">docker · docker-machine</span></span>
+                        </a>
+                        <a class="post" href="/blog/python-sqlite-testing-clean-state/" data-date="2015-06-06" data-tags="testing|python|sqlite" data-search="sqlite3 in memory db for testing db functions in python designing a app to be as testable as posible. when writing a application that you like to, write unit tests the best options it to always on everything written for a application… testing python sqlite">
+                            <time datetime="2015-06-06">Jun 06, 2015</time>
+                            <span><span class="title">sqlite3 in memory db for testing db functions in python</span><span class="row-tags">testing · python</span></span>
+                        </a>
+                        <a class="post" href="/blog/backup-s3-arq/" data-date="2015-05-16" data-tags="backup|arq|aws|s3|glacier" data-search="encrypted backup with arq amazon and s3 glacier as most that have any knowledge of it and tech. backup is a big topic also encryption now in the later days when there have been a lot of talk about that our data can be read if… backup arq aws s3 glacier">
+                            <time datetime="2015-05-16">May 16, 2015</time>
+                            <span><span class="title">encrypted backup with arq amazon and s3 glacier</span><span class="row-tags">backup · arq</span></span>
+                        </a>
+                        <a class="post" href="/blog/minaal-travel-gear/" data-date="2015-05-03" data-tags="travel|minaal|minimalism" data-search="my travel gear travel with a minaal. i am using packing cubes to organize my clothes. when i am packing clean clothes i am roling them and packing them in the packing cudes. this stops somewhat… travel minaal minimalism">
+                            <time datetime="2015-05-03">May 03, 2015</time>
+                            <span><span class="title">my travel gear</span><span class="row-tags">travel · minaal</span></span>
+                        </a>
+                        <a class="post" href="/blog/docker-compose-selenium-hub/" data-date="2015-04-24" data-tags="docker|selenium" data-search="docker compose with selenium running a local setup with selenium hub with firefox and google chrome nodes using docker-compose . using docker-compose makes the setup even more convenient the using the docker… docker selenium">
+                            <time datetime="2015-04-24">Apr 24, 2015</time>
+                            <span><span class="title">docker compose with selenium</span><span class="row-tags">docker · selenium</span></span>
+                        </a>
+                        <a class="post" href="/blog/theory-of-productivity/" data-date="2015-04-18" data-tags="productivity" data-search="a theory of productivity how to think about productivity. lest take a example a math test. the test contains 20 problems, the total assumed time with no interruption to finish the test with all correct… productivity">
+                            <time datetime="2015-04-18">Apr 18, 2015</time>
+                            <span><span class="title">a theory of productivity</span><span class="row-tags">productivity</span></span>
+                        </a>
+                        <a class="post" href="/blog/aws-ses-python-boto/" data-date="2015-04-11" data-tags="amazon|aws|ses|python|boto" data-search="html email with aws ses and boto sending html email with amazon ses simple email service using the python module boto. amazon aws ses python boto">
+                            <time datetime="2015-04-11">Apr 11, 2015</time>
+                            <span><span class="title">html email with aws ses and boto</span><span class="row-tags">amazon · aws</span></span>
+                        </a>
+                        <a class="post" href="/blog/docker-basic-build/" data-date="2015-04-03" data-tags="docker|debian" data-search="bulding a debian docker base build for a flask app start by pulling down a debian base build. docker pull debian:8.0 .creating a dockerfile for a base build to a python flask app. based on debian 8 docker debian">
+                            <time datetime="2015-04-03">Apr 03, 2015</time>
+                            <span><span class="title">bulding a debian docker base build for a flask app</span><span class="row-tags">docker · debian</span></span>
+                        </a>
+                        <a class="post" href="/blog/python-flask-mongodb-restapi-auth/" data-date="2015-03-28" data-tags="python|rest|docker|mongodb" data-search="python flask rest api auth option storing in mongodb 3.0 running on docker i have been looking on a way to auth rest api endpoints that needs to have auth. i will be using python with flask, flask-restful, yaml, pymongo and passlib. passlib will be used… python rest docker mongodb">
+                            <time datetime="2015-03-28">Mar 28, 2015</time>
+                            <span><span class="title">python flask rest api auth option storing in mongoDB 3.0 running on docker</span><span class="row-tags">python · rest</span></span>
+                        </a>
+                        <a class="post" href="/blog/productivity/" data-date="2015-03-25" data-tags="productivity" data-search="productivity with pomodoro and micro checklist i have recently started to use a productivity theory called pomodoro. the principe with pomodoro is that you work focused on something for 25 min, having a micro break for 5 min… productivity">
+                            <time datetime="2015-03-25">Mar 25, 2015</time>
+                            <span><span class="title">productivity with Pomodoro and micro checklist</span><span class="row-tags">productivity</span></span>
+                        </a>
+                        <a class="post" href="/blog/command-line-tools-pitfalls/" data-date="2015-03-21" data-tags="command|line|tools" data-search="pitfalls when writing commandline tools common pitfalls when using template files/support files in the working dir of the script, is easy to miss when you are writing command line tools. in this case using python. some… command line tools">
+                            <time datetime="2015-03-21">Mar 21, 2015</time>
+                            <span><span class="title">pitfalls when writing commandline tools</span><span class="row-tags">command · line</span></span>
+                        </a>
+                        <a class="post" href="/blog/test-generation/" data-date="2015-03-15" data-tags="testing|python" data-search="dynamic test generation i what to show a api template i did to generate api post tests with a random varible lenght hex value as the payload in a http post request. in this case i am using python, in… testing python">
+                            <time datetime="2015-03-15">Mar 15, 2015</time>
+                            <span><span class="title">dynamic test generation</span><span class="row-tags">testing · python</span></span>
+                        </a>
+                        <a class="post" href="/blog/stay-up-tp-date-with-tech/" data-date="2015-03-09" data-tags="tech|news" data-search="stay up to date with tech keeping up with tech. i like read and be aware of what is going on in tech, security, apple, linux, development, testing, and some devops related topics. i have attached a opml… tech news">
+                            <time datetime="2015-03-09">Mar 09, 2015</time>
+                            <span><span class="title">stay up to date with tech</span><span class="row-tags">tech · news</span></span>
+                        </a>
+                        <a class="post" href="/blog/cold-brew-coffee/" data-date="2015-03-08" data-tags="coffee|coldbrew" data-search="cold brew coffee brew some easy and good cold brew coffee. this can be used for just plain ice coffee, ice latte, and many more. a note it that it will be high in caffeine. what you need is. coffee coldbrew">
+                            <time datetime="2015-03-08">Mar 08, 2015</time>
+                            <span><span class="title">cold brew coffee</span><span class="row-tags">coffee · coldbrew</span></span>
+                        </a>
+                        <a class="post" href="/blog/control-temptation-at-work/" data-date="2015-03-04" data-tags="temptation" data-search="control temptation @ work so what do i mean with control temptation @ work. when working with development you have to get it to a problem and try to solve it. doing that requires that you can stay focused… temptation">
+                            <time datetime="2015-03-04">Mar 04, 2015</time>
+                            <span><span class="title">control temptation @ work</span><span class="row-tags">temptation</span></span>
+                        </a>
+                    </div>
+                    <p class="no-match" id="no-match" hidden>No posts match. Try another tag or search.</p>
+                    <div class="see-more" id="see-more" hidden>
+                        <button type="button">See more</button>
+                    </div>
+                </section>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <p>&copy; 2026 dropbrain</p>
+            <div>
+                <p>All apps: zero tracking, zero ads, your data stays yours.</p>
+                <p><a href="/support.html">Support</a></p>
+            </div>
         </footer>
     </div>
     <script>
@@ -886,7 +412,7 @@ footer a:hover {
     var controls = document.getElementById('post-controls');
     if (!list || !controls) return;
 
-    var rows = Array.prototype.slice.call(list.querySelectorAll('.row'));
+    var rows = Array.prototype.slice.call(list.querySelectorAll('.post'));
     var tagSelect = document.getElementById('filter-tag');
     var sortSelect = document.getElementById('filter-sort');
     var search = document.getElementById('filter-search');
@@ -915,7 +441,7 @@ footer a:hover {
             if (ok) total += 1;
             row.hidden = !ok || total > limit;
         });
-        count.textContent = total + (total === 1 ? ' post' : ' posts');
+        count.textContent = total === rows.length ? String(total) : total + ' of ' + rows.length;
         noMatch.hidden = total > 0;
         more.hidden = total <= limit;
     }

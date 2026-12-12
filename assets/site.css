@@ -1,0 +1,300 @@
+/* Shared layout for every page on dropbrain.studio: header, two-column
+   shell, section labels, rows, icon tiles and footer. Colors come from
+   theme.css. A page keeps only its own extras in an inline <style>. */
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --mono: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', 'Monaco', 'Cascadia Mono', monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
+    --gutter: 48px;
+    --hover: color-mix(in srgb, var(--surface) 70%, transparent);
+}
+
+body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 3px;
+}
+
+.page { max-width: 1280px; margin: 0 auto; padding: 0 var(--gutter); }
+
+/* ── Header ── */
+.site-header {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    column-gap: var(--gutter);
+    align-items: center;
+    padding: 40px 0 0;
+}
+.wordmark {
+    font-family: var(--mono);
+    font-size: 1.3rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+}
+.wordmark span { font-size: 0.75em; font-weight: 400; color: var(--text-muted); }
+.site-nav { display: flex; gap: 40px; }
+.site-nav a {
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 6px 0;
+    border-bottom: 1px solid transparent;
+    transition: color 0.15s, border-color 0.15s;
+}
+.site-nav a:hover, .site-nav a[aria-current] { color: var(--text); }
+.site-nav a[aria-current] { border-bottom-color: var(--text); }
+
+/* ── Two-column shell: intro on the left, content on the right ── */
+.shell {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    column-gap: var(--gutter);
+    padding: 88px 0 96px;
+    align-items: start;
+}
+.shell > * { min-width: 0; }
+.intro { position: sticky; top: 40px; }
+.intro h1 {
+    font-size: clamp(2rem, 3.1vw, 2.7rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    max-width: 11em;
+}
+.intro p { margin-top: 20px; font-size: 1.05rem; color: var(--text-secondary); max-width: 22em; }
+
+/* Small label and value lines under an intro */
+.facts { list-style: none; margin-top: 36px; max-width: 22em; border-top: 1px solid var(--border); }
+.facts li {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+}
+.facts li b, .facts li a { font-weight: 500; color: var(--text); }
+.facts li a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ── Section label ── */
+.label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+}
+.label span, .label a { color: var(--text-muted); }
+.label a:hover { color: var(--text); }
+section + section { margin-top: 72px; }
+
+/* ── App icon tile: the app's own icon from assets/icons/ ── */
+.tile {
+    display: block;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 22%;
+    object-fit: cover;
+}
+
+.kind {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+.sub { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; font-size: 0.82rem; color: var(--text-muted); }
+.sub a:hover { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
+
+.get { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.get img { height: 30px; width: auto; display: block; opacity: 0.9; transition: opacity 0.15s; }
+.get a:hover img { opacity: 1; }
+.soon {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    padding: 6px 10px;
+    white-space: nowrap;
+}
+
+/* ── Tag pair: one filled, the rest outlined ── */
+.tags { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.tags .on, .tags .off { font-family: var(--mono); font-size: 0.72rem; letter-spacing: 0.04em; }
+.tags .on { background: var(--text); color: var(--bg); padding: 4px 9px; }
+.tags .off { color: var(--text-secondary); border: 1px solid var(--border); border-left: 0; padding: 3px 9px; }
+
+/* ── Featured item ── */
+.feature {
+    display: grid;
+    grid-template-columns: 5fr 9fr;
+    column-gap: var(--gutter);
+    padding: 28px 0 32px;
+    border-bottom: 1px solid var(--border);
+}
+.feature > * { min-width: 0; }
+.feature .tile { width: 100%; max-width: 168px; }
+.feature h2 {
+    font-size: clamp(1.9rem, 3vw, 2.6rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+}
+.feature h2 a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.feature .desc { margin-top: 12px; font-size: 1.05rem; color: var(--text-secondary); max-width: 34em; }
+.feature .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: 18px; }
+.feature .sub { margin-top: 0; }
+
+/* ── Rows: a lead cell on the left, the body on the right ── */
+.row {
+    display: grid;
+    grid-template-columns: 5fr 9fr;
+    column-gap: var(--gutter);
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+}
+.row > * { min-width: 0; }
+.row:hover { background: var(--hover); }
+.row .lead { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.row .tile { width: 44px; flex: none; }
+.row h2, .row h3 { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.row h2 a:hover, .row h3 a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.row .body { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; align-items: center; }
+.row .desc { font-size: 0.95rem; color: var(--text-secondary); max-width: 36em; }
+
+/* ── Post rows: date on the left, title on the right ── */
+.post {
+    display: grid;
+    grid-template-columns: 5fr 9fr;
+    column-gap: var(--gutter);
+    align-items: baseline;
+    padding: 17px 0;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.15s;
+}
+.post:hover { background: var(--hover); }
+.post time { font-family: var(--mono); font-size: 0.82rem; color: var(--text-muted); }
+.post .title { font-size: 1.08rem; letter-spacing: -0.01em; }
+.post:hover .title { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ── Footer ── */
+.site-footer {
+    display: grid;
+    grid-template-columns: 4fr 8fr;
+    column-gap: var(--gutter);
+    padding: 28px 0 40px;
+    border-top: 1px solid var(--border);
+    font-size: 0.82rem;
+    color: var(--text-muted);
+}
+.site-footer div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 24px; }
+.site-footer a:hover { color: var(--text); }
+
+@media (max-width: 960px) {
+    :root { --gutter: 24px; }
+    .site-header, .shell, .site-footer { grid-template-columns: 1fr; }
+    .site-header { row-gap: 20px; }
+    .shell { padding: 56px 0 72px; row-gap: 56px; }
+    .intro { position: static; }
+    .site-footer { row-gap: 8px; }
+}
+@media (max-width: 620px) {
+    .site-nav { gap: 24px; }
+    .feature, .row, .post { grid-template-columns: 1fr; row-gap: 12px; }
+    .feature .tile { max-width: 96px; }
+    .row .body { grid-template-columns: 1fr; row-gap: 14px; }
+    .get { align-items: flex-start; }
+    .feature .foot { flex-direction: column; align-items: flex-start; }
+    .post { row-gap: 2px; }
+}
+
+/* ════ App pages: landing, support and privacy policy ════
+   Added after the rules above, which stay as they are. */
+
+/* Intro on an app page: icon tile, kind line, badge */
+.intro > .tile { width: 96px; margin-bottom: 32px; }
+.intro .kind { margin-top: 0; font-size: 0.74rem; color: var(--text-muted); max-width: none; }
+.intro h1 + .kind { margin-top: 14px; }
+.intro .kind + h1 { margin-top: 12px; }
+.intro .get { align-items: flex-start; margin-top: 28px; }
+.intro .get img { height: 40px; }
+.intro .updated { font-family: var(--mono); font-size: 0.78rem; letter-spacing: 0.04em; color: var(--text-muted); }
+.intro .updated strong { font-weight: 400; }
+
+/* Link lines in a .facts list: the whole line is the link */
+.facts .go { padding: 0; }
+.facts .go a { flex: 1; display: flex; justify-content: space-between; gap: 16px; padding: 11px 0; }
+.facts .go a::after { content: "\2192"; font-weight: 400; color: var(--text-muted); transition: color 0.15s; }
+.facts .go a:hover { text-decoration: none; }
+.facts .go a:hover::after { color: var(--text); }
+.facts a[href^="mailto:"] { text-transform: none; letter-spacing: 0.02em; }
+
+/* A row that is not a link keeps no hover tint */
+.row.static:hover { background: none; }
+.row .go { font-size: 0.95rem; color: var(--text-secondary); }
+.row .go:hover { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+
+/* Callout: a flat block with a 2px accent rule, under its own .label */
+.callout { margin-top: 22px; padding: 2px 0 2px 20px; border-left: 2px solid var(--accent); max-width: 40em; }
+.callout h3 { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; }
+.callout p { margin-top: 8px; font-size: 0.95rem; color: var(--text-secondary); }
+
+/* Small muted closing line, such as a disclaimer */
+.fine { margin-top: 56px; font-size: 0.82rem; color: var(--text-muted); max-width: 44em; }
+
+/* Reading column for policy text */
+.policy { max-width: 68ch; color: var(--text-secondary); line-height: 1.65; }
+.policy h2 {
+    margin: 52px 0 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+}
+.policy > h2:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.policy h3 { margin: 28px 0 8px; font-size: 1.02rem; font-weight: 600; letter-spacing: -0.01em; color: var(--text); }
+.policy p { margin: 12px 0; }
+.policy ul, .policy ol { margin: 12px 0; padding-left: 1.3em; }
+.policy li + li { margin-top: 6px; }
+.policy strong { font-weight: 600; color: var(--text); }
+.policy a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.policy .checkmark { color: var(--accent); }
+.policy .important, .policy .summary { margin: 36px 0; padding: 2px 0 2px 22px; border-left: 2px solid var(--accent); }
+.policy > .important:first-child { margin-top: 0; }
+.policy .important h2, .policy .summary h2 { margin-top: 0; padding-top: 0; border-top: 0; }
+.policy .important > :last-child, .policy .summary > :last-child { margin-bottom: 0; }
+.policy hr { margin: 52px 0 0; border: 0; border-top: 1px solid var(--border); }
+.policy small { font-size: 0.8rem; color: var(--text-muted); }
+.policy small strong { font-weight: 500; color: var(--text-secondary); }

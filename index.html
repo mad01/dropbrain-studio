@@ -7,398 +7,127 @@
     <meta name="description" content="Privacy-first iOS apps, thoughtfully crafted. No tracking, no ads, no servers. Your data stays yours.">
     <script>try{if(localStorage.getItem('db-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
     <link rel="stylesheet" href="/assets/theme.css">
-    <style>
-        *, *::before, *::after {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        :root {
-            --dropbrain: #2D6CB8;
-            --migraineme: #C9352F;
-            --lookupsilly: #B5651D;
-            --mustacheman: #2E6FAE;
-            --hemsaga: #1F8A63;
-        }
-
-        [data-theme="dark"] {
-            --dropbrain: #7AB8FF;
-            --migraineme: #FF6B6B;
-            --lookupsilly: #F4A261;
-            --mustacheman: #5BA0E0;
-            --hemsaga: #5AC8A0;
-        }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
-            min-height: 100vh;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        /* ── Rainbow bar — retro Apple nod ── */
-        body::before {
-            content: '';
-            display: block;
-            height: 3px;
-            background: linear-gradient(
-                to right,
-                #61BB46, #FDB827, #F5821F, #E03A3E, #963D97, #009DDC
-            );
-        }
-
-        .page {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        /* ── Header ── */
-        header {
-            padding: 44px 0 0;
-            animation: fadeDown 0.7s ease both;
-        }
-
-        .wordmark {
-            font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', 'Monaco', 'Cascadia Mono', monospace;
-            font-size: 1.3rem;
-            font-weight: 500;
-            letter-spacing: -0.02em;
-            color: var(--text);
-        }
-
-        .wordmark span {
-            color: var(--text-muted);
-            font-weight: 400;
-            font-size: 0.75em;
-            margin-left: 2px;
-        }
-
-        header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .blog-link {
-            font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
-            font-size: 0.85rem;
-            font-weight: 400;
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        .blog-link:hover {
-            color: var(--text-secondary);
-        }
-
-        /* ── Hero ── */
-        .hero {
-            padding: 72px 0 56px;
-            animation: fadeUp 0.7s ease 0.1s both;
-        }
-
-        .hero h1 {
-            font-size: clamp(2.2rem, 5vw, 3.2rem);
-            font-weight: 600;
-            line-height: 1.12;
-            letter-spacing: -0.035em;
-            max-width: 520px;
-        }
-
-        .hero h1 em {
-            font-style: normal;
-            font-weight: 300;
-            color: var(--text-secondary);
-        }
-
-        .hero p {
-            margin-top: 20px;
-            font-size: 1.05rem;
-            color: var(--text-secondary);
-            max-width: 460px;
-            font-weight: 300;
-            line-height: 1.65;
-            letter-spacing: -0.01em;
-        }
-
-        /* ── App Grid ── */
-        .apps {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 16px;
-            padding-bottom: 80px;
-        }
-
-        .app-card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 14px;
-            padding: 28px 28px 24px;
-            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-            position: relative;
-            overflow: hidden;
-            opacity: 0;
-            animation: fadeUp 0.55s ease both;
-        }
-
-        .app-card:nth-child(1) { animation-delay: 0.15s; }
-        .app-card:nth-child(2) { animation-delay: 0.25s; }
-        .app-card:nth-child(3) { animation-delay: 0.35s; }
-        .app-card:nth-child(4) { animation-delay: 0.45s; }
-        .app-card:nth-child(5) { animation-delay: 0.55s; }
-
-        .app-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 2px;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .app-card:hover {
-            border-color: var(--border-hover);
-            transform: translateY(-3px);
-        }
-
-        .app-card:hover::before {
-            opacity: 1;
-        }
-
-        /* Per-app accents */
-        .app-card[data-app="dropbrain"]::before { background: var(--dropbrain); }
-        .app-card[data-app="migraineme"]::before { background: var(--migraineme); }
-        .app-card[data-app="lookupsilly"]::before { background: var(--lookupsilly); }
-        .app-card[data-app="mustacheman"]::before { background: var(--mustacheman); }
-        .app-card[data-app="hemsaga"]::before { background: var(--hemsaga); }
-
-        .app-card[data-app="dropbrain"]:hover { box-shadow: 0 8px 28px rgba(122,184,255,0.06); }
-        .app-card[data-app="migraineme"]:hover { box-shadow: 0 8px 28px rgba(255,107,107,0.06); }
-        .app-card[data-app="lookupsilly"]:hover { box-shadow: 0 8px 28px rgba(244,162,97,0.06); }
-        .app-card[data-app="mustacheman"]:hover { box-shadow: 0 8px 28px rgba(91,160,224,0.06); }
-        .app-card[data-app="hemsaga"]:hover { box-shadow: 0 8px 28px rgba(90,200,160,0.06); }
-
-        .app-name {
-            font-size: 1.4rem;
-            font-weight: 600;
-            letter-spacing: -0.025em;
-            margin-bottom: 2px;
-        }
-
-        .app-card[data-app="dropbrain"] .app-name { color: var(--dropbrain); }
-        .app-card[data-app="migraineme"] .app-name { color: var(--migraineme); }
-        .app-card[data-app="lookupsilly"] .app-name { color: var(--lookupsilly); }
-        .app-card[data-app="mustacheman"] .app-name { color: var(--mustacheman); }
-        .app-card[data-app="hemsaga"] .app-name { color: var(--hemsaga); }
-
-        .app-tagline {
-            font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
-            font-size: 0.7rem;
-            font-weight: 400;
-            color: var(--text-muted);
-            letter-spacing: 0.02em;
-            text-transform: uppercase;
-            margin-bottom: 14px;
-        }
-
-        .app-desc {
-            font-size: 0.92rem;
-            color: var(--text-secondary);
-            line-height: 1.6;
-            font-weight: 300;
-            letter-spacing: -0.01em;
-        }
-
-        .app-links {
-            margin-top: 20px;
-            padding-top: 16px;
-            border-top: 1px solid var(--border);
-            display: flex;
-            flex-wrap: wrap;
-            gap: 6px 16px;
-        }
-
-        .app-links a {
-            font-size: 0.82rem;
-            font-weight: 500;
-            text-decoration: none;
-            color: var(--text-secondary);
-            transition: color 0.2s ease;
-            padding: 3px 0;
-        }
-
-        .app-links a:hover {
-            color: var(--text);
-        }
-
-        .app-links a.store-badge {
-            padding: 0;
-            display: inline-flex;
-            align-items: center;
-        }
-
-        .app-links a.store-badge img {
-            height: 28px;
-            display: block;
-        }
-
-        .app-links a.coming-soon {
-            color: var(--text-muted);
-            cursor: default;
-            font-style: italic;
-        }
-
-        /* ── Footer ── */
-        footer {
-            border-top: 1px solid var(--border);
-            padding: 28px 0 36px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            animation: fadeUp 0.55s ease 0.55s both;
-        }
-
-        footer p {
-            color: var(--text-muted);
-            font-size: 0.82rem;
-            letter-spacing: -0.01em;
-        }
-
-        footer a {
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.2s ease;
-        }
-
-        footer a:hover {
-            color: var(--text);
-        }
-
-        /* ── Animations ── */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        @keyframes fadeDown {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ── Responsive ── */
-        @media (max-width: 680px) {
-            .apps {
-                grid-template-columns: 1fr;
-            }
-            .hero {
-                padding: 52px 0 40px;
-            }
-            header {
-                padding: 32px 0 0;
-            }
-            footer {
-                flex-direction: column;
-                gap: 6px;
-                text-align: center;
-            }
-        }
-
-        @media (max-width: 400px) {
-            .page {
-                padding: 0 16px;
-            }
-            .app-card {
-                padding: 22px 18px 20px;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
     <div class="page">
-        <header>
-            <div class="wordmark">dropbrain<span>.studio</span></div>
-            <nav><a href="blog/" class="blog-link">Blog</a></nav>
+        <header class="site-header">
+            <a href="/" class="wordmark">dropbrain<span>.studio</span></a>
+            <nav class="site-nav">
+                <a href="/" aria-current="page">Apps</a>
+                <a href="/blog/">Blog</a>
+                <a href="/support.html">Support</a>
+            </nav>
         </header>
 
-        <section class="hero">
-            <h1>Apps built with <em>privacy</em> at the core</h1>
-            <p>iOS apps that respect your data. No tracking, no ads, no servers. Your information stays on your device and in your iCloud.</p>
-        </section>
-
-        <div class="apps">
-            <div class="app-card" data-app="dropbrain">
-                <h2 class="app-name">DropBrain</h2>
-                <p class="app-tagline">Personal Journal Timeline</p>
-                <p class="app-desc">Capture thoughts in a timeline with AI writing support. Built with dyslexia in mind — OpenDyslexic font, adjustable spacing, and flexible organization.</p>
-                <div class="app-links">
-                    <a href="dropbrain/">About</a>
-                    <a href="dropbrain/support.html">Support</a>
-                    <a href="dropbrain/privacy_policy.html">Privacy Policy</a>
-                    <a href="https://apps.apple.com/us/app/dropbrain/id6747975488" target="_blank" rel="noopener" class="store-badge"><img src="assets/app-store-badge.svg" alt="Download on the App Store"></a>
-                </div>
+        <main class="shell">
+            <div class="intro">
+                <h1>Apps built with privacy at the core</h1>
+                <p>iOS apps that respect your data. Your information stays on your device and in your iCloud.</p>
+                <ul class="facts">
+                    <li>Tracking <b>None</b></li>
+                    <li>Ads <b>None</b></li>
+                    <li>Servers <b>None</b></li>
+                </ul>
             </div>
 
-            <div class="app-card" data-app="migraineme">
-                <h2 class="app-name">Migraine Me</h2>
-                <p class="app-tagline">Migraine Pattern Tracker</p>
-                <p class="app-desc">Track triggers, symptoms, and medications with effectiveness ratings. View statistical summaries to share with your healthcare team.</p>
-                <div class="app-links">
-                    <a href="migraineme/">About</a>
-                    <a href="migraineme/support.html">Support</a>
-                    <a href="migraineme/privacy_policy.html">Privacy Policy</a>
-                    <a href="https://apps.apple.com/us/app/migraineme/id6755067713" target="_blank" rel="noopener" class="store-badge"><img src="assets/app-store-badge.svg" alt="Download on the App Store"></a>
-                </div>
-            </div>
+            <div>
+                <section id="apps">
+                    <h2 class="label">Apps <span>5</span></h2>
 
-            <div class="app-card" data-app="lookupsilly">
-                <h2 class="app-name">Look Up, Silly!</h2>
-                <p class="app-tagline">Mindful Screen Time</p>
-                <p class="app-desc">Break the scroll habit. Block distracting apps and complete quick mental challenges that create the pause you need to use your phone intentionally.</p>
-                <div class="app-links">
-                    <a href="lookupsilly/">About</a>
-                    <a href="lookupsilly/support.html">Support</a>
-                    <a href="lookupsilly/privacy_policy.html">Privacy Policy</a>
-                    <a class="coming-soon">Coming Soon</a>
-                </div>
-            </div>
+                    <article class="feature" data-app="dropbrain">
+                        <img class="tile" src="/assets/icons/dropbrain.png" alt="" width="168" height="168">
+                        <div>
+                            <div class="tags"><span class="on">Featured</span><span class="off">Personal Journal Timeline</span></div>
+                            <h2><a href="/dropbrain/">DropBrain</a></h2>
+                            <p class="desc">Capture thoughts in a timeline with AI writing support. Built with dyslexia in mind: OpenDyslexic font, adjustable spacing, and flexible organization.</p>
+                            <div class="foot">
+                                <div class="sub">
+                                    <a href="/dropbrain/">About</a>
+                                    <a href="/dropbrain/support.html">Support</a>
+                                    <a href="/dropbrain/privacy_policy.html">Privacy Policy</a>
+                                </div>
+                                <div class="get"><a href="https://apps.apple.com/us/app/dropbrain/id6747975488" target="_blank" rel="noopener"><img src="/assets/app-store-badge.svg" alt="Download on the App Store"></a></div>
+                            </div>
+                        </div>
+                    </article>
 
-            <div class="app-card" data-app="mustacheman">
-                <h2 class="app-name">Air Mustache Man</h2>
-                <p class="app-tagline">Family Arcade Game</p>
-                <p class="app-desc">Fly through procedurally generated skies, dodge obstacles, and beat your high score. Classic arcade fun for ages 4+. No ads, full gameplay free.</p>
-                <div class="app-links">
-                    <a href="airmustacheman/">About</a>
-                    <a href="airmustacheman/support.html">Support</a>
-                    <a href="airmustacheman/privacy_policy.html">Privacy Policy</a>
-                    <a href="https://apps.apple.com/us/app/air-mustache-man/id6748342920" target="_blank" rel="noopener" class="store-badge"><img src="assets/app-store-badge.svg" alt="Download on the App Store"></a>
-                </div>
-            </div>
+                    <article class="row" data-app="migraineme">
+                        <div class="lead">
+                            <img class="tile" src="/assets/icons/migraineme.png" alt="" width="168" height="168">
+                            <div><h3><a href="/migraineme/">Migraine Me</a></h3><p class="kind">Migraine Pattern Tracker</p></div>
+                        </div>
+                        <div class="body">
+                            <div>
+                                <p class="desc">Track triggers, symptoms, and medications with effectiveness ratings. View statistical summaries to share with your healthcare team.</p>
+                                <div class="sub"><a href="/migraineme/">About</a><a href="/migraineme/support.html">Support</a><a href="/migraineme/privacy_policy.html">Privacy Policy</a></div>
+                            </div>
+                            <div class="get"><a href="https://apps.apple.com/us/app/migraineme/id6755067713" target="_blank" rel="noopener"><img src="/assets/app-store-badge.svg" alt="Download on the App Store"></a></div>
+                        </div>
+                    </article>
 
-            <div class="app-card" data-app="hemsaga">
-                <h2 class="app-name">Hemsaga</h2>
-                <p class="app-tagline">Home Record Manager</p>
-                <p class="app-desc">Keep everything about your home organized — purchases, maintenance, receipts, mortgages, and running costs. Synced privately via iCloud.</p>
-                <div class="app-links">
-                    <a href="hemsaga/">About</a>
-                    <a href="hemsaga/support.html">Support</a>
-                    <a href="hemsaga/privacy_policy.html">Privacy Policy</a>
-                    <a href="https://apps.apple.com/us/app/hemsaga/id6759722958" target="_blank" rel="noopener" class="store-badge"><img src="assets/app-store-badge.svg" alt="Download on the App Store"></a>
-                </div>
-            </div>
-        </div>
+                    <article class="row" data-app="hemsaga">
+                        <div class="lead">
+                            <img class="tile" src="/assets/icons/hemsaga.png" alt="" width="168" height="168">
+                            <div><h3><a href="/hemsaga/">Hemsaga</a></h3><p class="kind">Home Record Manager</p></div>
+                        </div>
+                        <div class="body">
+                            <div>
+                                <p class="desc">Keep everything about your home organized: purchases, maintenance, receipts, mortgages, and running costs. Synced privately via iCloud.</p>
+                                <div class="sub"><a href="/hemsaga/">About</a><a href="/hemsaga/support.html">Support</a><a href="/hemsaga/privacy_policy.html">Privacy Policy</a></div>
+                            </div>
+                            <div class="get"><a href="https://apps.apple.com/us/app/hemsaga/id6759722958" target="_blank" rel="noopener"><img src="/assets/app-store-badge.svg" alt="Download on the App Store"></a></div>
+                        </div>
+                    </article>
 
-        <footer>
+                    <article class="row" data-app="mustacheman">
+                        <div class="lead">
+                            <img class="tile" src="/assets/icons/mustacheman.png" alt="" width="168" height="168">
+                            <div><h3><a href="/airmustacheman/">Air Mustache Man</a></h3><p class="kind">Family Arcade Game</p></div>
+                        </div>
+                        <div class="body">
+                            <div>
+                                <p class="desc">Fly through procedurally generated skies, dodge obstacles, and beat your high score. Classic arcade fun for ages 4+. No ads, full gameplay free.</p>
+                                <div class="sub"><a href="/airmustacheman/">About</a><a href="/airmustacheman/support.html">Support</a><a href="/airmustacheman/privacy_policy.html">Privacy Policy</a></div>
+                            </div>
+                            <div class="get"><a href="https://apps.apple.com/us/app/air-mustache-man/id6748342920" target="_blank" rel="noopener"><img src="/assets/app-store-badge.svg" alt="Download on the App Store"></a></div>
+                        </div>
+                    </article>
+
+                    <article class="row" data-app="lookupsilly">
+                        <div class="lead">
+                            <img class="tile" src="/assets/icons/lookupsilly.png" alt="" width="168" height="168">
+                            <div><h3><a href="/lookupsilly/">Look Up, Silly!</a></h3><p class="kind">Mindful Screen Time</p></div>
+                        </div>
+                        <div class="body">
+                            <div>
+                                <p class="desc">Break the scroll habit. Block distracting apps and complete quick mental challenges that create the pause you need to use your phone intentionally.</p>
+                                <div class="sub"><a href="/lookupsilly/">About</a><a href="/lookupsilly/support.html">Support</a><a href="/lookupsilly/privacy_policy.html">Privacy Policy</a></div>
+                            </div>
+                            <div class="get"><span class="soon">Coming soon</span></div>
+                        </div>
+                    </article>
+                </section>
+
+                <section id="writing">
+                    <h2 class="label">Writing <a href="/blog/">All posts &rarr;</a></h2>
+                    <!-- latest-posts:start (written by blog/build.py, do not edit by hand) -->
+                    <a class="post" href="/blog/adr-pointers-over-comments/"><time datetime="2026-12-06">Dec 06, 2026</time><span class="title">Write the reason once</span></a>
+                    <a class="post" href="/blog/csl-docs-search-notes-by-meaning/"><time datetime="2026-12-02">Dec 02, 2026</time><span class="title">Find the note by what it means</span></a>
+                    <a class="post" href="/blog/osv-scanner-vs-deps/"><time datetime="2026-11-14">Nov 14, 2026</time><span class="title">I tested osv-scanner against my own dependency scanner</span></a>
+                    <a class="post" href="/blog/sandboxing-local-services-and-mcp-servers/"><time datetime="2026-11-11">Nov 11, 2026</time><span class="title">A local MCP server runs as you</span></a>
+                    <a class="post" href="/blog/csl-ask-let-the-small-model-read/"><time datetime="2026-11-01">Nov 01, 2026</time><span class="title">Let the small model do the reading</span></a>
+                    <!-- latest-posts:end -->
+                </section>
+            </div>
+        </main>
+
+        <footer class="site-footer">
             <p>&copy; 2026 dropbrain</p>
-            <p>All apps — zero tracking, zero ads, your data stays yours.</p>
-            <p><a href="support.html">Support</a></p>
+            <div>
+                <p>All apps: zero tracking, zero ads, your data stays yours.</p>
+                <p><a href="/support.html">Support</a></p>
+            </div>
         </footer>
     </div>
     <script defer src="/assets/theme.js"></script>

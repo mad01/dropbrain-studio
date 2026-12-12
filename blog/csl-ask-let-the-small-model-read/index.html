@@ -12,249 +12,194 @@
     
     <script>try{if(localStorage.getItem('db-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
     <link rel="stylesheet" href="/assets/theme.css">
+    <link rel="stylesheet" href="/assets/site.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/styles/atom-one-dark.min.css">
     <style>
-*, *::before, *::after {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
+[hidden] { display: none !important; }
 
-/* Neutral palette (light default + dark) lives in /assets/theme.css */
-
-body {
-    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    line-height: 1.6;
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-}
-
-body::before {
-    content: '';
-    display: block;
-    height: 3px;
-    background: linear-gradient(
-        to right,
-        #61BB46, #FDB827, #F5821F, #E03A3E, #963D97, #009DDC
-    );
-}
-
-a {
-    color: var(--text-secondary);
-    text-decoration: none;
-    transition: color 0.2s ease;
-}
-
-a:hover {
-    color: var(--text);
-}
-
-.page {
-    max-width: 720px;
-    margin: 0 auto;
-    padding: 0 24px;
-}
-
-header {
-    padding: 44px 0 0;
-    animation: fadeDown 0.7s ease both;
-}
-
-.wordmark {
-    font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', 'Monaco', 'Cascadia Mono', monospace;
-    font-size: 1.3rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--text);
-}
-
-.wordmark span {
-    color: var(--text-muted);
+.mono-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
     font-weight: 400;
-    font-size: 0.75em;
-    margin-left: 2px;
-}
-
-footer {
-    border-top: 1px solid var(--border);
-    padding: 28px 0 36px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    animation: fadeUp 0.55s ease 0.55s both;
-}
-
-footer a {
-    font-size: 0.82rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: var(--text-muted);
 }
 
-footer a:hover {
-    color: var(--text);
-}
-
-@keyframes fadeUp {
-    from { opacity: 0; transform: translateY(14px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes fadeDown {
-    from { opacity: 0; transform: translateY(-8px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-@media (max-width: 680px) {
-    header {
-        padding: 32px 0 0;
-    }
-    footer {
-        flex-direction: column;
-        gap: 6px;
-        text-align: center;
-    }
-}
-
-@media (max-width: 400px) {
-    .page {
-        padding: 0 16px;
-    }
-}
-
-.post-header {
-    padding: 56px 0 32px;
-    animation: fadeUp 0.7s ease 0.1s both;
-}
+/* ── Top block ── */
+.post-head { padding: 72px 0 48px; }
+.back { padding-top: 6px; }
+.back:hover { color: var(--text); }
 
 .post-title {
-    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    font-size: clamp(2.2rem, 4.2vw, 3.5rem);
     font-weight: 600;
-    line-height: 1.15;
-    letter-spacing: -0.03em;
-    color: var(--text);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    max-width: 18em;
+    text-wrap: balance;
+}
+
+.post-lead {
+    margin-top: 22px;
+    max-width: 36em;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
 }
 
 .post-meta {
-    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.post-meta div { min-width: 0; }
+
+.post-meta dd {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--text);
+}
+
+/* ── Sidebar ── */
+.post-body {
+    padding-top: 48px;
+    border-top: 1px solid var(--border);
+}
+
+.side {
+    position: sticky;
+    top: 40px;
+    max-width: 22em;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+}
+
+.side > * + * { margin-top: 28px; }
+
+.toc {
+    list-style: none;
+    margin-top: 14px;
+    border-left: 1px solid var(--border);
+}
+
+.toc a {
+    display: block;
+    margin-left: -1px;
+    padding: 6px 0 6px 14px;
+    border-left: 1px solid transparent;
+    font-size: 0.88rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.toc a:hover { color: var(--text); }
+.toc a[aria-current] { color: var(--text); border-left-color: var(--text); }
+
+.progress {
     display: flex;
     align-items: center;
-    gap: 16px;
-    flex-wrap: wrap;
+    gap: 12px;
 }
 
-.post-date {
-    font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
-    font-size: 0.82rem;
-    color: var(--text-muted);
-}
+.progress-track { flex: 1; height: 2px; background: var(--border); }
+.progress-bar { display: block; width: 0; height: 100%; background: var(--text); }
 
-.post-tags {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-}
-
-.post-tags .tag {
+.progress-pct {
+    min-width: 4ch;
+    font-family: var(--mono);
     font-size: 0.72rem;
-    font-weight: 500;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
     color: var(--text-muted);
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 3px 10px;
-    letter-spacing: 0.01em;
 }
 
+/* ── Article ── */
 .post-content {
-    padding-bottom: 56px;
-    animation: fadeUp 0.7s ease 0.2s both;
+    max-width: 68ch;
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+}
+
+.post-content > :first-child { margin-top: 0; }
+
+.post-content h1,
+.post-content h2,
+.post-content h3,
+.post-content h4 {
+    font-weight: 600;
+    color: var(--text);
+    scroll-margin-top: 32px;
 }
 
 .post-content h1 {
-    font-size: 1.8rem;
-    font-weight: 600;
+    font-size: 1.7rem;
+    line-height: 1.2;
     letter-spacing: -0.025em;
     margin: 48px 0 16px;
-    color: var(--text);
 }
 
 .post-content h2 {
     font-size: 1.45rem;
-    font-weight: 600;
+    line-height: 1.25;
     letter-spacing: -0.02em;
-    margin: 40px 0 14px;
-    color: var(--text);
+    margin: 48px 0 14px;
 }
 
 .post-content h3 {
     font-size: 1.15rem;
-    font-weight: 600;
     letter-spacing: -0.015em;
     margin: 32px 0 12px;
-    color: var(--text);
 }
 
 .post-content h4 {
     font-size: 1rem;
-    font-weight: 600;
     margin: 28px 0 10px;
     color: var(--text-secondary);
 }
 
 .post-content p {
-    font-size: 1rem;
     line-height: 1.72;
-    color: var(--text-secondary);
     margin-bottom: 18px;
-    font-weight: 300;
-    letter-spacing: -0.01em;
 }
 
 .post-content ul,
 .post-content ol {
     margin: 0 0 18px 24px;
-    color: var(--text-secondary);
-    font-weight: 300;
     line-height: 1.72;
 }
 
-.post-content li {
-    margin-bottom: 6px;
-}
-
-.post-content li::marker {
-    color: var(--text-muted);
-}
+.post-content li { margin-bottom: 6px; }
+.post-content li::marker { color: var(--text-muted); }
 
 .post-content blockquote {
-    border-left: 3px solid var(--border-hover);
     margin: 24px 0;
-    padding: 12px 20px;
-    background: var(--surface);
-    border-radius: 0 8px 8px 0;
+    padding: 2px 0 2px 20px;
+    border-left: 2px solid var(--border-hover);
 }
 
 .post-content blockquote p {
-    color: var(--text-secondary);
     font-style: italic;
     margin-bottom: 0;
 }
 
 .post-content code {
-    font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
-    font-size: 0.88em;
+    font-family: var(--mono);
+    font-size: 0.86em;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 5px;
-    padding: 2px 6px;
+    padding: 1px 5px;
     color: var(--text);
 }
 
 .post-content pre {
     margin: 24px 0;
-    border-radius: 10px;
     overflow-x: auto;
     background: #282c34;
     padding: 16px 18px;
@@ -263,28 +208,25 @@ footer a:hover {
 .post-content pre code {
     background: none;
     border: none;
-    border-radius: 0;
     padding: 0;
-    font-size: 0.85rem;
+    font-size: 0.84rem;
     line-height: 1.6;
-    color: #abb2bf; /* atom-one-dark foreground — code blocks stay dark in both themes */
+    color: #abb2bf; /* atom-one-dark foreground: code blocks stay dark in both themes */
 }
 
 .post-content img {
+    display: block;
     max-width: 100%;
     height: auto;
-    border-radius: 10px;
     margin: 24px 0;
-    display: block;
+    border: 1px solid var(--border);
 }
 
 .post-content .image-caption {
-    text-align: center;
-    font-size: 0.85rem;
+    margin: -12px 0 24px;
+    font-family: var(--mono);
+    font-size: 0.74rem;
     color: var(--text-muted);
-    margin-top: -16px;
-    margin-bottom: 24px;
-    font-style: italic;
 }
 
 .post-content a {
@@ -292,12 +234,10 @@ footer a:hover {
     text-decoration: underline;
     text-underline-offset: 3px;
     text-decoration-color: var(--border-hover);
-    transition: text-decoration-color 0.2s ease;
+    transition: text-decoration-color 0.15s;
 }
 
-.post-content a:hover {
-    text-decoration-color: var(--text);
-}
+.post-content a:hover { text-decoration-color: var(--text); }
 
 .post-content table {
     width: 100%;
@@ -310,13 +250,12 @@ footer a:hover {
     text-align: left;
     font-weight: 600;
     color: var(--text);
-    padding: 10px 14px;
-    border-bottom: 2px solid var(--border);
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--border-hover);
 }
 
 .post-content td {
-    padding: 10px 14px;
-    color: var(--text-secondary);
+    padding: 10px 14px 10px 0;
     border-bottom: 1px solid var(--border);
 }
 
@@ -326,24 +265,60 @@ footer a:hover {
     margin: 40px 0;
 }
 
+@media (max-width: 960px) {
+    .post-head { padding: 48px 0 36px; row-gap: 20px; }
+    .post-body { padding-top: 32px; row-gap: 24px; }
+    .side { position: static; max-height: none; overflow: visible; }
+    .toc-nav, .progress { display: none; }
+    .side > * + * { margin-top: 0; }
+}
+
     </style>
 </head>
 <body>
     <div class="page">
-        <header>
-            <a href="/blog/" class="wordmark">&larr; dropbrain<span>.studio/blog</span></a>
+        <header class="site-header">
+            <a href="/" class="wordmark">dropbrain<span>.studio</span></a>
+            <nav class="site-nav">
+                <a href="/">Apps</a>
+                <a href="/blog/" aria-current="page">Blog</a>
+                <a href="/support.html">Support</a>
+            </nav>
         </header>
 
-        <div class="post-header">
-            <h1 class="post-title">Let the small model do the reading</h1>
-            <div class="post-meta">
-                <span class="post-date">November 01, 2026</span>
-                <div class="post-tags"><span class="tag">claude-code</span><span class="tag">mcp</span><span class="tag">code-search</span><span class="tag">evals</span><span class="tag">developer-tools</span><span class="tag">ai</span></div>
+        <main>
+            <div class="shell post-head">
+                <a class="back mono-label" href="/blog/">&larr; All posts</a>
+                <header>
+                    <h1 class="post-title">Let the small model do the reading</h1>
+                    <p class="post-lead">csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. Haiku read as well as Opus and Fable for a fraction of the price, and the agent only used it once the tools pushed.</p>
+                    <dl class="post-meta">
+                        <div><dt class="mono-label">Published</dt><dd><time datetime="2026-11-01">Nov 01, 2026</time></dd></div>
+                        <div><dt class="mono-label">Tags</dt><dd>claude-code, mcp, code-search, evals, developer-tools, ai</dd></div>
+                        <div><dt class="mono-label">Reading time</dt><dd>9 min</dd></div>
+                    </dl>
+                </header>
             </div>
-        </div>
 
-        <article class="post-content">
-<h1 id="let-the-small-model-do-the-reading">Let the small model do the reading</h1>
+            <div class="shell post-body">
+                <aside class="side">
+                    <nav class="toc-nav" aria-labelledby="toc-title">
+                        <p class="mono-label" id="toc-title">On this page</p>
+                        <ol class="toc">
+                            <li><a href="#checking-that-a-small-model-can-read">Checking that a small model can read</a></li>
+                            <li><a href="#building-csl_ask">Building csl_ask</a></li>
+                            <li><a href="#the-agent-would-not-pick-it-up">The agent would not pick it up</a></li>
+                            <li><a href="#when-it-is-worth-it">When it is worth it</a></li>
+                            <li><a href="#limits">Limits</a></li>
+                        </ol>
+                    </nav>
+                    <div class="progress" id="read-progress" hidden>
+                        <span class="progress-track"><span class="progress-bar" id="read-bar"></span></span>
+                        <span class="progress-pct" id="read-pct">0%</span>
+                    </div>
+                    <p class="mono-label">9 min read</p>
+                </aside>
+                <article class="post-content">
 <p>The session model is the expensive one, and it was doing all the reading. An 843-line file is about twelve thousand tokens each time an agent reads it whole, by my rough estimate, and often all it needs back is one line. I wanted the agent to keep the discovery and hand the reading to something cheap.</p>
 <p>The push came from a public Claude Code plugin with a bulk-reader pattern. This is what I typed when I saw it:</p>
 <blockquote>
@@ -494,11 +469,16 @@ When you only need an answer from it, use csl_ask(question: &quot;&lt;what you n
 <p>For many repos, <code>csl_ask</code> can answer once per repo, four worker calls at a time. The estimate is about 20 minutes for 1500 repos and under a minute for 40, but it is only an estimate. I have not timed it at work scale.</p>
 <p>Still open: the plan had a local Ollama arm for the worker eval, and it never ran. The only local chat model I had, llama3.2:3b, was judged likely too weak without a test. I also do not know if the agent checks the worker&rsquo;s answer with ranged reads on its own or because a rule told it to.</p>
 <p>The code is in <a href="https://github.com/mad01/thismoon/tree/main/services/csl">csl</a> in thismoon. The results are in the <a href="https://github.com/mad01/thismoon/blob/main/services/csl/evals/ask/results/2026-11-01-haiku55-opus55-fable51-claude.md">reader eval</a> and the <a href="https://github.com/mad01/thismoon/blob/main/evals/harness/results/2026-11-01-csl-ask.md">harness runs</a>.</p>
-        </article>
+                </article>
+            </div>
+        </main>
 
-        <footer>
-            <a href="/blog/">&larr; Back to blog</a>
-            <a href="/">dropbrain.studio</a>
+        <footer class="site-footer">
+            <p>&copy; 2026 dropbrain</p>
+            <div>
+                <p>All apps: zero tracking, zero ads, your data stays yours.</p>
+                <p><a href="/support.html">Support</a></p>
+            </div>
         </footer>
     </div>
 
@@ -521,6 +501,59 @@ When you only need an answer from it, use csl_ask(question: &quot;&lt;what you n
 
     <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.min.js"></script>
     <script>hljs.highlightAll();</script>
+    <script>
+(function () {
+    var article = document.querySelector('.post-content');
+    var progress = document.getElementById('read-progress');
+    if (!article || !progress) return;
+    var bar = document.getElementById('read-bar');
+    var pct = document.getElementById('read-pct');
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var heads = links.map(function (link) {
+        return document.getElementById(link.getAttribute('href').slice(1));
+    });
+    var queued = false;
+
+    function readShare() {
+        var box = article.getBoundingClientRect();
+        var span = box.height - window.innerHeight;
+        if (span <= 0) return box.top < window.innerHeight ? 1 : 0;
+        return Math.min(1, Math.max(0, -box.top / span));
+    }
+
+    function currentHeading() {
+        var current = -1;
+        heads.forEach(function (head, i) {
+            if (head && head.getBoundingClientRect().top < window.innerHeight * 0.3) current = i;
+        });
+        return current;
+    }
+
+    function update() {
+        queued = false;
+        var share = Math.round(readShare() * 100);
+        bar.style.width = share + '%';
+        pct.textContent = share + '%';
+        var current = currentHeading();
+        links.forEach(function (link, i) {
+            if (i === current) link.setAttribute('aria-current', 'true');
+            else link.removeAttribute('aria-current');
+        });
+    }
+
+    function queue() {
+        if (queued) return;
+        queued = true;
+        window.requestAnimationFrame(update);
+    }
+
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    progress.hidden = false;
+    update();
+})();
+
+    </script>
     <script defer src="/assets/theme.js"></script>
 </body>
 </html>

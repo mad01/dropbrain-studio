@@ -7,270 +7,86 @@
     <meta name="description" content="Capture ideas, journal entries, and notes in a timeline with AI-powered writing support. Built with accessibility in mind. Privacy-first with iCloud sync.">
     <script>try{if(localStorage.getItem('db-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
     <link rel="stylesheet" href="/assets/theme.css">
+    <link rel="stylesheet" href="/assets/site.css">
     <style>
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-        :root {
-            --accent: #2D6CB8;
-            --accent-dim: rgba(122, 184, 255, 0.08);
-        }
-
+        :root { --accent: #2D6CB8; }
         [data-theme="dark"] { --accent: #7AB8FF; }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
-            min-height: 100vh;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        body::before {
-            content: '';
-            display: block;
-            height: 3px;
-            background: linear-gradient(to right, #61BB46, #FDB827, #F5821F, #E03A3E, #963D97, #009DDC);
-        }
-
-        .page {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        /* ── Header ── */
-        header {
-            padding: 40px 0 0;
-            animation: fadeDown 0.7s ease both;
-        }
-
-        header a {
-            font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
-            font-size: 0.85rem;
-            font-weight: 400;
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        header a:hover { color: var(--text-secondary); }
-
-        /* ── App Hero ── */
-        .app-hero {
-            padding: 56px 0 48px;
-            animation: fadeUp 0.7s ease 0.1s both;
-        }
-
-        .app-hero h1 {
-            font-size: clamp(2rem, 5vw, 2.8rem);
-            font-weight: 600;
-            letter-spacing: -0.035em;
-            color: var(--accent);
-        }
-
-        .app-hero .tagline {
-            font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
-            font-size: 0.75rem;
-            font-weight: 400;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
-            margin-top: 6px;
-        }
-
-        /* ── Features ── */
-        .features {
-            animation: fadeUp 0.6s ease 0.2s both;
-        }
-
-        .feature {
-            padding: 28px 0;
-            border-top: 1px solid var(--border);
-        }
-
-        .feature h2 {
-            font-size: 1.15rem;
-            font-weight: 600;
-            letter-spacing: -0.02em;
-            color: var(--text);
-            margin-bottom: 8px;
-        }
-
-        .feature p {
-            font-size: 0.95rem;
-            font-weight: 300;
-            color: var(--text-secondary);
-            line-height: 1.65;
-            letter-spacing: -0.01em;
-        }
-
-        /* ── Callout ── */
-        .callout {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 24px;
-            margin: 8px 0;
-        }
-
-        .callout.privacy {
-            border-left: 3px solid #4caf50;
-        }
-
-        .callout h3 {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: var(--text);
-            margin-bottom: 8px;
-        }
-
-        .callout p {
-            font-size: 0.9rem;
-            font-weight: 300;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        /* ── CTA ── */
-        .cta {
-            padding: 48px 0;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            justify-content: center;
-            animation: fadeUp 0.6s ease 0.3s both;
-        }
-
-        .cta a {
-            font-size: 0.9rem;
-            font-weight: 500;
-            text-decoration: none;
-            padding: 12px 28px;
-            border-radius: 8px;
-            transition: all 0.25s;
-        }
-
-        .cta a.badge { padding: 0; background: none; border: none; }
-        .cta a.badge img { height: 44px; display: block; }
-        .cta a.badge:hover { opacity: 0.88; transform: translateY(-1px); }
-
-        .cta a.secondary {
-            background: var(--surface);
-            color: var(--text-secondary);
-            border: 1px solid var(--border);
-        }
-
-        .cta a.secondary:hover {
-            color: var(--text);
-            border-color: var(--text-muted);
-        }
-
-        /* ── Disclaimer ── */
-        .disclaimer {
-            text-align: center;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            padding-bottom: 16px;
-        }
-
-        /* ── Footer ── */
-        footer {
-            border-top: 1px solid var(--border);
-            padding: 24px 0 32px;
-            display: flex;
-            justify-content: center;
-            gap: 24px;
-            flex-wrap: wrap;
-            animation: fadeUp 0.6s ease 0.4s both;
-        }
-
-        footer a {
-            font-size: 0.82rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        footer a:hover { color: var(--text); }
-
-        /* ── Animations ── */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeDown {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ── Responsive ── */
-        @media (max-width: 600px) {
-            .page { padding: 0 16px; }
-            header { padding: 28px 0 0; }
-            .app-hero { padding: 40px 0 36px; }
-            .cta { flex-direction: column; align-items: center; width: fit-content; margin-left: auto; margin-right: auto; }
-            .cta a.secondary { width: 100%; text-align: center; box-sizing: border-box; }
-        }
     </style>
 </head>
 <body>
     <div class="page">
-        <header>
-            <a href="../">&#8592; dropbrain.studio</a>
+        <header class="site-header">
+            <a href="/" class="wordmark">dropbrain<span>.studio</span></a>
+            <nav class="site-nav">
+                <a href="/" aria-current="page">Apps</a>
+                <a href="/blog/">Blog</a>
+                <a href="/support.html">Support</a>
+            </nav>
         </header>
 
-        <section class="app-hero">
-            <h1>DropBrain</h1>
-            <p class="tagline">Your Personal Journal Timeline</p>
-        </section>
-
-        <div class="features">
-            <div class="feature">
-                <h2>AI-Powered Writing Support</h2>
-                <p>Write confidently with on-device Apple Intelligence (iOS 26+). Tap to correct spelling, grammar, and punctuation — all processed locally, no cloud, preserving your natural voice. 25 free corrections per month, unlimited with Premium.</p>
+        <main class="shell">
+            <div class="intro">
+                <img class="tile" src="/assets/icons/dropbrain.png" alt="" width="168" height="168">
+                <h1>DropBrain</h1>
+                <p class="kind">Your Personal Journal Timeline</p>
+                <p>Capture thoughts in a timeline with AI writing support. Built with dyslexia in mind: OpenDyslexic font, adjustable spacing, and flexible organization.</p>
+                <div class="get"><a href="https://apps.apple.com/us/app/dropbrain/id6747975488" target="_blank" rel="noopener"><img src="/assets/app-store-badge.svg" alt="Download on the App Store"></a></div>
+                <ul class="facts">
+                    <li class="go"><a href="/dropbrain/support.html">Support</a></li>
+                    <li class="go"><a href="/dropbrain/privacy_policy.html">Privacy Policy</a></li>
+                    <li class="go"><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms of Use</a></li>
+                    <li class="go"><a href="/">All Apps</a></li>
+                </ul>
             </div>
 
-            <div class="feature">
-                <h2>Built with Accessibility in Mind</h2>
-                <p>Created by someone with dyslexia. Includes OpenDyslexic font option, AI sentence correction, adjustable line spacing and contrast, flexible message padding, and a timeline layout that may help users who think non-linearly.</p>
+            <div>
+                <section>
+                    <h2 class="label">Features <span>5</span></h2>
+
+                    <article class="row static">
+                        <h2>AI-Powered Writing Support</h2>
+                        <p class="desc">Write confidently with on-device Apple Intelligence (iOS 26+). Tap to correct spelling, grammar, and punctuation — all processed locally, no cloud, preserving your natural voice. 25 free corrections per month, unlimited with Premium.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Built with Accessibility in Mind</h2>
+                        <p class="desc">Created by someone with dyslexia. Includes OpenDyslexic font option, AI sentence correction, adjustable line spacing and contrast, flexible message padding, and a timeline layout that may help users who think non-linearly.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Flexible Journal Organization</h2>
+                        <p class="desc">Traditional journaling apps force hierarchy. DropBrain offers a different approach — Home Timeline for all thoughts in one stream, Groups to organize by topic, Threads to connect related ideas. Capture first, organize later (or never).</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Customization at the Center</h2>
+                        <p class="desc">Every brain processes information differently. 5 fonts (System, OpenDyslexic, Fira Code, JetBrains Mono, Lexend), 9 themes (3 free + 6 premium pastels), multiple message styles, adjustable spacing, and visual density controls.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Premium ($2.99/month)</h2>
+                        <p class="desc">Unlimited AI corrections, 6 additional pastel themes, 4 premium fonts, custom app icons, and the ability to hide groups from Home. Cancel anytime.</p>
+                    </article>
+                </section>
+
+                <section>
+                    <h2 class="label">Privacy</h2>
+                    <div class="callout">
+                        <h3>Your Data, Your Privacy</h3>
+                        <p>Data stored in your private iCloud. AI corrections processed on-device only. No servers, no tracking, no access to your journal entries. Ad-free. Export or delete anytime.</p>
+                    </div>
+                </section>
+
+                <p class="fine">DropBrain is a personal journaling tool with accessibility features. Individual experiences may vary.</p>
             </div>
+        </main>
 
-            <div class="feature">
-                <h2>Flexible Journal Organization</h2>
-                <p>Traditional journaling apps force hierarchy. DropBrain offers a different approach — Home Timeline for all thoughts in one stream, Groups to organize by topic, Threads to connect related ideas. Capture first, organize later (or never).</p>
+        <footer class="site-footer">
+            <p>&copy; 2026 dropbrain</p>
+            <div>
+                <p>All apps: zero tracking, zero ads, your data stays yours.</p>
+                <p><a href="/support.html">Support</a></p>
             </div>
-
-            <div class="feature">
-                <h2>Customization at the Center</h2>
-                <p>Every brain processes information differently. 5 fonts (System, OpenDyslexic, Fira Code, JetBrains Mono, Lexend), 9 themes (3 free + 6 premium pastels), multiple message styles, adjustable spacing, and visual density controls.</p>
-            </div>
-
-            <div class="callout privacy">
-                <h3>Your Data, Your Privacy</h3>
-                <p>Data stored in your private iCloud. AI corrections processed on-device only. No servers, no tracking, no access to your journal entries. Ad-free. Export or delete anytime.</p>
-            </div>
-
-            <div class="feature">
-                <h2>Premium ($2.99/month)</h2>
-                <p>Unlimited AI corrections, 6 additional pastel themes, 4 premium fonts, custom app icons, and the ability to hide groups from Home. Cancel anytime.</p>
-            </div>
-        </div>
-
-        <div class="cta">
-            <a href="https://apps.apple.com/us/app/dropbrain/id6747975488" target="_blank" rel="noopener" class="badge"><img src="../assets/app-store-badge.svg" alt="Download on the App Store"></a>
-            <a href="../" class="secondary">All Apps</a>
-            <a href="support.html" class="secondary">Support</a>
-            <a href="privacy_policy.html" class="secondary">Privacy Policy</a>
-        </div>
-
-        <p class="disclaimer">DropBrain is a personal journaling tool with accessibility features. Individual experiences may vary.</p>
-
-        <footer>
-            <a href="support.html">Support</a>
-            <a href="privacy_policy.html">Privacy Policy</a>
-            <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms of Use</a>
         </footer>
     </div>
     <script defer src="/assets/theme.js"></script>

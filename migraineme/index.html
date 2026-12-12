@@ -7,277 +7,96 @@
     <meta name="description" content="Track migraine patterns, triggers, symptoms, and medications. View statistical summaries to share with your healthcare team. Privacy-first — all health data stays in your iCloud.">
     <script>try{if(localStorage.getItem('db-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
     <link rel="stylesheet" href="/assets/theme.css">
+    <link rel="stylesheet" href="/assets/site.css">
     <style>
-        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
-
-        :root { --accent: #C9352F; --accent-dim: rgba(201, 53, 47, 0.08); }
+        :root { --accent: #C9352F; }
         [data-theme="dark"] { --accent: #FF6B6B; }
-
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', system-ui, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
-            min-height: 100vh;
-            -webkit-font-smoothing: antialiased;
-        }
-
-        body::before {
-            content: '';
-            display: block;
-            height: 3px;
-            background: linear-gradient(to right, #61BB46, #FDB827, #F5821F, #E03A3E, #963D97, #009DDC);
-        }
-
-        .page {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 0 24px;
-        }
-
-        /* ── Header ── */
-        header {
-            padding: 40px 0 0;
-            animation: fadeDown 0.7s ease both;
-        }
-
-        header a {
-            font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
-            font-size: 0.85rem;
-            font-weight: 400;
-            color: var(--text-muted);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        header a:hover { color: var(--text-secondary); }
-
-        /* ── App Hero ── */
-        .app-hero {
-            padding: 56px 0 48px;
-            animation: fadeUp 0.7s ease 0.1s both;
-        }
-
-        .app-hero h1 {
-            font-size: clamp(2rem, 5vw, 2.8rem);
-            font-weight: 600;
-            letter-spacing: -0.035em;
-            color: var(--accent);
-        }
-
-        .app-hero .tagline {
-            font-family: 'SF Mono', SFMono-Regular, ui-monospace, 'Menlo', monospace;
-            font-size: 0.75rem;
-            font-weight: 400;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.02em;
-            margin-top: 6px;
-        }
-
-        /* ── Features ── */
-        .features {
-            animation: fadeUp 0.6s ease 0.2s both;
-        }
-
-        .feature {
-            padding: 28px 0;
-            border-top: 1px solid var(--border);
-        }
-
-        .feature h2 {
-            font-size: 1.15rem;
-            font-weight: 600;
-            letter-spacing: -0.02em;
-            color: var(--text);
-            margin-bottom: 8px;
-        }
-
-        .feature p {
-            font-size: 0.95rem;
-            font-weight: 300;
-            color: var(--text-secondary);
-            line-height: 1.65;
-            letter-spacing: -0.01em;
-        }
-
-        /* ── Callout ── */
-        .callout {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 24px;
-            margin: 8px 0;
-        }
-
-        .callout.privacy {
-            border-left: 3px solid #4caf50;
-        }
-
-        .callout h3 {
-            font-size: 0.95rem;
-            font-weight: 600;
-            color: var(--text);
-            margin-bottom: 8px;
-        }
-
-        .callout p {
-            font-size: 0.9rem;
-            font-weight: 300;
-            color: var(--text-secondary);
-            line-height: 1.6;
-        }
-
-        /* ── CTA ── */
-        .cta {
-            padding: 48px 0;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
-            justify-content: center;
-            animation: fadeUp 0.6s ease 0.3s both;
-        }
-
-        .cta a {
-            font-size: 0.9rem;
-            font-weight: 500;
-            text-decoration: none;
-            padding: 12px 28px;
-            border-radius: 8px;
-            transition: all 0.25s;
-        }
-
-        .cta a.badge { padding: 0; background: none; border: none; }
-        .cta a.badge img { height: 44px; display: block; }
-        .cta a.badge:hover { opacity: 0.88; transform: translateY(-1px); }
-
-        .cta a.secondary {
-            background: var(--surface);
-            color: var(--text-secondary);
-            border: 1px solid var(--border);
-        }
-
-        .cta a.secondary:hover {
-            color: var(--text);
-            border-color: var(--text-muted);
-        }
-
-        /* ── Disclaimer ── */
-        .disclaimer {
-            text-align: center;
-            font-size: 0.8rem;
-            color: var(--text-muted);
-            padding-bottom: 16px;
-            line-height: 1.6;
-        }
-
-        /* ── Footer ── */
-        footer {
-            border-top: 1px solid var(--border);
-            padding: 24px 0 32px;
-            display: flex;
-            justify-content: center;
-            gap: 24px;
-            flex-wrap: wrap;
-            animation: fadeUp 0.6s ease 0.4s both;
-        }
-
-        footer a {
-            font-size: 0.82rem;
-            font-weight: 500;
-            color: var(--text-secondary);
-            text-decoration: none;
-            transition: color 0.2s;
-        }
-
-        footer a:hover { color: var(--text); }
-
-        /* ── Animations ── */
-        @keyframes fadeUp {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeDown {
-            from { opacity: 0; transform: translateY(-8px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* ── Responsive ── */
-        @media (max-width: 600px) {
-            .page { padding: 0 16px; }
-            header { padding: 28px 0 0; }
-            .app-hero { padding: 40px 0 36px; }
-            .cta { flex-direction: column; align-items: center; width: fit-content; margin-left: auto; margin-right: auto; }
-            .cta a.secondary { width: 100%; text-align: center; box-sizing: border-box; }
-        }
     </style>
 </head>
 <body>
     <div class="page">
-        <header>
-            <a href="../">&#8592; dropbrain.studio</a>
+        <header class="site-header">
+            <a href="/" class="wordmark">dropbrain<span>.studio</span></a>
+            <nav class="site-nav">
+                <a href="/" aria-current="page">Apps</a>
+                <a href="/blog/">Blog</a>
+                <a href="/support.html">Support</a>
+            </nav>
         </header>
 
-        <section class="app-hero">
-            <h1>Migraine Me</h1>
-            <p class="tagline">Track Your Migraine Patterns</p>
-        </section>
-
-        <div class="features">
-            <div class="feature">
-                <h2>Comprehensive Migraine Recording</h2>
-                <p>Record every aspect of your episodes — intensity, duration, pain location, triggers, symptoms, and medications. Track medication effectiveness and time-to-relief, plus post-episode context like dark room use, sleep, and light sensitivity.</p>
+        <main class="shell">
+            <div class="intro">
+                <img class="tile" src="/assets/icons/migraineme.png" alt="" width="168" height="168">
+                <h1>Migraine Me</h1>
+                <p class="kind">Track Your Migraine Patterns</p>
+                <p>Track triggers, symptoms, and medications with effectiveness ratings. View statistical summaries to share with your healthcare team.</p>
+                <div class="get"><a href="https://apps.apple.com/us/app/migraineme/id6755067713" target="_blank" rel="noopener"><img src="/assets/app-store-badge.svg" alt="Download on the App Store"></a></div>
+                <ul class="facts">
+                    <li class="go"><a href="/migraineme/support.html">Support</a></li>
+                    <li class="go"><a href="/migraineme/privacy_policy.html">Privacy Policy</a></li>
+                    <li class="go"><a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms of Use</a></li>
+                    <li class="go"><a href="/">All Apps</a></li>
+                </ul>
             </div>
 
-            <div class="feature">
-                <h2>Triggers, Symptoms &amp; Medications</h2>
-                <p>Track triggers and symptoms from predefined lists or add custom entries. Manage medications with dosage, quantity, and timing. Rate effectiveness and time-to-relief after each episode. View statistical summaries including top triggers, most common symptoms, and medication effectiveness.</p>
+            <div>
+                <section>
+                    <h2 class="label">Features <span>7</span></h2>
+
+                    <article class="row static">
+                        <h2>Comprehensive Migraine Recording</h2>
+                        <p class="desc">Record every aspect of your episodes — intensity, duration, pain location, triggers, symptoms, and medications. Track medication effectiveness and time-to-relief, plus post-episode context like dark room use, sleep, and light sensitivity.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Triggers, Symptoms &amp; Medications</h2>
+                        <p class="desc">Track triggers and symptoms from predefined lists or add custom entries. Manage medications with dosage, quantity, and timing. Rate effectiveness and time-to-relief after each episode. View statistical summaries including top triggers, most common symptoms, and medication effectiveness.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Visual Timeline &amp; Statistics</h2>
+                        <p class="desc">See your migraine history at a glance with calendar views. Track patterns over time with visual indicators showing frequency and severity. Share statistical summaries with your healthcare provider.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Medication Management</h2>
+                        <p class="desc">Track all medications with dosage, quantity, and timing. Record what works and what doesn't. Monitor effectiveness and time-to-relief after each episode. Keep a complete medication history to share with your doctor.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Doctor-Ready Data Export</h2>
+                        <p class="desc">Export comprehensive health data in JSON format to share with your healthcare providers. Generate PDF reports for easy sharing. Full GDPR compliance with built-in data export and deletion tools.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Dark Mode &amp; Accessibility</h2>
+                        <p class="desc">Designed with migraine sufferers in mind. Dark mode reduces eye strain during episodes. Clean, intuitive design makes tracking quick and easy even when you're not feeling well. Fully accessible with VoiceOver support.</p>
+                    </article>
+
+                    <article class="row static">
+                        <h2>Premium Features</h2>
+                        <p class="desc">Unlimited historical tracking beyond 30 days, detailed statistical displays, advanced export options, and ad-free experience. Monthly subscription — cancel anytime.</p>
+                    </article>
+                </section>
+
+                <section>
+                    <h2 class="label">Privacy</h2>
+                    <div class="callout">
+                        <h3>Your Health Data is Completely Private</h3>
+                        <p>Zero access to your health information. All migraine logs, medications, and symptoms are stored exclusively in your private iCloud account and on your device. No servers, no analytics, no tracking. Export your data anytime to share with your healthcare team.</p>
+                    </div>
+                </section>
+
+                <p class="fine"><strong>Medical Disclaimer:</strong> Migraine Me is a statistical tracking tool, NOT a medical device. It displays statistics only and does NOT provide medical advice, diagnosis, or treatment recommendations. Always consult qualified healthcare professionals.</p>
             </div>
+        </main>
 
-            <div class="feature">
-                <h2>Visual Timeline &amp; Statistics</h2>
-                <p>See your migraine history at a glance with calendar views. Track patterns over time with visual indicators showing frequency and severity. Share statistical summaries with your healthcare provider.</p>
+        <footer class="site-footer">
+            <p>&copy; 2026 dropbrain</p>
+            <div>
+                <p>All apps: zero tracking, zero ads, your data stays yours.</p>
+                <p><a href="/support.html">Support</a></p>
             </div>
-
-            <div class="feature">
-                <h2>Medication Management</h2>
-                <p>Track all medications with dosage, quantity, and timing. Record what works and what doesn't. Monitor effectiveness and time-to-relief after each episode. Keep a complete medication history to share with your doctor.</p>
-            </div>
-
-            <div class="callout privacy">
-                <h3>Your Health Data is Completely Private</h3>
-                <p>Zero access to your health information. All migraine logs, medications, and symptoms are stored exclusively in your private iCloud account and on your device. No servers, no analytics, no tracking. Export your data anytime to share with your healthcare team.</p>
-            </div>
-
-            <div class="feature">
-                <h2>Doctor-Ready Data Export</h2>
-                <p>Export comprehensive health data in JSON format to share with your healthcare providers. Generate PDF reports for easy sharing. Full GDPR compliance with built-in data export and deletion tools.</p>
-            </div>
-
-            <div class="feature">
-                <h2>Dark Mode &amp; Accessibility</h2>
-                <p>Designed with migraine sufferers in mind. Dark mode reduces eye strain during episodes. Clean, intuitive design makes tracking quick and easy even when you're not feeling well. Fully accessible with VoiceOver support.</p>
-            </div>
-
-            <div class="feature">
-                <h2>Premium Features</h2>
-                <p>Unlimited historical tracking beyond 30 days, detailed statistical displays, advanced export options, and ad-free experience. Monthly subscription — cancel anytime.</p>
-            </div>
-        </div>
-
-        <div class="cta">
-            <a href="https://apps.apple.com/us/app/migraineme/id6755067713" target="_blank" rel="noopener" class="badge"><img src="../assets/app-store-badge.svg" alt="Download on the App Store"></a>
-            <a href="../" class="secondary">All Apps</a>
-            <a href="support.html" class="secondary">Support</a>
-            <a href="privacy_policy.html" class="secondary">Privacy Policy</a>
-        </div>
-
-        <p class="disclaimer"><strong>Medical Disclaimer:</strong> Migraine Me is a statistical tracking tool, NOT a medical device. It displays statistics only and does NOT provide medical advice, diagnosis, or treatment recommendations. Always consult qualified healthcare professionals.</p>
-
-        <footer>
-            <a href="support.html">Support</a>
-            <a href="privacy_policy.html">Privacy Policy</a>
-            <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/" target="_blank" rel="noopener">Terms of Use</a>
         </footer>
     </div>
     <script defer src="/assets/theme.js"></script>
