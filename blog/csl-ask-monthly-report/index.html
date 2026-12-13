@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monthly report: did csl_ask add value — dropbrain blog</title>
+    <meta name="description" content="One month of Claude Code session transcripts on what csl_ask did and what it cost, set against the session model reading the same files itself.">
+    <meta property="og:title" content="Monthly report: did csl_ask add value">
+    <meta property="og:description" content="One month of Claude Code session transcripts on what csl_ask did and what it cost, set against the session model reading the same files itself.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://dropbrain.io/blog/csl-ask-monthly-report/">
+    
+    <script>try{if(localStorage.getItem('db-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+    <link rel="stylesheet" href="/assets/theme.css">
+    <link rel="stylesheet" href="/assets/site.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/styles/atom-one-dark.min.css">
+    <style>
+[hidden] { display: none !important; }
+
+.mono-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* ── Top block ── */
+.post-head { padding: 72px 0 48px; }
+.back { padding-top: 6px; }
+.back:hover { color: var(--text); }
+
+.post-title {
+    font-size: clamp(2.2rem, 4.2vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    max-width: 18em;
+    text-wrap: balance;
+}
+
+.post-lead {
+    margin-top: 22px;
+    max-width: 36em;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.post-meta div { min-width: 0; }
+
+.post-meta dd {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--text);
+}
+
+/* ── Sidebar ── */
+.post-body {
+    padding-top: 48px;
+    border-top: 1px solid var(--border);
+}
+
+.side {
+    position: sticky;
+    top: 40px;
+    max-width: 22em;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+}
+
+.side > * + * { margin-top: 28px; }
+
+.toc {
+    list-style: none;
+    margin-top: 14px;
+    border-left: 1px solid var(--border);
+}
+
+.toc a {
+    display: block;
+    margin-left: -1px;
+    padding: 6px 0 6px 14px;
+    border-left: 1px solid transparent;
+    font-size: 0.88rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.toc a:hover { color: var(--text); }
+.toc a[aria-current] { color: var(--text); border-left-color: var(--text); }
+
+.progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.progress-track { flex: 1; height: 2px; background: var(--border); }
+.progress-bar { display: block; width: 0; height: 100%; background: var(--text); }
+
+.progress-pct {
+    min-width: 4ch;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+/* ── Article ── */
+.post-content {
+    max-width: 68ch;
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+}
+
+.post-content > :first-child { margin-top: 0; }
+
+.post-content h1,
+.post-content h2,
+.post-content h3,
+.post-content h4 {
+    font-weight: 600;
+    color: var(--text);
+    scroll-margin-top: 32px;
+}
+
+.post-content h1 {
+    font-size: 1.7rem;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    margin: 48px 0 16px;
+}
+
+.post-content h2 {
+    font-size: 1.45rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin: 48px 0 14px;
+}
+
+.post-content h3 {
+    font-size: 1.15rem;
+    letter-spacing: -0.015em;
+    margin: 32px 0 12px;
+}
+
+.post-content h4 {
+    font-size: 1rem;
+    margin: 28px 0 10px;
+    color: var(--text-secondary);
+}
+
+.post-content p {
+    line-height: 1.72;
+    margin-bottom: 18px;
+}
+
+.post-content ul,
+.post-content ol {
+    margin: 0 0 18px 24px;
+    line-height: 1.72;
+}
+
+.post-content li { margin-bottom: 6px; }
+.post-content li::marker { color: var(--text-muted); }
+
+.post-content blockquote {
+    margin: 24px 0;
+    padding: 2px 0 2px 20px;
+    border-left: 2px solid var(--border-hover);
+}
+
+.post-content blockquote p {
+    font-style: italic;
+    margin-bottom: 0;
+}
+
+.post-content code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    color: var(--text);
+}
+
+.post-content pre {
+    margin: 24px 0;
+    overflow-x: auto;
+    background: #282c34;
+    padding: 16px 18px;
+}
+
+.post-content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: #abb2bf; /* atom-one-dark foreground: code blocks stay dark in both themes */
+}
+
+.post-content img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 24px 0;
+    border: 1px solid var(--border);
+}
+
+.post-content .image-caption {
+    margin: -12px 0 24px;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.post-content a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--border-hover);
+    transition: text-decoration-color 0.15s;
+}
+
+.post-content a:hover { text-decoration-color: var(--text); }
+
+.post-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 0.92rem;
+}
+
+.post-content th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--text);
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--border-hover);
+}
+
+.post-content td {
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.post-content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+}
+
+@media (max-width: 960px) {
+    .post-head { padding: 48px 0 36px; row-gap: 20px; }
+    .post-body { padding-top: 32px; row-gap: 24px; }
+    .side { position: static; max-height: none; overflow: visible; }
+    .toc-nav, .progress { display: none; }
+    .side > * + * { margin-top: 0; }
+}
+
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header class="site-header">
+            <a href="/" class="wordmark">dropbrain<span>.studio</span></a>
+            <nav class="site-nav">
+                <a href="/">Apps</a>
+                <a href="/blog/" aria-current="page">Blog</a>
+                <a href="/support.html">Support</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="shell post-head">
+                <a class="back mono-label" href="/blog/">&larr; All posts</a>
+                <header>
+                    <h1 class="post-title">Monthly report: did csl_ask add value</h1>
+                    <p class="post-lead">One month of Claude Code session transcripts on what csl_ask did and what it cost, set against the session model reading the same files itself.</p>
+                    <dl class="post-meta">
+                        <div><dt class="mono-label">Published</dt><dd><time datetime="2026-12-11">Dec 11, 2026</time></dd></div>
+                        <div><dt class="mono-label">Tags</dt><dd>claude-code, code-search, developer-tools, ai</dd></div>
+                        <div><dt class="mono-label">Reading time</dt><dd>2 min</dd></div>
+                    </dl>
+                </header>
+            </div>
+
+            <div class="shell post-body">
+                <aside class="side">
+                    <nav class="toc-nav" aria-labelledby="toc-title">
+                        <p class="mono-label" id="toc-title">On this page</p>
+                        <ol class="toc">
+                            <li><a href="#what-it-cost">What it cost</a></li>
+                        </ol>
+                    </nav>
+                    <div class="progress" id="read-progress" hidden>
+                        <span class="progress-track"><span class="progress-bar" id="read-bar"></span></span>
+                        <span class="progress-pct" id="read-pct">0%</span>
+                    </div>
+                    <p class="mono-label">2 min read</p>
+                </aside>
+                <article class="post-content">
+<p>A month ago I built <code>csl_ask</code>, where a search query picks the files and a cheap worker model (Claude Haiku 5.5) reads them whole. Only the answer goes back to the expensive session model. How it was built is in <a href="/blog/csl-ask-let-the-small-model-read/">the earlier post</a>.</p>
+<p>A script read the Claude Code session transcripts on my Mac for the last month, main sessions and subagents. It counted the <code>csl_ask</code> calls and what each answer cost. It also looked at what the same agent read after the answer.</p>
+<p>There were about 1,800 calls in the month, and nine in ten came from subagents. The Haiku worker read close to 4 million lines over about 11,000 files, for about 11 dollars. A typical call read 5 files and about 2,000 lines, and sent back about 3,600 characters. Most asks covered two or more files.</p>
+<p>This is what the agent did after an answer:</p>
+<table>
+<thead>
+<tr>
+<th>After the answer</th>
+<th>Share</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Never read a file the answer cited</td>
+<td>64%</td>
+</tr>
+<tr>
+<td>Read a cited file in ranges only</td>
+<td>29%</td>
+</tr>
+<tr>
+<td>Read a cited file whole</td>
+<td>7%</td>
+</tr>
+</tbody>
+</table>
+<p>Most of the time the agent took the answer and moved on. When it did open a cited file, it mostly read a range. That shows the agent trusted the answer. It does not show the answer was right, and I have not checked that.</p>
+<h2 id="what-it-cost">What it cost</h2>
+<p>A tool result is not paid for once. It is written to the prompt cache once, and then read back on every later request the same agent makes. So its cost is its tokens times the cache write price, plus the later requests times the cache read price. Everything here is at list prices. A typical ask answer had more than 50 later requests after it.</p>
+<p>Lines also had to become tokens. Before pricing, the session guessed about 10 tokens a line. Calibrated on real usage records it came out at about 19 tokens a line, which is almost double.</p>
+<table>
+<thead>
+<tr>
+<th>What</th>
+<th>Est. cost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Haiku worker</td>
+<td>about 11 dollars</td>
+</tr>
+<tr>
+<td>Holding the answers in the session model&rsquo;s context</td>
+<td>about 86 dollars</td>
+</tr>
+<tr>
+<td><code>csl_ask</code> in total</td>
+<td>about 100 dollars</td>
+</tr>
+<tr>
+<td>The same lines read directly by the session model</td>
+<td>about 2,500 dollars</td>
+</tr>
+</tbody>
+</table>
+<p>That is roughly 25 times less. But the 2,500 dollars read like money saved, and it looked very high. So I asked for the month&rsquo;s whole spend to set it against.</p>
+<p>At the same list prices the machine did about 110,000 requests in the month. That was about 20 billion cache read tokens and 100 million output tokens, about 10,000 dollars. The 2,500 would be a quarter of that. So it is an upper bound and not a saving, as an agent without <code>csl_ask</code> would not have read all those files whole. <code>csl_ask</code> itself came to about 1% of the month.</p>
+<p>The numbers have limits. This is one machine and one person&rsquo;s sessions, mostly Opus 5.5 subagents. Every dollar figure is an estimate from the transcripts, not a billed amount. The 19 tokens a line may run high, and that moves the totals more than the ratio.</p>
+<p>Whether the answers were right is still open, as I have not checked it. <code>csl_ask</code> lives in <a href="https://github.com/mad01/thismoon">thismoon</a> under <code>services/csl</code>.</p>
+                </article>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <p>&copy; 2026 dropbrain</p>
+            <div>
+                <p>All apps: zero tracking, zero ads, your data stays yours.</p>
+                <p><a href="/support.html">Support</a></p>
+            </div>
+        </footer>
+    </div>
+
+    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Monthly report on csl_ask, the bulk-reading tool in csl (github.com/mad01/thismoon, services/csl), from one Mac&#x27;s Claude Code session transcripts over one month. About 1,800 calls, most of them in subagents. The Haiku 5.5 worker read close to 4 million lines over about 11,000 files for about 11 dollars. After an answer, 64% of the time the agent never read a cited file, 29% it read ranges, 7% it read a cited file whole. Estimated with prompt cache pricing at list prices: about 100 dollars for csl_ask against an upper bound of about 2,500 dollars for the session model reading the same lines, roughly 25 times less, and about 1% of the month&#x27;s estimated 10,000 dollar spend. Limits: one machine, mostly Opus 5.5 subagents, estimates not billed amounts, answer correctness not checked.</section>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Monthly report: did csl_ask add value",
+    "datePublished": "2026-12-11",
+    "description": "One month of Claude Code session transcripts on what csl_ask did and what it cost, set against the session model reading the same files itself.",
+    "author": {
+        "@type": "Organization",
+        "name": "dropbrain studio"
+    },
+    "url": "https://dropbrain.io/blog/csl-ask-monthly-report/"
+}
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script>
+(function () {
+    var article = document.querySelector('.post-content');
+    var progress = document.getElementById('read-progress');
+    if (!article || !progress) return;
+    var bar = document.getElementById('read-bar');
+    var pct = document.getElementById('read-pct');
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var heads = links.map(function (link) {
+        return document.getElementById(link.getAttribute('href').slice(1));
+    });
+    var queued = false;
+
+    function readShare() {
+        var box = article.getBoundingClientRect();
+        var span = box.height - window.innerHeight;
+        if (span <= 0) return box.top < window.innerHeight ? 1 : 0;
+        return Math.min(1, Math.max(0, -box.top / span));
+    }
+
+    function currentHeading() {
+        var current = -1;
+        heads.forEach(function (head, i) {
+            if (head && head.getBoundingClientRect().top < window.innerHeight * 0.3) current = i;
+        });
+        return current;
+    }
+
+    function update() {
+        queued = false;
+        var share = Math.round(readShare() * 100);
+        bar.style.width = share + '%';
+        pct.textContent = share + '%';
+        var current = currentHeading();
+        links.forEach(function (link, i) {
+            if (i === current) link.setAttribute('aria-current', 'true');
+            else link.removeAttribute('aria-current');
+        });
+    }
+
+    function queue() {
+        if (queued) return;
+        queued = true;
+        window.requestAnimationFrame(update);
+    }
+
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    progress.hidden = false;
+    update();
+})();
+
+    </script>
+    <script defer src="/assets/theme.js"></script>
+</body>
+</html>
