@@ -167,7 +167,7 @@
                 <h1>Blog</h1>
                 <p>App updates, developer tools and engineering notes.</p>
                 <ul class="facts">
-                    <li>Posts <b>41</b></li>
+                    <li>Posts <b>42</b></li>
                     <li>Since <b>2015</b></li>
                 </ul>
             </div>
@@ -176,33 +176,33 @@
                 <section aria-labelledby="latest-title">
                     <h2 class="label" id="latest-title">Latest</h2>
                     <article class="feature">
-                        <div class="media"><time class="date" datetime="2026-12-06">Dec 06, 2026</time></div>
+                        <div class="media"><time class="date" datetime="2026-12-11">Dec 11, 2026</time></div>
                         <div>
                             <div class="tags"><span class="on">Latest</span><span class="off">claude-code</span></div>
-                            <h2><a href="/blog/adr-pointers-over-comments/">Write the reason once</a></h2>
-                            <p class="desc">Repeated reasons in code comments drift, and coding agents trust every copy. I moved them into decision records in two Go repos, and reading every file found about 118 wrong comments a sample had missed.</p>
+                            <h2><a href="/blog/large-read-guard-a-month-later/">The agents read the file anyway</a></h2>
+                            <p class="desc">A guard refused 810 whole reads of large files in a month and handed over a ready call to the cheap reader. Agents took it 47 times. Most of the rest read the file in ranges. The guard saved about 5 dollars in its first month.</p>
                         </div>
                     </article>
                 </section>
 
                 <section id="all-posts" aria-labelledby="archive-title">
-                    <h2 class="label" id="archive-title">All posts <span id="post-count" aria-live="polite">41</span></h2>
+                    <h2 class="label" id="archive-title">All posts <span id="post-count" aria-live="polite">42</span></h2>
                     <div class="controls" id="post-controls" hidden>
                         <label class="control">
                             <span class="mono-label">Tag</span>
                             <select id="filter-tag">
                                 <option value="">All tags</option>
                                 <option value="python">python (10)</option>
-                                <option value="claude-code">claude-code (8)</option>
-                                <option value="developer-tools">developer-tools (8)</option>
+                                <option value="claude-code">claude-code (9)</option>
+                                <option value="developer-tools">developer-tools (9)</option>
                                 <option value="docker">docker (6)</option>
                                 <option value="go">go (6)</option>
                                 <option value="mcp">mcp (6)</option>
                                 <option value="testing">testing (6)</option>
+                                <option value="ai">ai (4)</option>
+                                <option value="code-search">code-search (4)</option>
                                 <option value="ios">ios (4)</option>
-                                <option value="ai">ai (3)</option>
                                 <option value="aws">aws (3)</option>
-                                <option value="code-search">code-search (3)</option>
                                 <option value="privacy">privacy (3)</option>
                                 <option value="backup">backup (2)</option>
                                 <option value="bash">bash (2)</option>
@@ -233,6 +233,10 @@
                         </label>
                     </div>
                     <div id="post-rows">
+                        <a class="post" href="/blog/large-read-guard-a-month-later/" data-date="2026-12-11" data-tags="claude-code|hooks|code-search|developer-tools|ai" data-search="the agents read the file anyway a guard refused 810 whole reads of large files in a month and handed over a ready call to the cheap reader. agents took it 47 times. most of the rest read the file in ranges. the guard saved about 5 dollars in its first month. claude-code hooks code-search developer-tools ai">
+                            <time datetime="2026-12-11">Dec 11, 2026</time>
+                            <span><span class="title">The agents read the file anyway</span><span class="row-tags">claude-code · hooks</span></span>
+                        </a>
                         <a class="post" href="/blog/adr-pointers-over-comments/" data-date="2026-12-06" data-tags="claude-code|go|developer-tools|documentation|ai" data-search="write the reason once repeated reasons in code comments drift, and coding agents trust every copy. i moved them into decision records in two go repos, and reading every file found about 118 wrong comments a sample had missed. claude-code go developer-tools documentation ai">
                             <time datetime="2026-12-06">Dec 06, 2026</time>
                             <span><span class="title">Write the reason once</span><span class="row-tags">claude-code · go</span></span>
