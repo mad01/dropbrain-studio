@@ -45,4 +45,4 @@ The tools kept their shape and took the csl prefix: `csl_repo_lookup`, `csl_repo
 
 Some of it isn't great: zoekt is a lot of dependency for a search CLI, and first-run indexing of a big workspace takes a while before the first search can answer. The repo discovery code now lives in two places. And when the daemon is down, every search pays for reopening the shards.
 
-The code lives in the thismoon monorepo now, at [services/csl](https://github.com/mad01/thismoon/tree/main/services/csl), and ks is at [mad01/kitty-session](https://github.com/mad01/kitty-session).
+The code lives in its own repo now, at [mad01/code-search-local](https://github.com/mad01/code-search-local), and ks is at [mad01/kitty-session](https://github.com/mad01/kitty-session).

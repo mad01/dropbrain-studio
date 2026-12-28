@@ -4,7 +4,7 @@ date: 2026-12-11
 slug: csl-ask-monthly-report
 description: "One month of Claude Code session transcripts on what csl_ask did and what it cost, set against the session model reading the same files itself."
 tags: claude-code, code-search, developer-tools, ai
-ai_context: "Monthly report on csl_ask, the bulk-reading tool in csl (github.com/mad01/thismoon, services/csl), from one Mac's Claude Code session transcripts over one month. About 1,800 calls, most of them in subagents. The Haiku 5.5 worker read close to 4 million lines over about 11,000 files for about 11 dollars. After an answer, 64% of the time the agent never read a cited file, 29% it read ranges, 7% it read a cited file whole. Estimated with prompt cache pricing at list prices: about 100 dollars for csl_ask against an upper bound of about 2,500 dollars for the session model reading the same lines, roughly 25 times less, and about 1% of the month's estimated 10,000 dollar spend. Limits: one machine, mostly Opus 5.5 subagents, estimates not billed amounts, answer correctness not checked."
+ai_context: "Monthly report on csl_ask, the bulk-reading tool in csl (github.com/mad01/code-search-local), from one Mac's Claude Code session transcripts over one month. About 1,800 calls, most of them in subagents. The Haiku 5.5 worker read close to 4 million lines over about 11,000 files for about 11 dollars. After an answer, 64% of the time the agent never read a cited file, 29% it read ranges, 7% it read a cited file whole. Estimated with prompt cache pricing at list prices: about 100 dollars for csl_ask against an upper bound of about 2,500 dollars for the session model reading the same lines, roughly 25 times less, and about 1% of the month's estimated 10,000 dollar spend. Limits: one machine, mostly Opus 5.5 subagents, estimates not billed amounts, answer correctness not checked."
 ---
 
 # Monthly report: did csl_ask add value
@@ -44,4 +44,4 @@ At the same list prices the machine did about 110,000 requests in the month. Tha
 
 The numbers have limits. This is one machine and one person's sessions, mostly Opus 5.5 subagents. Every dollar figure is an estimate from the transcripts, not a billed amount. The 19 tokens a line may run high, and that moves the totals more than the ratio.
 
-Whether the answers were right is still open, as I have not checked it. `csl_ask` lives in [thismoon](https://github.com/mad01/thismoon) under `services/csl`.
+Whether the answers were right is still open, as I have not checked it. `csl_ask` lives in [code-search-local](https://github.com/mad01/code-search-local).

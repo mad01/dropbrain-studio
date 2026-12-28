@@ -334,7 +334,7 @@
 <p>The repo discovery package stayed in ks, because <code>ks repo</code> still needs it, so csl got an identical copy and the duplication is on purpose.</p>
 <p>The tools kept their shape and took the csl prefix: <code>csl_repo_lookup</code>, <code>csl_repo_info</code>, <code>csl_repo_pull</code>, <code>csl_repo_reindex</code>, <code>csl_search</code>, <code>csl_count</code>, <code>csl_read</code> and <code>csl_query_validate</code>. From the first search commit to the split was six days.</p>
 <p>Some of it isn&rsquo;t great: zoekt is a lot of dependency for a search CLI, and first-run indexing of a big workspace takes a while before the first search can answer. The repo discovery code now lives in two places. And when the daemon is down, every search pays for reopening the shards.</p>
-<p>The code lives in the thismoon monorepo now, at <a href="https://github.com/mad01/thismoon/tree/main/services/csl">services/csl</a>, and ks is at <a href="https://github.com/mad01/kitty-session">mad01/kitty-session</a>.</p>
+<p>The code lives in its own repo now, at <a href="https://github.com/mad01/code-search-local">mad01/code-search-local</a>, and ks is at <a href="https://github.com/mad01/kitty-session">mad01/kitty-session</a>.</p>
                 </article>
             </div>
         </main>

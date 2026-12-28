@@ -4,7 +4,7 @@ date: 2026-11-01
 slug: csl-ask-let-the-small-model-read
 description: "csl_ask hands a file read to a cheap worker model and returns the answer, not the lines. Haiku read as well as Opus and Fable for a fraction of the price, and the agent only used it once the tools pushed."
 tags: claude-code, mcp, code-search, evals, developer-tools, ai
-ai_context: "Blog post on csl_ask, a bulk-reading tool in code-search-local (csl, part of github.com/mad01/thismoon). A search query selects files, a cheap worker model (Claude Haiku 5.5) reads them whole and returns only the answer. Tells how it was built in order: a worker-quality eval first, then the tool, then four runs of an eval harness in which a rule in CLAUDE.md did not make a coding agent use the tool and tool-side changes did, a control arm that leaked, and a reader eval with Haiku 5.5, Opus 5.5 and Fable 5.1. Ends on limits and what is still untested."
+ai_context: "Blog post on csl_ask, a bulk-reading tool in code-search-local (csl, github.com/mad01/code-search-local). A search query selects files, a cheap worker model (Claude Haiku 5.5) reads them whole and returns only the answer. Tells how it was built in order: a worker-quality eval first, then the tool, then four runs of an eval harness in which a rule in CLAUDE.md did not make a coding agent use the tool and tool-side changes did, a control arm that leaked, and a reader eval with Haiku 5.5, Opus 5.5 and Fable 5.1. Ends on limits and what is still untested."
 ---
 
 # Let the small model do the reading
@@ -131,4 +131,4 @@ For many repos, `csl_ask` can answer once per repo, four worker calls at a time.
 
 Still open: the plan had a local Ollama arm for the worker eval, and it never ran. The only local chat model I had, llama3.2:3b, was judged likely too weak without a test. I also do not know if the agent checks the worker's answer with ranged reads on its own or because a rule told it to.
 
-The code is in [csl](https://github.com/mad01/thismoon/tree/main/services/csl) in thismoon. The results are in the [reader eval](https://github.com/mad01/thismoon/blob/main/services/csl/evals/ask/results/2026-11-01-haiku55-opus55-fable51-claude.md) and the [harness runs](https://github.com/mad01/thismoon/blob/main/evals/harness/results/2026-11-01-csl-ask.md).
+The code is in [code-search-local](https://github.com/mad01/code-search-local). The results are in the [reader eval](https://github.com/mad01/code-search-local/blob/main/evals/ask/results/2026-11-01-haiku55-opus55-fable51-claude.md) and the [harness runs](https://github.com/mad01/thismoon/blob/main/evals/harness/results/2026-11-01-csl-ask.md).

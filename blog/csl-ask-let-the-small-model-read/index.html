@@ -468,7 +468,7 @@ When you only need an answer from it, use csl_ask(question: &quot;&lt;what you n
 <p>The harness runs are one rep on six cases. After the leak fix I only reran the three without-ask cases, not both arms in full.</p>
 <p>For many repos, <code>csl_ask</code> can answer once per repo, four worker calls at a time. The estimate is about 20 minutes for 1500 repos and under a minute for 40, but it is only an estimate. I have not timed it at work scale.</p>
 <p>Still open: the plan had a local Ollama arm for the worker eval, and it never ran. The only local chat model I had, llama3.2:3b, was judged likely too weak without a test. I also do not know if the agent checks the worker&rsquo;s answer with ranged reads on its own or because a rule told it to.</p>
-<p>The code is in <a href="https://github.com/mad01/thismoon/tree/main/services/csl">csl</a> in thismoon. The results are in the <a href="https://github.com/mad01/thismoon/blob/main/services/csl/evals/ask/results/2026-11-01-haiku55-opus55-fable51-claude.md">reader eval</a> and the <a href="https://github.com/mad01/thismoon/blob/main/evals/harness/results/2026-11-01-csl-ask.md">harness runs</a>.</p>
+<p>The code is in <a href="https://github.com/mad01/code-search-local">code-search-local</a>. The results are in the <a href="https://github.com/mad01/code-search-local/blob/main/evals/ask/results/2026-11-01-haiku55-opus55-fable51-claude.md">reader eval</a> and the <a href="https://github.com/mad01/thismoon/blob/main/evals/harness/results/2026-11-01-csl-ask.md">harness runs</a>.</p>
                 </article>
             </div>
         </main>
@@ -482,7 +482,7 @@ When you only need an answer from it, use csl_ask(question: &quot;&lt;what you n
         </footer>
     </div>
 
-    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post on csl_ask, a bulk-reading tool in code-search-local (csl, part of github.com/mad01/thismoon). A search query selects files, a cheap worker model (Claude Haiku 5.5) reads them whole and returns only the answer. Tells how it was built in order: a worker-quality eval first, then the tool, then four runs of an eval harness in which a rule in CLAUDE.md did not make a coding agent use the tool and tool-side changes did, a control arm that leaked, and a reader eval with Haiku 5.5, Opus 5.5 and Fable 5.1. Ends on limits and what is still untested.</section>
+    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post on csl_ask, a bulk-reading tool in code-search-local (csl, github.com/mad01/code-search-local). A search query selects files, a cheap worker model (Claude Haiku 5.5) reads them whole and returns only the answer. Tells how it was built in order: a worker-quality eval first, then the tool, then four runs of an eval harness in which a rule in CLAUDE.md did not make a coding agent use the tool and tool-side changes did, a control arm that leaked, and a reader eval with Haiku 5.5, Opus 5.5 and Fable 5.1. Ends on limits and what is still untested.</section>
 
     <script type="application/ld+json">
 {

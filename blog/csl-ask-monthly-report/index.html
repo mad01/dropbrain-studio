@@ -374,7 +374,7 @@
 <p>That is roughly 25 times less. But the 2,500 dollars read like money saved, and it looked very high. So I asked for the month&rsquo;s whole spend to set it against.</p>
 <p>At the same list prices the machine did about 110,000 requests in the month. That was about 20 billion cache read tokens and 100 million output tokens, about 10,000 dollars. The 2,500 would be a quarter of that. So it is an upper bound and not a saving, as an agent without <code>csl_ask</code> would not have read all those files whole. <code>csl_ask</code> itself came to about 1% of the month.</p>
 <p>The numbers have limits. This is one machine and one person&rsquo;s sessions, mostly Opus 5.5 subagents. Every dollar figure is an estimate from the transcripts, not a billed amount. The 19 tokens a line may run high, and that moves the totals more than the ratio.</p>
-<p>Whether the answers were right is still open, as I have not checked it. <code>csl_ask</code> lives in <a href="https://github.com/mad01/thismoon">thismoon</a> under <code>services/csl</code>.</p>
+<p>Whether the answers were right is still open, as I have not checked it. <code>csl_ask</code> lives in <a href="https://github.com/mad01/code-search-local">code-search-local</a>.</p>
                 </article>
             </div>
         </main>
@@ -388,7 +388,7 @@
         </footer>
     </div>
 
-    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Monthly report on csl_ask, the bulk-reading tool in csl (github.com/mad01/thismoon, services/csl), from one Mac&#x27;s Claude Code session transcripts over one month. About 1,800 calls, most of them in subagents. The Haiku 5.5 worker read close to 4 million lines over about 11,000 files for about 11 dollars. After an answer, 64% of the time the agent never read a cited file, 29% it read ranges, 7% it read a cited file whole. Estimated with prompt cache pricing at list prices: about 100 dollars for csl_ask against an upper bound of about 2,500 dollars for the session model reading the same lines, roughly 25 times less, and about 1% of the month&#x27;s estimated 10,000 dollar spend. Limits: one machine, mostly Opus 5.5 subagents, estimates not billed amounts, answer correctness not checked.</section>
+    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Monthly report on csl_ask, the bulk-reading tool in csl (github.com/mad01/code-search-local), from one Mac&#x27;s Claude Code session transcripts over one month. About 1,800 calls, most of them in subagents. The Haiku 5.5 worker read close to 4 million lines over about 11,000 files for about 11 dollars. After an answer, 64% of the time the agent never read a cited file, 29% it read ranges, 7% it read a cited file whole. Estimated with prompt cache pricing at list prices: about 100 dollars for csl_ask against an upper bound of about 2,500 dollars for the session model reading the same lines, roughly 25 times less, and about 1% of the month&#x27;s estimated 10,000 dollar spend. Limits: one machine, mostly Opus 5.5 subagents, estimates not billed amounts, answer correctness not checked.</section>
 
     <script type="application/ld+json">
 {

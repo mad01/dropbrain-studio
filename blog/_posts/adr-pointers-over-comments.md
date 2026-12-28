@@ -92,4 +92,4 @@ Record 0005 still says "Accepted (rollout in progress)" because nobody checked w
 
 The eval was one run per case. A firmer one, with three runs per case and partial credit for amendments, is not built. Two repos, one owner, one day.
 
-I don't know if the full read caught everything. Writing the records found 8 wrong comments it had kept. There are probably more. The skill is in [thismoon](https://github.com/mad01/thismoon/blob/main/skills/decision-records/SKILL.md).
+I don't know if the full read caught everything. Writing the records found 8 wrong comments it had kept. There are probably more. The skill is in [mad01/skills](https://github.com/mad01/skills/blob/main/skills/decision-records/SKILL.md).
