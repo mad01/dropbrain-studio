@@ -4,7 +4,7 @@ date: 2026-04-16
 slug: csl-local-mcp-for-code-search
 description: "code-search-local (csl) is a local code search CLI built on zoekt, with an MCP stdio server so Claude Code can search your repos without your code leaving the machine."
 tags: mcp, claude-code, code-search, privacy, zoekt, go, developer-tools
-ai_context: "Blog post about code-search-local (csl), a Go tool that indexes local git repositories with zoekt and exposes them to Claude Code through an MCP stdio server with eight tools. It began as a fallback inside kitty-session (ks) on 2026-04-10, gained an MCP server and repo health tools, and was split into its own tool on 2026-04-16. The post argues code search for agents should run locally for privacy, latency, offline use and no lock-in, and names its limits: a heavy zoekt dependency, slow first-run indexing, duplicated repo discovery code and a slower fallback when the daemon is down. The code lives at github.com/mad01/thismoon/tree/main/services/csl."
+ai_context: "Blog post about code-search-local (csl), a Go tool that indexes local git repositories with zoekt and exposes them to Claude Code through an MCP stdio server with eight tools. It began as a fallback inside kitty-session (ks) on 2026-04-10, gained an MCP server and repo health tools, and was split into its own tool on 2026-04-16. The post argues code search for agents should run locally for privacy, latency, offline use and no lock-in, and names its limits: a heavy zoekt dependency, slow first-run indexing, duplicated repo discovery code and a slower fallback when the daemon is down. The code lives at github.com/mad01/code-search-local."
 ---
 
 # Your code-search MCP shouldn't leave your laptop
