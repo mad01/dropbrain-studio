@@ -478,7 +478,7 @@
 <p>The check only knows if a record exists. A pointer that names the wrong record still passes, and the moondb fault the reviewers caught was exactly that. Contract doc comments, short local reasons and belt&rsquo;s long guard spec comments were left alone. So most comment text was never touched. About 22 things in the code that looked wrong were seen once and never confirmed, such as an unreachable branch in t-man&rsquo;s reconciler and a dead case in belt.</p>
 <p>Record 0005 still says &ldquo;Accepted (rollout in progress)&rdquo; because nobody checked whether the rollout finished. The record numbers have gaps. Renumbering would touch about 190 pointers, so I left them. The agent-sync fix still prints a warning before the error line when a check ends in an error, and my check of it on the installed binary was not a real <code>ralph doctor</code> run with a warning, because my live config had no broken overlay to trigger one.</p>
 <p>The eval was one run per case. A firmer one, with three runs per case and partial credit for amendments, is not built. Two repos, one owner, one day.</p>
-<p>I don&rsquo;t know if the full read caught everything. Writing the records found 8 wrong comments it had kept. There are probably more. The skill is in <a href="https://github.com/mad01/thismoon/blob/main/skills/decision-records/SKILL.md">thismoon</a>.</p>
+<p>I don&rsquo;t know if the full read caught everything. Writing the records found 8 wrong comments it had kept. There are probably more. The skill is in <a href="https://github.com/mad01/skills/blob/main/skills/decision-records/SKILL.md">mad01/skills</a>.</p>
                 </article>
             </div>
         </main>
