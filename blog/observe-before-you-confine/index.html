@@ -9,7 +9,7 @@
     <meta property="og:description" content="Some tools I do not trust, and for others I am not sure what access they need. srtspec observe runs a process on macOS without blocking it, logs what the sandbox would have denied, and suggests the config.">
     <meta property="og:type" content="article">
     <meta property="og:url" content="https://dropbrain.io/blog/observe-before-you-confine/">
-    <meta property="og:image" content="https://dropbrain.io/blog/images/observe-then-block.png">
+    <meta property="og:image" content="https://dropbrain.io/blog/images/observe-then-block.jpg">
     <script>try{if(localStorage.getItem('db-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
     <link rel="stylesheet" href="/assets/theme.css">
     <link rel="stylesheet" href="/assets/site.css">
@@ -325,7 +325,7 @@
 <blockquote>
 <p>can we assess how to enable sandboxing with srtspec run, it might be that we can add a srtspec run in monitoring mode where we can run something passive but log. this is intended to be used to first understand and also to audit what is used.</p>
 </blockquote>
-<p><img alt="Under observe the gate is open and a log writes down what passes. Under run the gate is shut, and only what I kept gets through." src="/blog/images/observe-then-block.png" />
+<p><img alt="Under observe the gate is open and a log writes down what passes. Under run the gate is shut, and only what I kept gets through." src="/blog/images/observe-then-block.jpg" />
 <p class="image-caption">Under observe the gate is open and a log writes down what passes. Under run the gate is shut, and only what I kept gets through.</p></p>
 <h2 id="allow-everything-report-what-would-be-denied">Allow everything, report what would be denied</h2>
 <p>srt has no log-only switch. I had the source read to be sure, version 0.0.83. On macOS it builds a seatbelt profile that starts with <code>(deny default ...)</code> and hands it to <code>/usr/bin/sandbox-exec</code>. And its own log monitor only keeps lines that contain &ldquo;deny&rdquo;.</p>
@@ -441,7 +441,7 @@ extra:
         "name": "dropbrain studio"
     },
     "url": "https://dropbrain.io/blog/observe-before-you-confine/",
-    "image": "https://dropbrain.io/blog/images/observe-then-block.png"
+    "image": "https://dropbrain.io/blog/images/observe-then-block.jpg"
 }
     </script>
 

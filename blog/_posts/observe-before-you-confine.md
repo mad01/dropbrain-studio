@@ -4,7 +4,7 @@ date: 2027-01-01
 slug: observe-before-you-confine
 description: "Some tools I do not trust, and for others I am not sure what access they need. srtspec observe runs a process on macOS without blocking it, logs what the sandbox would have denied, and suggests the config."
 tags: claude-code, mcp, sandboxing, security, macos, developer-tools
-image: "/blog/images/observe-then-block.png"
+image: "/blog/images/observe-then-block.jpg"
 ai_context: "Blog post about srtspec observe and srtspec audit --suggest, two additions to srtspec (github.com/mad01/srtspec), a Go tool that renders access manifests to settings for Anthropic's sandbox runtime (srt) on macOS and launches processes under it. Observe shipped in srtspec 0.6.0 and the suggest mode in 0.7.0. Observe rewrites the seatbelt profile so that everything is allowed and what the real policy would have denied is reported to the kernel log, with no root needed; the srt proxy lets every host through and logs the ones off the allow list. There are two uses: seeing what an untrusted tool sends before blocking it, and finding the access a trusted tool needs. The post tells the build in order, including report lines that are never stored and need a live log stream, a filter that was too loose and gave a false finding, and a shell path that was dropped because observe takes about 3.7 seconds for a no-op against 0.15 for run. Two real runs: the humanizer MCP server, whose manifest turned out to be complete, and the csl MCP server, started from a near-empty manifest, which gave 13,823 grouped rows and one request to a Datadog log intake host. A second pair of runs showed it comes from the claude command line program that one csl tool starts: it is Claude Code's documented default metrics, and it stops when CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 is set. It also gives the steps for a launchd service. Limits: nothing is blocked during an observe run, proxy rows carry no process name, only exercised code paths show up, csl has not yet been run confined with a finished manifest, and it is macOS only, checked on macOS 26."
 ---
 
@@ -18,7 +18,7 @@ So I asked for this:
 
 > can we assess how to enable sandboxing with srtspec run, it might be that we can add a srtspec run in monitoring mode where we can run something passive but log. this is intended to be used to first understand and also to audit what is used.
 
-![Under observe the gate is open and a log writes down what passes. Under run the gate is shut, and only what I kept gets through.](/blog/images/observe-then-block.png)
+![Under observe the gate is open and a log writes down what passes. Under run the gate is shut, and only what I kept gets through.](/blog/images/observe-then-block.jpg)
 
 ## Allow everything, report what would be denied
 
