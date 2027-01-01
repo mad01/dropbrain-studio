@@ -167,7 +167,7 @@
                 <h1>Blog</h1>
                 <p>App updates, developer tools and engineering notes.</p>
                 <ul class="facts">
-                    <li>Posts <b>42</b></li>
+                    <li>Posts <b>43</b></li>
                     <li>Since <b>2015</b></li>
                 </ul>
             </div>
@@ -176,43 +176,44 @@
                 <section aria-labelledby="latest-title">
                     <h2 class="label" id="latest-title">Latest</h2>
                     <article class="feature">
-                        <div class="media"><time class="date" datetime="2026-12-11">Dec 11, 2026</time></div>
+                        <div class="media"><time class="date" datetime="2027-01-01">Jan 01, 2027</time><img src="/blog/images/observe-then-block.jpg" alt=""></div>
                         <div>
                             <div class="tags"><span class="on">Latest</span><span class="off">claude-code</span></div>
-                            <h2><a href="/blog/csl-ask-monthly-report/">Monthly report: did csl_ask add value</a></h2>
-                            <p class="desc">One month of Claude Code session transcripts on what csl_ask did and what it cost, set against the session model reading the same files itself.</p>
+                            <h2><a href="/blog/observe-before-you-confine/">Watch what a tool does before you sandbox it</a></h2>
+                            <p class="desc">Some tools I do not trust, and for others I am not sure what access they need. srtspec observe runs a process on macOS without blocking it, logs what the sandbox would have denied, and suggests the config.</p>
                         </div>
                     </article>
                 </section>
 
                 <section id="all-posts" aria-labelledby="archive-title">
-                    <h2 class="label" id="archive-title">All posts <span id="post-count" aria-live="polite">42</span></h2>
+                    <h2 class="label" id="archive-title">All posts <span id="post-count" aria-live="polite">43</span></h2>
                     <div class="controls" id="post-controls" hidden>
                         <label class="control">
                             <span class="mono-label">Tag</span>
                             <select id="filter-tag">
                                 <option value="">All tags</option>
+                                <option value="claude-code">claude-code (10)</option>
+                                <option value="developer-tools">developer-tools (10)</option>
                                 <option value="python">python (10)</option>
-                                <option value="claude-code">claude-code (9)</option>
-                                <option value="developer-tools">developer-tools (9)</option>
+                                <option value="mcp">mcp (7)</option>
                                 <option value="docker">docker (6)</option>
                                 <option value="go">go (6)</option>
-                                <option value="mcp">mcp (6)</option>
                                 <option value="testing">testing (6)</option>
                                 <option value="ai">ai (4)</option>
                                 <option value="code-search">code-search (4)</option>
                                 <option value="ios">ios (4)</option>
                                 <option value="aws">aws (3)</option>
+                                <option value="macos">macos (3)</option>
                                 <option value="privacy">privacy (3)</option>
+                                <option value="security">security (3)</option>
                                 <option value="backup">backup (2)</option>
                                 <option value="bash">bash (2)</option>
                                 <option value="concurrency">concurrency (2)</option>
                                 <option value="health">health (2)</option>
                                 <option value="jenkins">jenkins (2)</option>
-                                <option value="macos">macos (2)</option>
                                 <option value="migraine">migraine (2)</option>
                                 <option value="productivity">productivity (2)</option>
-                                <option value="security">security (2)</option>
+                                <option value="sandboxing">sandboxing (2)</option>
                                 <option value="selenium">selenium (2)</option>
                                 <option value="swift">swift (2)</option>
                                 <option value="zsh">zsh (2)</option>
@@ -233,6 +234,10 @@
                         </label>
                     </div>
                     <div id="post-rows">
+                        <a class="post" href="/blog/observe-before-you-confine/" data-date="2027-01-01" data-tags="claude-code|mcp|sandboxing|security|macos|developer-tools" data-search="watch what a tool does before you sandbox it some tools i do not trust, and for others i am not sure what access they need. srtspec observe runs a process on macos without blocking it, logs what the sandbox would have denied, and suggests the config. claude-code mcp sandboxing security macos developer-tools">
+                            <time datetime="2027-01-01">Jan 01, 2027</time>
+                            <span><span class="title">Watch what a tool does before you sandbox it</span><span class="row-tags">claude-code · mcp</span></span>
+                        </a>
                         <a class="post" href="/blog/csl-ask-monthly-report/" data-date="2026-12-11" data-tags="claude-code|code-search|developer-tools|ai" data-search="monthly report: did csl_ask add value one month of claude code session transcripts on what csl_ask did and what it cost, set against the session model reading the same files itself. claude-code code-search developer-tools ai">
                             <time datetime="2026-12-11">Dec 11, 2026</time>
                             <span><span class="title">Monthly report: did csl_ask add value</span><span class="row-tags">claude-code · code-search</span></span>

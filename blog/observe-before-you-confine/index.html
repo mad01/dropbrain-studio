@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Watch what a tool does before you sandbox it — dropbrain blog</title>
+    <meta name="description" content="Some tools I do not trust, and for others I am not sure what access they need. srtspec observe runs a process on macOS without blocking it, logs what the sandbox would have denied, and suggests the config.">
+    <meta property="og:title" content="Watch what a tool does before you sandbox it">
+    <meta property="og:description" content="Some tools I do not trust, and for others I am not sure what access they need. srtspec observe runs a process on macOS without blocking it, logs what the sandbox would have denied, and suggests the config.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://dropbrain.io/blog/observe-before-you-confine/">
+    <meta property="og:image" content="https://dropbrain.io/blog/images/observe-then-block.jpg">
+    <script>try{if(localStorage.getItem('db-theme')==='dark')document.documentElement.setAttribute('data-theme','dark')}catch(e){}</script>
+    <link rel="stylesheet" href="/assets/theme.css">
+    <link rel="stylesheet" href="/assets/site.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/styles/atom-one-dark.min.css">
+    <style>
+[hidden] { display: none !important; }
+
+.mono-label {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+/* ── Top block ── */
+.post-head { padding: 72px 0 48px; }
+.back { padding-top: 6px; }
+.back:hover { color: var(--text); }
+
+.post-title {
+    font-size: clamp(2.2rem, 4.2vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+    max-width: 18em;
+    text-wrap: balance;
+}
+
+.post-lead {
+    margin-top: 22px;
+    max-width: 36em;
+    font-size: 1.2rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+.post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.post-meta div { min-width: 0; }
+
+.post-meta dd {
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 0.82rem;
+    color: var(--text);
+}
+
+/* ── Sidebar ── */
+.post-body {
+    padding-top: 48px;
+    border-top: 1px solid var(--border);
+}
+
+.side {
+    position: sticky;
+    top: 40px;
+    max-width: 22em;
+    max-height: calc(100vh - 80px);
+    overflow-y: auto;
+}
+
+.side > * + * { margin-top: 28px; }
+
+.toc {
+    list-style: none;
+    margin-top: 14px;
+    border-left: 1px solid var(--border);
+}
+
+.toc a {
+    display: block;
+    margin-left: -1px;
+    padding: 6px 0 6px 14px;
+    border-left: 1px solid transparent;
+    font-size: 0.88rem;
+    line-height: 1.35;
+    color: var(--text-muted);
+    transition: color 0.15s, border-color 0.15s;
+}
+
+.toc a:hover { color: var(--text); }
+.toc a[aria-current] { color: var(--text); border-left-color: var(--text); }
+
+.progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.progress-track { flex: 1; height: 2px; background: var(--border); }
+.progress-bar { display: block; width: 0; height: 100%; background: var(--text); }
+
+.progress-pct {
+    min-width: 4ch;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+}
+
+/* ── Article ── */
+.post-content {
+    max-width: 68ch;
+    font-size: 1.05rem;
+    color: var(--text-secondary);
+}
+
+.post-content > :first-child { margin-top: 0; }
+
+.post-content h1,
+.post-content h2,
+.post-content h3,
+.post-content h4 {
+    font-weight: 600;
+    color: var(--text);
+    scroll-margin-top: 32px;
+}
+
+.post-content h1 {
+    font-size: 1.7rem;
+    line-height: 1.2;
+    letter-spacing: -0.025em;
+    margin: 48px 0 16px;
+}
+
+.post-content h2 {
+    font-size: 1.45rem;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    margin: 48px 0 14px;
+}
+
+.post-content h3 {
+    font-size: 1.15rem;
+    letter-spacing: -0.015em;
+    margin: 32px 0 12px;
+}
+
+.post-content h4 {
+    font-size: 1rem;
+    margin: 28px 0 10px;
+    color: var(--text-secondary);
+}
+
+.post-content p {
+    line-height: 1.72;
+    margin-bottom: 18px;
+}
+
+.post-content ul,
+.post-content ol {
+    margin: 0 0 18px 24px;
+    line-height: 1.72;
+}
+
+.post-content li { margin-bottom: 6px; }
+.post-content li::marker { color: var(--text-muted); }
+
+.post-content blockquote {
+    margin: 24px 0;
+    padding: 2px 0 2px 20px;
+    border-left: 2px solid var(--border-hover);
+}
+
+.post-content blockquote p {
+    font-style: italic;
+    margin-bottom: 0;
+}
+
+.post-content code {
+    font-family: var(--mono);
+    font-size: 0.86em;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1px 5px;
+    color: var(--text);
+}
+
+.post-content pre {
+    margin: 24px 0;
+    overflow-x: auto;
+    background: #282c34;
+    padding: 16px 18px;
+}
+
+.post-content pre code {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    color: #abb2bf; /* atom-one-dark foreground: code blocks stay dark in both themes */
+}
+
+.post-content img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 24px 0;
+    border: 1px solid var(--border);
+}
+
+.post-content .image-caption {
+    margin: -12px 0 24px;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    color: var(--text-muted);
+}
+
+.post-content a {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--border-hover);
+    transition: text-decoration-color 0.15s;
+}
+
+.post-content a:hover { text-decoration-color: var(--text); }
+
+.post-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    font-size: 0.92rem;
+}
+
+.post-content th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--text);
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--border-hover);
+}
+
+.post-content td {
+    padding: 10px 14px 10px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.post-content hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 40px 0;
+}
+
+@media (max-width: 960px) {
+    .post-head { padding: 48px 0 36px; row-gap: 20px; }
+    .post-body { padding-top: 32px; row-gap: 24px; }
+    .side { position: static; max-height: none; overflow: visible; }
+    .toc-nav, .progress { display: none; }
+    .side > * + * { margin-top: 0; }
+}
+
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header class="site-header">
+            <a href="/" class="wordmark">dropbrain<span>.studio</span></a>
+            <nav class="site-nav">
+                <a href="/">Apps</a>
+                <a href="/blog/" aria-current="page">Blog</a>
+                <a href="/support.html">Support</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="shell post-head">
+                <a class="back mono-label" href="/blog/">&larr; All posts</a>
+                <header>
+                    <h1 class="post-title">Watch what a tool does before you sandbox it</h1>
+                    <p class="post-lead">Some tools I do not trust, and for others I am not sure what access they need. srtspec observe runs a process on macOS without blocking it, logs what the sandbox would have denied, and suggests the config.</p>
+                    <dl class="post-meta">
+                        <div><dt class="mono-label">Published</dt><dd><time datetime="2027-01-01">Jan 01, 2027</time></dd></div>
+                        <div><dt class="mono-label">Tags</dt><dd>claude-code, mcp, sandboxing, security, macos, developer-tools</dd></div>
+                        <div><dt class="mono-label">Reading time</dt><dd>9 min</dd></div>
+                    </dl>
+                </header>
+            </div>
+
+            <div class="shell post-body">
+                <aside class="side">
+                    <nav class="toc-nav" aria-labelledby="toc-title">
+                        <p class="mono-label" id="toc-title">On this page</p>
+                        <ol class="toc">
+                            <li><a href="#allow-everything-report-what-would-be-denied">Allow everything, report what would be denied</a></li>
+                            <li><a href="#a-tool-i-trust">A tool I trust</a></li>
+                            <li><a href="#one-request-to-datadog">One request to Datadog</a></li>
+                            <li><a href="#a-service-that-launchd-keeps-alive">A service that launchd keeps alive</a></li>
+                            <li><a href="#what-observe-does-not-do">What observe does not do</a></li>
+                        </ol>
+                    </nav>
+                    <div class="progress" id="read-progress" hidden>
+                        <span class="progress-track"><span class="progress-bar" id="read-bar"></span></span>
+                        <span class="progress-pct" id="read-pct">0%</span>
+                    </div>
+                    <p class="mono-label">9 min read</p>
+                </aside>
+                <article class="post-content">
+<p>Sometimes I don&rsquo;t trust a tool, and sometimes I trust it but I&rsquo;m not 100 on all the files and folders and hosts it needs. In both cases I now run it once with nothing blocked and a log of what it does, and write the sandbox config from that log.</p>
+<p>I run my local MCP servers and small web services inside Anthropic&rsquo;s sandbox runtime, <a href="https://github.com/anthropics/sandbox-runtime">srt</a>. Each process has an access manifest, and a Go tool called <a href="https://github.com/mad01/srtspec">srtspec</a> renders it to srt settings and launches the process with <code>srtspec run</code>, installed as <code>srt-run</code>. I wrote about that part in <a href="/blog/sandboxing-local-services-and-mcp-servers/">an earlier post</a>. What it did not solve is where the manifest comes from. I would confine the process, watch it break, read the denial, widen the manifest and try again, one denial at a time.</p>
+<p>So I asked for this:</p>
+<blockquote>
+<p>can we assess how to enable sandboxing with srtspec run, it might be that we can add a srtspec run in monitoring mode where we can run something passive but log. this is intended to be used to first understand and also to audit what is used.</p>
+</blockquote>
+<p><img alt="Under observe the gate is open and a log writes down what passes. Under run the gate is shut, and only what I kept gets through." src="/blog/images/observe-then-block.jpg" />
+<p class="image-caption">Under observe the gate is open and a log writes down what passes. Under run the gate is shut, and only what I kept gets through.</p></p>
+<h2 id="allow-everything-report-what-would-be-denied">Allow everything, report what would be denied</h2>
+<p>srt has no log-only switch. I had the source read to be sure, version 0.0.83. On macOS it builds a seatbelt profile that starts with <code>(deny default ...)</code> and hands it to <code>/usr/bin/sandbox-exec</code>. And its own log monitor only keeps lines that contain &ldquo;deny&rdquo;.</p>
+<p>Other tools that record what a process touches on macOS use <code>eslogger</code> or <code>fs_usage</code>, and both need root. The workflow I wanted exists on Linux, where AppArmor has a complain mode that logs and does not block, and <code>aa-logprof</code> turns that log into profile lines.</p>
+<p>There is a way to get the same on macOS without root, and I found nobody using it. A seatbelt rule can carry <code>(with report)</code>. If you rewrite the profile so the default is <code>(allow default (with report))</code>, and turn every <code>(deny ...)</code> rule into an <code>(allow ... (with report))</code>, the kernel lets everything through and logs it. The normal allow rules stay as they are, so they log nothing. What ends up in the log is only what the real policy would have denied.</p>
+<p>The first probes found no log lines at all. We had looked with <code>log show</code>, and these lines are never stored, so it finds none. Only a live <code>log stream</code> sees them, and it has to be running before the process starts.</p>
+<p>Then the spike gave me a finding that was false. It said one MCP server ran <code>launchctl</code> 20 times. Every process under srt gets a log tag that ends in the same <code>_SBX</code>, and our filter matched on that ending. So it picked up lines from every sandboxed process on the machine. The part that is unique is the random string before it.</p>
+<p>With that fixed it went into srtspec as <code>srtspec observe</code>, which takes the same arguments as <code>srtspec run</code>. Only the command word turns it on. There is no environment variable, marker file or settings key for it. It also says what it is when it starts:</p>
+<pre><code>$ srtspec observe ~/.config/srt/humanizer.json \
+    ~/code/bin/humanizer mcp
+srt-run: humanizer runtime bun observe: NOT confined,
+  would-be denials go to
+  ~/.local/state/srtspec/observe/humanizer.jsonl
+</code></pre>
+<p>If the log stream is not up within 10 seconds, observe refuses to start, because then nothing would be recorded.</p>
+<p>Hosts go another way, as srt filters those in a proxy. Under observe the proxy lets every host through and logs the ones that are not on the allow list. srt also has a second guard that refuses names pointing back at your own machine, and I asked if those could pass too. &ldquo;let it through and log it&rdquo;. The first version opened the address for 250 ms, which broke on tunnels that are kept alive. So now that exact address and port stays open for the rest of the run.</p>
+<p>I had asked about three kinds of process: MCP servers, services, and the commands a model runs in a shell. The last one did not work out. A command that does nothing takes 0.15 seconds under <code>run</code> and about 3.7 under <code>observe</code>, so wrapping every shell command an agent runs would add around 3.5 seconds to each. Putting the whole agent session under one observe run doesn&rsquo;t work either. macOS does not let a sandboxed process start another sandbox, so every MCP server that starts sandboxed would break:</p>
+<pre><code>sandbox-exec: sandbox_apply: Operation not permitted
+inner exit=71
+</code></pre>
+<p>I dropped it. The need is to understand what config is needed, and when we know that we make the config and use <code>run</code>, so observe is temporary anyway.</p>
+<h2 id="a-tool-i-trust">A tool I trust</h2>
+<p><code>srtspec audit &lt;label&gt;</code> groups the log into a table, and with <code>--suggest</code> it prints the manifest lines that would stop the denials, each with the rows behind it. The first version of suggest was too generous. From a single row it printed <code>allowAppleEvents: true</code> as a normal line to add, and srt&rsquo;s own schema says that key removes code-execution isolation. Two review rounds found 17 points, all of them about suggestions that were too wide. Broad switches and whole directories now come out as comments only, and a wildcard from the log never becomes a line.</p>
+<p>I tried it on <a href="https://github.com/mad01/humanizer">humanizer</a>, my MCP server that looks for AI-writing patterns in text. It already had a manifest. All 16 of its tools were called once under observe and all 16 answered. And this is what suggest had to say, without its header and a list of sysctls that srt has no setting for:</p>
+<pre><code>$ srtspec audit humanizer --suggest
+reads:
+  # 3x vale file-read-data, 2x humanizer file-read-data
+  - ~/.CFUserTextEncoding
+extra:
+  network:
+    allowMachLookup:
+      # 3x vale mach-lookup, 2x bash mach-lookup (from the launch),
+      # 2x humanizer mach-lookup
+      - com.apple.diagnosticd
+</code></pre>
+<p>That is noise. Programs on macOS read that text encoding file and look up that diagnostics service when they start, and humanizer works with both denied. Three of its tools call a language model over the network, and those hosts are not in the output because the manifest already allows them. So the manifest was complete, and I added nothing.</p>
+<h2 id="one-request-to-datadog">One request to Datadog</h2>
+<p>csl, my local code search, was the other kind of case. It had no sandbox config at all. I started its MCP server from a near-empty manifest that allowed reads of its own binary folder, writes to temp and no hosts. The first try was wasted, as the wrapper was started without the <code>mcp</code> argument and csl just printed its help text. On the second, 15 read-only tools were called and all 15 answered.</p>
+<p>The log had 13,823 grouped rows. Most were reads of my code folder, by csl and by the <code>git</code> it starts, which is what a code search should be doing. The network rows were fewer:</p>
+<pre><code>COUNT  SRC     PROC    OP                TARGET
+7      kernel  csl     network-outbound  ~/.config/csl/search-daemon.sock
+6      proxy           network-host      api.anthropic.com:443
+2      proxy           network-address   csl.this:80
+                                           (resolved to a loopback address)
+2      proxy           network-host      csl.this:80
+1      kernel  csl     network-outbound  remote:*:11434
+1      proxy           network-host      http-intake.logs.us5.datadoghq.com:443
+</code></pre>
+<p><code>csl.this</code> is my local name for csl&rsquo;s own web page, and 11434 is the local Ollama server it uses for embeddings. The last row is a Datadog log intake host, and nobody had gone looking for that. I wrote csl, and there is no such host in its source.</p>
+<p>One of its tools, <a href="/blog/csl-ask-let-the-small-model-read/">csl ask</a>, starts the <code>claude</code> command line program as a worker. That program shows up in the same log under its own name, reading its skills and plugins and writing session files. And it starts the macOS <code>security</code> tool, which read the keychain. I think the Datadog request came from <code>claude</code> too. The log has <code>claude</code> running for about 2 seconds, and the request sits inside that window, 3 milliseconds after the last of its six calls to <code>api.anthropic.com</code>. A proxy row has no process name, so that alone is not proof.</p>
+<p>So I ran that one tool twice more under observe, once as it is and once with Claude Code&rsquo;s switch for non-essential traffic set. These are the hosts each run asked for:</p>
+<pre><code># as it is
+   6 api.anthropic.com:443
+   1 http-intake.logs.us5.datadoghq.com:443
+
+# CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+   2 api.anthropic.com:443
+</code></pre>
+<p>With the switch set the Datadog request is gone, so it was <code>claude</code>. It is also expected. Claude Code&rsquo;s <a href="https://code.claude.com/docs/en/data-usage">data usage page</a> says it sends metrics on latency, reliability and usage to Anthropic and to &ldquo;third-party logging infrastructure&rdquo;, and that these never include your code, prompts or file paths. The page does not name the vendor, and observe did. <code>DISABLE_TELEMETRY=1</code> turns the metrics off, and <code>CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1</code> turns off all non-essential traffic at once.</p>
+<p>If I had written this manifest by guessing I would have listed the code folder, csl&rsquo;s config folder, the Ollama models and the two local ports. I would have missed that a whole second program comes along with one tool.</p>
+<p>Suggest lists the Datadog host like any other host:</p>
+<pre><code>  # 1x proxy network-host
+  - http-intake.logs.us5.datadoghq.com:443
+</code></pre>
+<p>It does not know what telemetry is. I have to decide that, and for a tool you don&rsquo;t trust this is the line to look for. Leave it out of the manifest and <code>run</code> refuses the request. I have not finished the csl manifest or run csl confined yet, so I haven&rsquo;t seen how it behaves with that host refused.</p>
+<h2 id="a-service-that-launchd-keeps-alive">A service that launchd keeps alive</h2>
+<p>Services under launchd need one more trick. I run mine through a small service manager, <a href="https://github.com/mad01/t-man">t-man</a>, and the one I tried was a small status page service. Stopping it and starting it by hand under observe failed twice, because launchd restarted the original within a second and it took the port:</p>
+<pre><code>listen tcp 127.0.0.1:7426: bind: address already in use
+</code></pre>
+<p>What worked was to let launchd start the observed one:</p>
+<pre><code>$ t-man add --name status -- \
+    ~/code/bin/srtspec observe ~/.config/srt/status.json \
+    ~/code/bin/status serve --port 7426
+</code></pre>
+<ol>
+<li>Register the service again with the same <code>t-man add</code> line, with <code>srtspec observe</code> in place of <code>srt-run</code>.</li>
+<li>Use the service for a while.</li>
+<li>Run <code>srtspec audit &lt;label&gt; --suggest</code>.</li>
+<li>Put the lines you can explain in the manifest.</li>
+<li>Register the original line again.</li>
+</ol>
+<p>The service is not confined between the first step and the last. Mine ran for about 80 seconds, and the status binary itself needed nothing new. The 53 rows came from tools it starts, such as <code>launchctl</code> and <code>osascript</code>. I suspected from this that its notification banners were failing under the real policy, since <code>osascript</code> had asked for about 15 system services that are denied. A test banner was delivered fine.</p>
+<h2 id="what-observe-does-not-do">What observe does not do</h2>
+<p>It does not protect you. A tool you don&rsquo;t trust runs with your full access while you watch it, and whatever it sends is really sent that one time.</p>
+<p>It also only sees what the run exercised. A tool that phones home once a week, or from a feature you never touched, won&rsquo;t show up. The kernel counts are minimums as the log stream can drop lines. Suggest reads only the log, so it can propose a path that the manifest denies on purpose, such as an <code>.env</code> file, and you have to read the lines before you add them.</p>
+<p>Suggest copies a few of srt&rsquo;s internals, such as its list of protected paths, and if srt changes those the suggestions go wrong without a test noticing. The last round of fixes to it was checked by the session that wrote them, with no fresh review after. All of this is macOS only, and I have only checked it on macOS 26.</p>
+<p>The commands my coding agent runs in its shell are still neither observed nor confined by any of this.</p>
+<p><code>observe</code> is in <a href="https://github.com/mad01/srtspec">srtspec</a> from 0.6.0 and <code>audit --suggest</code> from 0.7.0. The design decision is recorded in <a href="https://github.com/mad01/thismoon">thismoon</a>.</p>
+                </article>
+            </div>
+        </main>
+
+        <footer class="site-footer">
+            <p>&copy; 2026 dropbrain</p>
+            <div>
+                <p>All apps: zero tracking, zero ads, your data stays yours.</p>
+                <p><a href="/support.html">Support</a></p>
+            </div>
+        </footer>
+    </div>
+
+    <section class="ai-context" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);" aria-hidden="true">Blog post about srtspec observe and srtspec audit --suggest, two additions to srtspec (github.com/mad01/srtspec), a Go tool that renders access manifests to settings for Anthropic&#x27;s sandbox runtime (srt) on macOS and launches processes under it. Observe shipped in srtspec 0.6.0 and the suggest mode in 0.7.0. Observe rewrites the seatbelt profile so that everything is allowed and what the real policy would have denied is reported to the kernel log, with no root needed; the srt proxy lets every host through and logs the ones off the allow list. There are two uses: seeing what an untrusted tool sends before blocking it, and finding the access a trusted tool needs. The post tells the build in order, including report lines that are never stored and need a live log stream, a filter that was too loose and gave a false finding, and a shell path that was dropped because observe takes about 3.7 seconds for a no-op against 0.15 for run. Two real runs: the humanizer MCP server, whose manifest turned out to be complete, and the csl MCP server, started from a near-empty manifest, which gave 13,823 grouped rows and one request to a Datadog log intake host. A second pair of runs showed it comes from the claude command line program that one csl tool starts: it is Claude Code&#x27;s documented default metrics, and it stops when CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1 is set. It also gives the steps for a launchd service. Limits: nothing is blocked during an observe run, proxy rows carry no process name, only exercised code paths show up, csl has not yet been run confined with a finished manifest, and it is macOS only, checked on macOS 26.</section>
+
+    <script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Watch what a tool does before you sandbox it",
+    "datePublished": "2027-01-01",
+    "description": "Some tools I do not trust, and for others I am not sure what access they need. srtspec observe runs a process on macOS without blocking it, logs what the sandbox would have denied, and suggests the config.",
+    "author": {
+        "@type": "Organization",
+        "name": "dropbrain studio"
+    },
+    "url": "https://dropbrain.io/blog/observe-before-you-confine/",
+    "image": "https://dropbrain.io/blog/images/observe-then-block.jpg"
+}
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/gh/highlightjs/cdn-release@11/build/highlight.min.js"></script>
+    <script>hljs.highlightAll();</script>
+    <script>
+(function () {
+    var article = document.querySelector('.post-content');
+    var progress = document.getElementById('read-progress');
+    if (!article || !progress) return;
+    var bar = document.getElementById('read-bar');
+    var pct = document.getElementById('read-pct');
+    var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+    var heads = links.map(function (link) {
+        return document.getElementById(link.getAttribute('href').slice(1));
+    });
+    var queued = false;
+
+    function readShare() {
+        var box = article.getBoundingClientRect();
+        var span = box.height - window.innerHeight;
+        if (span <= 0) return box.top < window.innerHeight ? 1 : 0;
+        return Math.min(1, Math.max(0, -box.top / span));
+    }
+
+    function currentHeading() {
+        var current = -1;
+        heads.forEach(function (head, i) {
+            if (head && head.getBoundingClientRect().top < window.innerHeight * 0.3) current = i;
+        });
+        return current;
+    }
+
+    function update() {
+        queued = false;
+        var share = Math.round(readShare() * 100);
+        bar.style.width = share + '%';
+        pct.textContent = share + '%';
+        var current = currentHeading();
+        links.forEach(function (link, i) {
+            if (i === current) link.setAttribute('aria-current', 'true');
+            else link.removeAttribute('aria-current');
+        });
+    }
+
+    function queue() {
+        if (queued) return;
+        queued = true;
+        window.requestAnimationFrame(update);
+    }
+
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    progress.hidden = false;
+    update();
+})();
+
+    </script>
+    <script defer src="/assets/theme.js"></script>
+</body>
+</html>
