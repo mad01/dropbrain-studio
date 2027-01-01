@@ -25,16 +25,16 @@ That treats two different problems as one. Some rules are ignored: the rule is r
 
 So I wrote a skill, `claude-md-eval`. It lives in `~/.claude/skills/claude-md-eval/` and has two files: `SKILL.md` and a Python script that mines my Claude Code transcripts.
 
-The script goes through every transcript modified in a window. The window defaults to 31 days, set as a constant called `CUTOFF` that I edit by hand. It doesn't hand transcript content to the model, only counts. What it counts:
+The script goes through every transcript modified in a window. The window defaults to 31 days, set as a constant called `CUTOFF` that I edit by hand. It doesn't hand whole transcripts to the model, only counts, command names and the first 80 characters of an error line. What it counts:
 
-- Bash permission denials, split between top-level sessions and subagents, each one checked against the live allowlist and marked ALLOW, ASK, DENY or NOT-CONFIGURED
+- Bash permission denials, split between top-level sessions (the ones I type in) and subagents (background agents), each one checked against the live allowlist and marked ALLOW, ASK, DENY or NOT-CONFIGURED
 - tool-use denials, by tool
 - parallel calls that got cancelled
 - the same Bash command failing with the same error at least twice
 - the most frequent Bash commands
 - how often each tool gets used overall
 
-The skill reads those aggregates, then goes through my rules and sorts each relevant one into five buckets: fired and helped, ignored, wrong, missing, redundant. For each one it proposes a concrete edit. That can be a change to `CLAUDE.md`, or a change to the permissions in `settings.json`, because sometimes a rule in prose is really a permission that belongs in config.
+The skill reads those aggregates, then goes through my rules and sorts each relevant one into five buckets: fired and helped, ignored, wrong, missing, redundant. Each verdict has to cite evidence, either a count from the script or a named moment in a session. For each one it proposes a concrete edit. That can be a change to `CLAUDE.md`, or a change to the permissions in `settings.json`, because sometimes a rule in prose is really a permission that belongs in config.
 
 It proposes and never applies. The frontmatter looks like this:
 
@@ -43,7 +43,7 @@ name: claude-md-eval
 allowed-tools: [Read, Grep, Glob, Bash, AskUserQuestion]
 ```
 
-No Edit and no Write. Bash is there only so it can run the miner. I read every proposed diff and apply the ones I agree with myself.
+No Edit and no Write, but that list only says which tools run without asking me. It doesn't block the others, and Bash can write files too, so "never applies" is a rule in `SKILL.md` and not a lock. Bash is there only so it can run the miner. I read every proposed diff and apply the ones I agree with myself.
 
 A report has this shape. This is an example to show the format, not a pasted run:
 
@@ -62,16 +62,18 @@ RULE: 28-line block on how to use my CLI   → redundant
 
 The first time I ran it, it flagged a rule as ignored. The evidence looked strong: a safe command had been denied over and over across the logs. The proposed fix was to move the rule into config so it would be enforced instead of asked for.
 
-That sounded right, and it was wrong. When I split interactive sessions from background agents, the interactive sessions had almost no denials. Then I checked the allowlist, and the command was already on it. Every one of those denials came from background agents running in a stricter permission context, which never picked up the allowlist.
+That sounded right, and it was wrong. When I split interactive sessions from background agents, the interactive sessions had almost no denials. Then I checked the allowlist, and the command was already on it. The denials of that command came from background agents running in a stricter permission context, which never picked up the allowlist.
+
+![In one pile the denials looked like an ignored rule, and the split showed they came from background agents (the dots are not real counts)](/blog/images/claude-md-living-system-split-denials.png)
 
 So the eval had made up a finding. It mixed two kinds of session into one pile, and it proposed a change without reading what the config already allowed.
 
 I wrote the fix into the skill as step 2 of its procedure: split the scope and cross-reference the allowlist before proposing anything. The skill calls it "the step that stops the eval from inventing work". That's also why the miner splits denials into top-level and subagent, and checks each one against the live allowlist.
 
-Step 2 is an instruction in `SKILL.md`, not code. The model follows it the way it follows any other instruction, which is the exact thing this skill exists to check.
+The miner only labels the denials. Step 2 itself is an instruction in `SKILL.md`, not code. The model follows it the way it follows any other instruction, which is the exact thing this skill exists to check.
 
 Some findings it can only pass on. If a subagent gets denied a command that's already allowlisted, that's a permission-inheritance issue in the framework. Nothing in my `CLAUDE.md` or my top-level config fixes it, so the skill just reports it as that.
 
-A missing rule is hard too. The skill only turns a missing finding into a new rule if the correction looks likely to happen again, and it can't really know that.
+A missing rule is hard too. The skill only turns a missing finding into a new rule if the mistake behind it looks likely to happen again, and it can't really know that.
 
 The skill and the transcript miner are in a gist, [`SKILL.md` and the transcript miner](https://gist.github.com/mad01/24c7834d949d18217b88c20747bb12a5), and you drop both into `~/.claude/skills/claude-md-eval/`.

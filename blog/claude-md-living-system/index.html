@@ -295,7 +295,7 @@
                     <dl class="post-meta">
                         <div><dt class="mono-label">Published</dt><dd><time datetime="2026-06-03">Jun 03, 2026</time></dd></div>
                         <div><dt class="mono-label">Tags</dt><dd>claude-code, ai, developer-tools, workflow</dd></div>
-                        <div><dt class="mono-label">Reading time</dt><dd>4 min</dd></div>
+                        <div><dt class="mono-label">Reading time</dt><dd>5 min</dd></div>
                     </dl>
                 </header>
             </div>
@@ -313,7 +313,7 @@
                         <span class="progress-track"><span class="progress-bar" id="read-bar"></span></span>
                         <span class="progress-pct" id="read-pct">0%</span>
                     </div>
-                    <p class="mono-label">4 min read</p>
+                    <p class="mono-label">5 min read</p>
                 </aside>
                 <article class="post-content">
 <p>My global <code>CLAUDE.md</code> had crept past two hundred lines, and I no longer knew which rules still mattered. Some I added after a bad session months back. Some I copied from a thread. A few I&rsquo;m fairly sure the model never obeyed at all.</p>
@@ -324,21 +324,21 @@
 <p>That treats two different problems as one. Some rules are ignored: the rule is right, the model just didn&rsquo;t follow it. Others are wrong: the model followed it and the result was bad. Making a rule louder helps an ignored rule a little. It makes a wrong rule fail more confidently. I couldn&rsquo;t tell the two apart without looking at what actually happened in sessions.</p>
 <h2 id="the-skill">The skill</h2>
 <p>So I wrote a skill, <code>claude-md-eval</code>. It lives in <code>~/.claude/skills/claude-md-eval/</code> and has two files: <code>SKILL.md</code> and a Python script that mines my Claude Code transcripts.</p>
-<p>The script goes through every transcript modified in a window. The window defaults to 31 days, set as a constant called <code>CUTOFF</code> that I edit by hand. It doesn&rsquo;t hand transcript content to the model, only counts. What it counts:</p>
+<p>The script goes through every transcript modified in a window. The window defaults to 31 days, set as a constant called <code>CUTOFF</code> that I edit by hand. It doesn&rsquo;t hand whole transcripts to the model, only counts, command names and the first 80 characters of an error line. What it counts:</p>
 <ul>
-<li>Bash permission denials, split between top-level sessions and subagents, each one checked against the live allowlist and marked ALLOW, ASK, DENY or NOT-CONFIGURED</li>
+<li>Bash permission denials, split between top-level sessions (the ones I type in) and subagents (background agents), each one checked against the live allowlist and marked ALLOW, ASK, DENY or NOT-CONFIGURED</li>
 <li>tool-use denials, by tool</li>
 <li>parallel calls that got cancelled</li>
 <li>the same Bash command failing with the same error at least twice</li>
 <li>the most frequent Bash commands</li>
 <li>how often each tool gets used overall</li>
 </ul>
-<p>The skill reads those aggregates, then goes through my rules and sorts each relevant one into five buckets: fired and helped, ignored, wrong, missing, redundant. For each one it proposes a concrete edit. That can be a change to <code>CLAUDE.md</code>, or a change to the permissions in <code>settings.json</code>, because sometimes a rule in prose is really a permission that belongs in config.</p>
+<p>The skill reads those aggregates, then goes through my rules and sorts each relevant one into five buckets: fired and helped, ignored, wrong, missing, redundant. Each verdict has to cite evidence, either a count from the script or a named moment in a session. For each one it proposes a concrete edit. That can be a change to <code>CLAUDE.md</code>, or a change to the permissions in <code>settings.json</code>, because sometimes a rule in prose is really a permission that belongs in config.</p>
 <p>It proposes and never applies. The frontmatter looks like this:</p>
 <pre><code class="language-yaml">name: claude-md-eval
 allowed-tools: [Read, Grep, Glob, Bash, AskUserQuestion]
 </code></pre>
-<p>No Edit and no Write. Bash is there only so it can run the miner. I read every proposed diff and apply the ones I agree with myself.</p>
+<p>No Edit and no Write, but that list only says which tools run without asking me. It doesn&rsquo;t block the others, and Bash can write files too, so &ldquo;never applies&rdquo; is a rule in <code>SKILL.md</code> and not a lock. Bash is there only so it can run the miner. I read every proposed diff and apply the ones I agree with myself.</p>
 <p>A report has this shape. This is an example to show the format, not a pasted run:</p>
 <pre><code class="language-text">RULE: &quot;use conventional commits&quot;          → fired + helped
   Model wrote `feat:` / `fix:` prefixes unprompted across 3 commits. Keep as-is.
@@ -352,12 +352,14 @@ RULE: 28-line block on how to use my CLI   → redundant
 </code></pre>
 <h2 id="the-first-run-graded-itself-wrong">The first run graded itself wrong</h2>
 <p>The first time I ran it, it flagged a rule as ignored. The evidence looked strong: a safe command had been denied over and over across the logs. The proposed fix was to move the rule into config so it would be enforced instead of asked for.</p>
-<p>That sounded right, and it was wrong. When I split interactive sessions from background agents, the interactive sessions had almost no denials. Then I checked the allowlist, and the command was already on it. Every one of those denials came from background agents running in a stricter permission context, which never picked up the allowlist.</p>
+<p>That sounded right, and it was wrong. When I split interactive sessions from background agents, the interactive sessions had almost no denials. Then I checked the allowlist, and the command was already on it. The denials of that command came from background agents running in a stricter permission context, which never picked up the allowlist.</p>
+<p><img alt="In one pile the denials looked like an ignored rule, and the split showed they came from background agents (the dots are not real counts)" src="/blog/images/claude-md-living-system-split-denials.png" />
+<p class="image-caption">In one pile the denials looked like an ignored rule, and the split showed they came from background agents (the dots are not real counts)</p></p>
 <p>So the eval had made up a finding. It mixed two kinds of session into one pile, and it proposed a change without reading what the config already allowed.</p>
 <p>I wrote the fix into the skill as step 2 of its procedure: split the scope and cross-reference the allowlist before proposing anything. The skill calls it &ldquo;the step that stops the eval from inventing work&rdquo;. That&rsquo;s also why the miner splits denials into top-level and subagent, and checks each one against the live allowlist.</p>
-<p>Step 2 is an instruction in <code>SKILL.md</code>, not code. The model follows it the way it follows any other instruction, which is the exact thing this skill exists to check.</p>
+<p>The miner only labels the denials. Step 2 itself is an instruction in <code>SKILL.md</code>, not code. The model follows it the way it follows any other instruction, which is the exact thing this skill exists to check.</p>
 <p>Some findings it can only pass on. If a subagent gets denied a command that&rsquo;s already allowlisted, that&rsquo;s a permission-inheritance issue in the framework. Nothing in my <code>CLAUDE.md</code> or my top-level config fixes it, so the skill just reports it as that.</p>
-<p>A missing rule is hard too. The skill only turns a missing finding into a new rule if the correction looks likely to happen again, and it can&rsquo;t really know that.</p>
+<p>A missing rule is hard too. The skill only turns a missing finding into a new rule if the mistake behind it looks likely to happen again, and it can&rsquo;t really know that.</p>
 <p>The skill and the transcript miner are in a gist, <a href="https://gist.github.com/mad01/24c7834d949d18217b88c20747bb12a5"><code>SKILL.md</code> and the transcript miner</a>, and you drop both into <code>~/.claude/skills/claude-md-eval/</code>.</p>
                 </article>
             </div>

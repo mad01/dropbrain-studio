@@ -27,9 +27,11 @@ Most of the time the agent took the answer and moved on. When it did open a cite
 
 ## What it cost
 
-A tool result is not paid for once. It is written to the prompt cache once, and then read back on every later request the same agent makes. So its cost is its tokens times the cache write price, plus the later requests times the cache read price. Everything here is at list prices. A typical ask answer had more than 50 later requests after it.
+A tool result is not paid for once. It is written to the prompt cache once, and then read back on every later request the same agent makes. So its cost is its tokens times the cache write price, plus its tokens times the later requests times the cache read price. Everything here is at list prices. A typical ask answer had more than 50 later requests after it.
 
-Lines also had to become tokens. Before pricing, the session guessed about 10 tokens a line. Calibrated on real usage records it came out at about 19 tokens a line, which is almost double.
+![An answer is written to the cache once, and then paid for again on every later request](/blog/images/csl-ask-monthly-report-read-back.png)
+
+Prices are per token, so the lines also had to become tokens. Before pricing, the session doing this report guessed about 10 tokens a line. Calibrated on real usage records it came out at about 19 tokens a line, which is almost double.
 
 | What | Est. cost |
 |---|---|
@@ -38,10 +40,12 @@ Lines also had to become tokens. Before pricing, the session guessed about 10 to
 | `csl_ask` in total | about 100 dollars |
 | The same lines read directly by the session model | about 2,500 dollars |
 
-That is roughly 25 times less. But the 2,500 dollars read like money saved, and it looked very high. So I asked for the month's whole spend to set it against.
+That is roughly 25 times less. But the 2,500 dollars sounded like money saved, and the figure looked very high. So I asked for the month's whole spend to set it against.
 
-At the same list prices the machine did about 110,000 requests in the month. That was about 20 billion cache read tokens and 100 million output tokens, about 10,000 dollars. The 2,500 would be a quarter of that. So it is an upper bound and not a saving, as an agent without `csl_ask` would not have read all those files whole. `csl_ask` itself came to about 1% of the month.
+At the same list prices the machine did about 110,000 requests in the month. That was about 20 billion cache read tokens and 100 million output tokens, about 10,000 dollars. The 2,500 would be a quarter of that. It is an upper bound and not a saving, as an agent without `csl_ask` would not have read all those files whole. `csl_ask` itself came to about 1% of the month.
 
-The numbers have limits. This is one machine and one person's sessions, mostly Opus 5.5 subagents. Every dollar figure is an estimate from the transcripts, not a billed amount. The 19 tokens a line may run high, and that moves the totals more than the ratio.
+![The whole month, reading the same lines directly, and csl_ask, with each square's area drawn to its cost](/blog/images/csl-ask-monthly-report-share.png)
+
+The numbers have limits. This is one machine and one person's sessions, mostly Opus 5.5 subagents. Every dollar figure is an estimate from the transcripts, not a billed amount. The 19 tokens a line may run high, and that moves the totals more than it moves the 25 times.
 
 Whether the answers were right is still open, as I have not checked it. `csl_ask` lives in [code-search-local](https://github.com/mad01/code-search-local).

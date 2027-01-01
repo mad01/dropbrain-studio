@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 860" font-family="Helvetica, Arial, sans-serif" fill="#1a1a1a">
+  <title>Claude Code's sandbox wraps shell commands, while MCP servers and local services reach your home directory and any host</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b8500f"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="860" fill="#fafafa"/>
+
+  <text x="80" y="112" font-size="58" font-weight="700">Claude Code's sandbox wraps only shell commands</text>
+  <text x="80" y="166" font-size="34" fill="#555555">MCP servers and local services run as you</text>
+
+  <!-- the sandbox: a wall around the shell commands only -->
+  <rect x="80" y="240" width="540" height="200" rx="14" fill="#1f5fa8" fill-opacity="0.12" stroke="#1f5fa8" stroke-width="14"/>
+  <rect x="130" y="290" width="440" height="100" rx="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="5"/>
+  <rect x="130" y="510" width="440" height="100" rx="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="5"/>
+  <rect x="130" y="670" width="440" height="100" rx="8" fill="#ffffff" stroke="#1a1a1a" stroke-width="5"/>
+  <g font-size="38" font-weight="700" text-anchor="middle">
+    <text x="350" y="353">shell commands</text>
+    <text x="350" y="573">MCP servers</text>
+    <text x="350" y="733">local services</text>
+  </g>
+  <text x="656" y="353" font-size="38" font-weight="700" fill="#1f5fa8">sandbox</text>
+
+  <!-- what the unwrapped ones reach -->
+  <g fill="#ffffff" stroke="#1a1a1a" stroke-width="5">
+    <rect x="1120" y="510" width="400" height="100" rx="8"/>
+    <rect x="1120" y="670" width="400" height="100" rx="8"/>
+  </g>
+  <g font-size="38" font-weight="700" text-anchor="middle">
+    <text x="1320" y="573">home directory</text>
+    <text x="1320" y="733">any host</text>
+  </g>
+
+  <g stroke="#b8500f" stroke-width="8" fill="none" marker-end="url(#head)">
+    <path d="M586 544 H1096"/>
+    <path d="M586 576 L1096 704"/>
+    <path d="M586 704 L1096 576"/>
+    <path d="M586 736 H1096"/>
+  </g>
+</svg>

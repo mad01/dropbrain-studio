@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 880" font-family="Helvetica, Arial, sans-serif" fill="#1a1a1a">
+  <title>The same reason copied into about 30 comments has to be changed 30 times; a record with pointers is changed once</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b8500f"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="880" fill="#fafafa"/>
+  <text x="80" y="112" font-size="60" font-weight="700">A changed rule is fixed in one place</text>
+  <text x="80" y="166" font-size="34" fill="#555555">when comments point at the reason</text>
+
+  <!-- before: the reason written out at every spot -->
+  <g>
+    <rect x="96" y="300" width="120" height="10" fill="#555555"/><rect x="96" y="316" width="104" height="10" fill="#555555"/><rect x="96" y="332" width="116" height="10" fill="#555555"/>
+    <rect x="234" y="300" width="120" height="10" fill="#555555"/><rect x="234" y="316" width="104" height="10" fill="#555555"/><rect x="234" y="332" width="116" height="10" fill="#555555"/>
+    <rect x="372" y="300" width="120" height="10" fill="#555555"/><rect x="372" y="316" width="104" height="10" fill="#555555"/><rect x="372" y="332" width="116" height="10" fill="#555555"/>
+    <rect x="510" y="300" width="120" height="10" fill="#555555"/><rect x="510" y="316" width="104" height="10" fill="#555555"/><rect x="510" y="332" width="116" height="10" fill="#555555"/>
+    <rect x="648" y="300" width="120" height="10" fill="#555555"/><rect x="648" y="316" width="104" height="10" fill="#555555"/><rect x="648" y="332" width="116" height="10" fill="#555555"/>
+    <rect x="96" y="374" width="120" height="10" fill="#555555"/><rect x="96" y="390" width="104" height="10" fill="#555555"/><rect x="96" y="406" width="116" height="10" fill="#555555"/>
+    <rect x="234" y="374" width="120" height="10" fill="#555555"/><rect x="234" y="390" width="104" height="10" fill="#555555"/><rect x="234" y="406" width="116" height="10" fill="#555555"/>
+    <rect x="372" y="374" width="120" height="10" fill="#555555"/><rect x="372" y="390" width="104" height="10" fill="#555555"/><rect x="372" y="406" width="116" height="10" fill="#555555"/>
+    <rect x="510" y="374" width="120" height="10" fill="#555555"/><rect x="510" y="390" width="104" height="10" fill="#555555"/><rect x="510" y="406" width="116" height="10" fill="#555555"/>
+    <rect x="648" y="374" width="120" height="10" fill="#555555"/><rect x="648" y="390" width="104" height="10" fill="#555555"/><rect x="648" y="406" width="116" height="10" fill="#555555"/>
+    <rect x="96" y="448" width="120" height="10" fill="#555555"/><rect x="96" y="464" width="104" height="10" fill="#555555"/><rect x="96" y="480" width="116" height="10" fill="#555555"/>
+    <rect x="234" y="448" width="120" height="10" fill="#555555"/><rect x="234" y="464" width="104" height="10" fill="#555555"/><rect x="234" y="480" width="116" height="10" fill="#555555"/>
+    <rect x="372" y="448" width="120" height="10" fill="#555555"/><rect x="372" y="464" width="104" height="10" fill="#555555"/><rect x="372" y="480" width="116" height="10" fill="#555555"/>
+    <rect x="510" y="448" width="120" height="10" fill="#555555"/><rect x="510" y="464" width="104" height="10" fill="#555555"/><rect x="510" y="480" width="116" height="10" fill="#555555"/>
+    <rect x="648" y="448" width="120" height="10" fill="#555555"/><rect x="648" y="464" width="104" height="10" fill="#555555"/><rect x="648" y="480" width="116" height="10" fill="#555555"/>
+    <rect x="96" y="522" width="120" height="10" fill="#555555"/><rect x="96" y="538" width="104" height="10" fill="#555555"/><rect x="96" y="554" width="116" height="10" fill="#555555"/>
+    <rect x="234" y="522" width="120" height="10" fill="#555555"/><rect x="234" y="538" width="104" height="10" fill="#555555"/><rect x="234" y="554" width="116" height="10" fill="#555555"/>
+    <rect x="372" y="522" width="120" height="10" fill="#555555"/><rect x="372" y="538" width="104" height="10" fill="#555555"/><rect x="372" y="554" width="116" height="10" fill="#555555"/>
+    <rect x="510" y="522" width="120" height="10" fill="#555555"/><rect x="510" y="538" width="104" height="10" fill="#555555"/><rect x="510" y="554" width="116" height="10" fill="#555555"/>
+    <rect x="648" y="522" width="120" height="10" fill="#555555"/><rect x="648" y="538" width="104" height="10" fill="#555555"/><rect x="648" y="554" width="116" height="10" fill="#555555"/>
+    <rect x="96" y="596" width="120" height="10" fill="#555555"/><rect x="96" y="612" width="104" height="10" fill="#555555"/><rect x="96" y="628" width="116" height="10" fill="#555555"/>
+    <rect x="234" y="596" width="120" height="10" fill="#555555"/><rect x="234" y="612" width="104" height="10" fill="#555555"/><rect x="234" y="628" width="116" height="10" fill="#555555"/>
+    <rect x="372" y="596" width="120" height="10" fill="#555555"/><rect x="372" y="612" width="104" height="10" fill="#555555"/><rect x="372" y="628" width="116" height="10" fill="#555555"/>
+    <rect x="510" y="596" width="120" height="10" fill="#555555"/><rect x="510" y="612" width="104" height="10" fill="#555555"/><rect x="510" y="628" width="116" height="10" fill="#555555"/>
+    <rect x="648" y="596" width="120" height="10" fill="#555555"/><rect x="648" y="612" width="104" height="10" fill="#555555"/><rect x="648" y="628" width="116" height="10" fill="#555555"/>
+    <rect x="96" y="670" width="120" height="10" fill="#555555"/><rect x="96" y="686" width="104" height="10" fill="#555555"/><rect x="96" y="702" width="116" height="10" fill="#555555"/>
+    <rect x="234" y="670" width="120" height="10" fill="#555555"/><rect x="234" y="686" width="104" height="10" fill="#555555"/><rect x="234" y="702" width="116" height="10" fill="#555555"/>
+    <rect x="372" y="670" width="120" height="10" fill="#555555"/><rect x="372" y="686" width="104" height="10" fill="#555555"/><rect x="372" y="702" width="116" height="10" fill="#555555"/>
+    <rect x="510" y="670" width="120" height="10" fill="#555555"/><rect x="510" y="686" width="104" height="10" fill="#555555"/><rect x="510" y="702" width="116" height="10" fill="#555555"/>
+    <rect x="648" y="670" width="120" height="10" fill="#555555"/><rect x="648" y="686" width="104" height="10" fill="#555555"/><rect x="648" y="702" width="116" height="10" fill="#555555"/>
+  </g>
+  <text x="96" y="810" font-size="40" font-weight="700">about 30 copies to find</text>
+
+  <!-- after: spots in the code that point at one record -->
+  <g>
+    <rect x="880" y="310" width="150" height="54" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="5"/>
+    <rect x="880" y="386" width="150" height="54" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="5"/>
+    <rect x="880" y="462" width="150" height="54" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="5"/>
+    <rect x="880" y="538" width="150" height="54" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="5"/>
+    <rect x="880" y="614" width="150" height="54" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="5"/>
+    <rect x="880" y="690" width="150" height="54" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="5"/>
+  </g>
+  <g stroke="#b8500f" stroke-width="6" fill="none" marker-end="url(#head)">
+    <path d="M1046 337 L1236 435"/>
+    <path d="M1046 413 L1236 461"/>
+    <path d="M1046 489 L1236 487"/>
+    <path d="M1046 565 L1236 513"/>
+    <path d="M1046 641 L1236 539"/>
+    <path d="M1046 717 L1236 565"/>
+  </g>
+  <path d="M1260 390 H1450 L1510 450 V620 H1260 z" fill="#1f5fa8"/>
+  <text x="1380" y="520" font-size="42" font-weight="700" fill="#ffffff" text-anchor="middle">reason</text>
+  <text x="880" y="810" font-size="40" font-weight="700">one record, many pointers</text>
+</svg>

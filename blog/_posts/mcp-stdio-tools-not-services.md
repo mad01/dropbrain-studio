@@ -13,7 +13,7 @@ Every time Claude used my code search, it asked me for permission first. And it 
 
 The code search lived in `ks`, my session manager for kitty and Claude Code. I had added it that afternoon. It keeps a zoekt index of every repo I have checked out, and a gRPC daemon holds the index shards in memory between calls. The daemon starts on the first search and shuts itself down after ten minutes idle. On top of that sit `ks search`, `ks count`, `ks read` and the older `ks repo`.
 
-Three things were wrong with how Claude used it. Each `ks` call went through Bash, so each one raised a permission prompt, and the first search of a session blocked while a full index was built. And Claude only knew `ks` existed because I had written a paragraph about it in my global `CLAUDE.md`. I wrote that paragraph the same afternoon, but it already sat under everything else in that file, so Claude did not always reach for the CLI on its own.
+Three things were wrong with how Claude used it. Each `ks` call went through Bash, so each one raised a permission prompt, and the very first search blocked while a full index was built. And Claude only knew `ks` existed because I had written a paragraph about it in my global `CLAUDE.md`. I wrote that paragraph the same afternoon, but it already sat under everything else in that file, so Claude did not always reach for the CLI on its own.
 
 What I wanted was for Claude to know `ks` the way it knows `Read` and `Grep`: tools in the tool list, each with a description, and no prose for Claude to remember.
 
@@ -23,9 +23,11 @@ That was the wrong guess. With the stdio transport the client starts your binary
 
 So the MCP side adds no daemon. To be exact about it, the search daemon from earlier in the day is still there, and the MCP process talks to it like the CLI does.
 
+![Claude Code starts and ends the MCP process with each session, and the search daemon is the one the CLI already used](/blog/images/mcp-stdio-tools-not-services-subprocess.png)
+
 The same evening I added one cobra subcommand, `ks mcp`. It uses the official Go SDK, `github.com/modelcontextprotocol/go-sdk/mcp`, where `mcp.NewServer` makes the server, `mcp.AddTool` registers each tool, and `StdioTransport` connects it to stdin and stdout. The input schemas come from `jsonschema` tags on the Go structs, so I didn't write any schema by hand.
 
-There are five tools: `ks_repo_lookup`, `ks_search`, `ks_count`, `ks_read` and `ks_query_validate`. Search, count and query try the daemon first, because going through it keeps the zoekt shards mmap'd across MCP calls, so each new subprocess doesn't load them again. They fall back to doing the work in-process.
+There are five tools: `ks_repo_lookup`, `ks_search`, `ks_count`, `ks_read` and `ks_query_validate`. Search and count try the daemon first, because going through it keeps the zoekt shards mmap'd across MCP calls, so the subprocess of each new session doesn't load them again. If the daemon fails, the MCP process does the search itself.
 
 The tool description is where the work is, because it is what Claude reads to decide when to call the tool. The one for repo lookup starts with "Resolve a git repo name to its local checkout path." and then says when to use it.
 
@@ -49,10 +51,10 @@ ks_repo_lookup({name: "tboi"})
 
 A minute after the `ks mcp` commit, I cut the code-search sections in my global `CLAUDE.md`, and that change removed 40 lines and added 5. Claude now learns about the search from the tool list.
 
-There are limits. A tool only fires when its description matches the task in front of Claude, so if the description is off, Claude won't pick the tool. And it isn't faster than the CLI. The search does the same work either way. What changed is that Claude finds it.
+There are limits. A tool only fires when its description matches the task in front of Claude, so if the description is off, Claude won't pick the tool. And it isn't faster than the CLI. The search does the same work either way. An MCP tool can raise a permission prompt too. What changed is that Claude finds it.
 
-The MCP subprocess also still depends on the gRPC search daemon, which starts on the first search and stops after ten minutes idle, the same as it did for the CLI.
+The MCP subprocess also still needs the gRPC search daemon to be fast. The daemon starts on the first search and stops after ten minutes idle, the same as it did for the CLI.
 
-At the time, the server sat in `internal/mcpserver/` in [kitty-session](https://github.com/mad01/kitty-session). It didn't stay there. Five days later I added repo health tools. The day after that, I moved the MCP server, the search daemon and the search commands out of `ks` into their own tool, which later became csl. `ks repo` stayed behind in kitty-session.
+At the time, the server sat in `internal/mcpserver/` in [kitty-session](https://github.com/mad01/kitty-session). It didn't stay there. Five days later I added repo health tools. The day after that, I moved the MCP server, the search daemon and the search commands out of `ks` into their own tool, [csl](/blog/csl-local-mcp-for-code-search/). `ks repo` stayed behind in kitty-session.
 
 The protocol itself is documented at [modelcontextprotocol.io](https://modelcontextprotocol.io).

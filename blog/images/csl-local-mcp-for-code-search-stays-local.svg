@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="Helvetica, Arial, sans-serif" fill="#1a1a1a">
+  <title>A remote code search sends queries and code through someone else's machine, and csl searches on the laptop</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b8500f"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="900" fill="#fafafa"/>
+
+  <text x="80" y="112" font-size="60" font-weight="700">With csl, search stays on the laptop</text>
+  <text x="80" y="166" font-size="34" fill="#555555">Lines Claude reads still go to its model</text>
+
+  <!-- remote: the search sits outside the laptop -->
+  <text x="80" y="330" font-size="38" font-weight="700">Remote</text>
+  <rect x="290" y="240" width="720" height="250" rx="16" fill="none" stroke="#1a1a1a" stroke-width="5"/>
+  <text x="320" y="288" font-size="32" font-weight="700" fill="#555555">Laptop</text>
+  <rect x="330" y="320" width="270" height="130" rx="12" fill="#ffffff" stroke="#1a1a1a" stroke-width="6"/>
+  <text x="465" y="397" font-size="36" font-weight="700" text-anchor="middle">Claude Code</text>
+  <rect x="1230" y="320" width="290" height="130" rx="12" fill="#ffffff" stroke="#1a1a1a" stroke-width="6"/>
+  <text x="1375" y="397" font-size="36" font-weight="700" text-anchor="middle">Code search</text>
+  <text x="1375" y="288" font-size="32" font-weight="700" text-anchor="middle" fill="#555555">Their machine</text>
+  <path d="M626 385 H1204" stroke="#b8500f" stroke-width="8" fill="none" marker-start="url(#head)" marker-end="url(#head)"/>
+  <text x="800" y="362" font-size="32" font-weight="700" fill="#b8500f" text-anchor="middle">queries, code</text>
+
+  <!-- csl: the same two parts, both inside the laptop -->
+  <text x="80" y="660" font-size="38" font-weight="700">csl</text>
+  <rect x="290" y="570" width="720" height="250" rx="16" fill="none" stroke="#1a1a1a" stroke-width="5"/>
+  <text x="320" y="618" font-size="32" font-weight="700" fill="#555555">Laptop</text>
+  <rect x="330" y="650" width="270" height="130" rx="12" fill="#ffffff" stroke="#1a1a1a" stroke-width="6"/>
+  <text x="465" y="727" font-size="36" font-weight="700" text-anchor="middle">Claude Code</text>
+  <rect x="770" y="650" width="200" height="130" rx="12" fill="#1f5fa8"/>
+  <text x="870" y="729" font-size="42" font-weight="700" text-anchor="middle" fill="#ffffff">csl</text>
+  <path d="M626 715 H744" stroke="#b8500f" stroke-width="8" fill="none" marker-start="url(#head)" marker-end="url(#head)"/>
+</svg>

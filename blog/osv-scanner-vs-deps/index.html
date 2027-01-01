@@ -333,7 +333,7 @@ osv-scalibr version: 0.5.3
 <p>v2.7.1 came out on 2026-11-09, v2.7.0 on 2026-10-12 and v2.6.0 on 2026-09-14. That&rsquo;s about one release a month.</p>
 <p>The first run went wrong before any numbers came in. The agent passed <code>--x-exclude &lt;name&gt;</code> to skip one private repo by its folder name. The help text promises that works: &ldquo;use g:pattern for glob, r:pattern for regex, or just dirname for exact match (can be repeated)&rdquo;. It didn&rsquo;t. That repo&rsquo;s <code>go.mod</code> got scanned anyway, so four public module names from it went to OSV, and even though they were public modules it was still a lookup I had asked the tool not to make.</p>
 <p>The second agent reproduced it on a scratch folder with two tiny modules. <code>skipme</code> and <code>g:skipme</code> did not exclude the folder. <code>g:**/skipme</code> did. <code>g:**/skipme/**</code> did not. Its report also says <code>r:skipme</code> and the full path worked. After that, no run used an exclude at all. Every run got an explicit list of 26 directories.</p>
-<p>deps ran the way it always runs, with <code>deps check</code>. Wall clock times:</p>
+<p>deps ran the way it always runs, with <code>deps check</code>. These are the wall clock times, where call analysis is osv-scanner&rsquo;s check for whether Go code calls the vulnerable function:</p>
 <table>
 <thead>
 <tr>
@@ -360,9 +360,11 @@ osv-scalibr version: 0.5.3
 </tr>
 </tbody>
 </table>
-<p>The osv-scanner times were noisy. One run with call analysis took 18.7 s, and the runs without it went anywhere from 10.4 s to 20.3 s. The walk over the filesystem alone took about 2 seconds. So I wouldn&rsquo;t read much into the gap. It isn&rsquo;t like for like either, because <code>deps check</code> also does registry and mise work that osv-scanner never touches.</p>
+<p>The osv-scanner times were noisy. One run with call analysis took 18.7 s, which is outside the range in the table, and the runs without it went anywhere from 10.4 s to 20.3 s. The walk over the filesystem alone took about 2 seconds. So I wouldn&rsquo;t read much into the gap. It isn&rsquo;t like for like either, because <code>deps check</code> also asks the package registries about each version and checks the tools mise installs, and osv-scanner does neither.</p>
 <h2 id="where-the-findings-differ">Where the findings differ</h2>
 <p>In the repos both tools scanned, they flagged 25 packages between them. One was shared. 18 showed up only in deps. 6 showed up only in osv-scanner.</p>
+<p><img alt="Of the 25 flagged packages, 18 were only in deps, 6 only in osv-scanner and 1 in both" src="/blog/images/osv-scanner-vs-deps-overlap.png" />
+<p class="image-caption">Of the 25 flagged packages, 18 were only in deps, 6 only in osv-scanner and 1 in both</p></p>
 <p>The shared one is <code>github.com/klauspost/compress</code> at 1.18.7, advisory GO-2026-6865. Both tools agree it doesn&rsquo;t reach my code. deps marked it <code>imported: false</code>, and osv-scanner&rsquo;s call analysis said <code>called=false</code>. In thismoon&rsquo;s <code>go.mod</code> it is an <code>// indirect</code> line, and <code>go mod why -m</code> shows how it gets in (trimmed):</p>
 <pre><code># github.com/klauspost/compress
 github.com/mad01/thismoon/services/brain/internal/search
@@ -372,9 +374,9 @@ github.com/prometheus/client_golang/prometheus.test
 github.com/prometheus/client_golang/prometheus/promhttp
 github.com/klauspost/compress/zstd
 </code></pre>
-<p>It comes in through zoekt and the Prometheus client, by way of a test package.</p>
-<p>All 18 deps-only findings carried the same mark. Every one was <code>imported: false</code>. That comes from how deps reads Go: it takes the whole module graph from <code>go list -m all</code>, which is 275 modules for thismoon, while osv-scanner read the <code>go.mod</code> file and reported 108, so old versions that sit somewhere in the graph and never get compiled in show up in deps and nowhere else.</p>
-<p>The loudest case is an old <code>golang.org/x/crypto</code>. deps listed it with 46 advisories, in both ralph and kitty-session. Here is what <code>go mod why -m</code> says about it:</p>
+<p>It comes in through zoekt, a code search library, and the Prometheus client, by way of a test package.</p>
+<p>All 18 deps-only findings carried the same mark. Every one was <code>imported: false</code>. That comes from how deps reads Go: it takes the whole module graph from <code>go list -m all</code>, which is 275 modules for thismoon, while osv-scanner read the <code>go.mod</code> file and reported 108. So old versions that sit somewhere in the graph and never get compiled in show up in deps and nowhere else.</p>
+<p>The loudest case is an old <code>golang.org/x/crypto</code>. deps listed it with 46 advisories, in both ralph and kitty-session, two other Go repos of mine. Here is what <code>go mod why -m</code> says about it:</p>
 <pre><code># golang.org/x/crypto
 (main module does not need module golang.org/x/crypto)
 golang.org/x/crypto v0.0.0-20210921155107-089bfa567519
@@ -426,7 +428,7 @@ golang.org/x/crypto v0.0.0-20210921155107-089bfa567519
 </tbody>
 </table>
 <p>On npm they agreed exactly. On Swift, the three that osv-scanner skipped sit inside a gitignored <code>*.xcodeproj</code>, because osv-scanner honours <code>.gitignore</code> and deps has no <code>.gitignore</code> handling in its walk at all. With <code>--no-ignore --all-packages</code>, osv-scanner&rsquo;s total went from 461 to 1,382.</p>
-<p>Two things only deps covered here. It reads the action refs in GitHub workflows, 39 of them across 5 repos. osv-scalibr may have an opt-in extractor for those behind <code>--x-plugins</code>, and I didn&rsquo;t check. It also checks the tools I install with <a href="https://mise.jdx.dev">mise</a>, which aren&rsquo;t in any repo. The one finding from this whole test that still needs work came from there: an npm tool installed by mise carries node-forge 1.4.1, with 4 advisories and none of them resolved. Its zod 3.25.76 had 1 advisory, already resolved.</p>
+<p>Two things only deps covered here. It reads the action refs in GitHub workflows, 39 of them across 5 repos. osv-scalibr may have an opt-in extractor for those behind <code>--x-plugins</code>, and I didn&rsquo;t check. It also checks the tools I install with <a href="https://mise.jdx.dev">mise</a>, which aren&rsquo;t in any repo. The one finding from this whole test that still needs work came from there: an npm tool installed by mise carries node-forge 1.4.1, with 4 advisories and none of them marked as resolved in deps. Its zod 3.25.76 had 1 advisory, already marked.</p>
 <p>osv-scanner has things deps doesn&rsquo;t, and I tried a few. Call analysis for Go, which is govulncheck under the hood, tells you whether a vulnerable function is called and not just whether a module is imported. It has an ignore file with an expiry date per entry. The agent tested that on a scratch module with one live entry and one expired one:</p>
 <pre><code>warning: ex/keep/osv-scanner.toml has at least one ignore entry using 'ignoreUntil' which has been deprecated in favor of 'effectiveUntil'
 GO-2020-0015 and 2 aliases have been filtered out because: test
@@ -437,7 +439,7 @@ ex/keep/osv-scanner.toml has unused ignores:
 <p>The expired entry was not applied and got listed as unused, which is what you want. The field the test used is deprecated, as the first line says. It also has an experimental MCP mode. Listed live, it offers three tools: <code>scan_vulnerable_dependencies</code>, <code>get_vulnerability_details</code> and <code>ignore_vulnerability</code>. The docs page for it returned 404, so I only know what the binary itself says.</p>
 <p>For Go, neither scanner is the one that decides anyway. thismoon&rsquo;s security docs say it in four words: &ldquo;For Go, govulncheck decides.&rdquo; It runs as a workflow on pull requests that change <code>go.mod</code> or <code>go.sum</code>, every Monday, and on demand. It has its own blind spot too. It failed on one private repo whose Go files don&rsquo;t compile together, with &ldquo;main redeclared in this block&rdquo;.</p>
 <p>The test also turned up enough about deps that I should list it plainly. Its reachability check works per module, not per function, it fails open by counting a module as imported whenever the analysis fails, and it resolves only for the GOOS and GOARCH of the machine it runs on. In Python it reads only exact pins and resolves nothing. It has no parser for <code>yarn.lock</code> or <code>pubspec.lock</code>. A repo that isn&rsquo;t registered is never scanned, and that looks exactly like a clean result.</p>
-<p>It also keeps only the last scan, with no history. The test proved that by accident. The second agent ran <code>deps scan</code> after <code>deps check</code>, and that replaced the stored scan with one that had no advisories in it, so the page showed 0 flagged. A second <code>deps check</code> put it back at 21 flagged of 623.</p>
+<p>It also keeps only the last scan, with no history. The test proved that by accident. The second agent ran <code>deps scan</code>, which only lists the dependencies, after <code>deps check</code>, and that replaced the stored scan with one that had no advisories in it, so the page showed 0 flagged. A second <code>deps check</code> put it back at 21 flagged of 623.</p>
 <p>deps is 6,881 lines of Go, not counting tests. I had a small model read the code and guess what would change if osv-scanner did the scanning inside it (<a href="/blog/csl-ask-let-the-small-model-read/">how that kind of ask works</a>). Its rough count was about 1,500 lines that could go, about 700 rewritten and about 4,650 that stay. Nobody checked that line by line. Even if it is off by a lot, most of deps is not the scan.</p>
 <p>So I&rsquo;m keeping deps. In my repos, what osv-scanner added over it was the resolved <code>requirements.txt</code>, and the honest fix for that is a lockfile. What deps adds is the registry, the Actions refs and the mise tools, and the one live finding came from that last part. The plan is three changes: register the repos that are missing, add a lockfile for that <code>requirements.txt</code>, and run govulncheck per module.</p>
 <h2 id="what-this-doesnt-prove">What this doesn&rsquo;t prove</h2>

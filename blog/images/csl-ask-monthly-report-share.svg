@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" font-family="Helvetica, Arial, sans-serif" fill="#1a1a1a">
+  <title>csl_ask was about 1% of the month's estimated cost</title>
+  <rect width="1600" height="900" fill="#fafafa"/>
+  <text x="80" y="112" font-size="62" font-weight="700">csl_ask was about 1% of the month's cost</text>
+  <text x="80" y="166" font-size="34" fill="#555555">Estimated dollars at list prices</text>
+
+  <!-- areas 10,000 : 2,500 : 100, so sides 540 : 270 : 54 -->
+  <path d="M80 800 H1520" stroke="#1a1a1a" stroke-width="6"/>
+  <rect x="80" y="257" width="540" height="540" fill="#ffffff" stroke="#1a1a1a" stroke-width="6"/>
+  <rect x="720" y="527" width="270" height="270" fill="#ffffff" stroke="#1a1a1a" stroke-width="6" stroke-dasharray="18 12"/>
+  <rect x="1240" y="743" width="54" height="54" fill="#1f5fa8"/>
+
+  <g font-weight="700">
+    <text x="350" y="550" font-size="88" text-anchor="middle">10,000</text>
+    <text x="855" y="682" font-size="64" text-anchor="middle">2,500</text>
+    <text x="1320" y="792" font-size="64" fill="#1f5fa8">100</text>
+  </g>
+  <g font-size="36" font-weight="700">
+    <text x="350" y="856" text-anchor="middle">Whole month</text>
+    <text x="855" y="856" text-anchor="middle">Direct reading, at most</text>
+    <text x="1240" y="856">csl_ask</text>
+  </g>
+</svg>
