@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 860" font-family="Helvetica, Arial, sans-serif" fill="#1a1a1a">
+  <title>Drawn example of the ks session list: three sessions, each with its status and directory</title>
+  <rect width="1600" height="860" fill="#fafafa"/>
+
+  <text x="80" y="112" font-size="60" font-weight="700">Every session, its status and its directory</text>
+  <text x="80" y="166" font-size="34" fill="#555555">A drawn example of the ks main screen</text>
+
+  <!-- the screen: title, key bar, list -->
+  <rect x="80" y="220" width="1440" height="560" rx="14" fill="#ffffff" stroke="#1a1a1a" stroke-width="6"/>
+  <path d="M80 340 H1520 M80 420 H1520" stroke="#1a1a1a" stroke-width="6"/>
+
+  <g font-family="Menlo, monospace" xml:space="preserve">
+    <rect x="428" y="250" width="744" height="60" fill="#1f5fa8"/>
+    <text x="800" y="292" font-size="36" font-weight="700" text-anchor="middle" fill="#ffffff">ks · kitty claude session manager</text>
+    <text x="800" y="390" font-size="29" text-anchor="middle" fill="#1f5fa8">↑/k up · ↓/j down · / filter · o open · n new · c close · d delete · ? help</text>
+
+    <!-- the first row is selected -->
+    <g font-size="38">
+      <path d="M126 480 L150 495 L126 510 z" fill="#1f5fa8"/>
+      <g font-weight="700">
+        <text x="180" y="508">thismoon</text>
+        <text x="610" y="508" fill="#1f5fa8">running</text>
+      </g>
+      <circle cx="580" cy="495" r="13" fill="#1f5fa8"/>
+      <text x="850" y="508">~/code/thismoon</text>
+
+      <text x="180" y="608">worklog</text>
+      <circle cx="580" cy="595" r="13" fill="#1f5fa8"/>
+      <text x="610" y="608" fill="#1f5fa8">running</text>
+      <text x="850" y="608" fill="#555555">~/code/worklog</text>
+
+      <text x="180" y="708">belt</text>
+      <circle cx="580" cy="695" r="11" fill="none" stroke="#555555" stroke-width="4"/>
+      <text x="610" y="708" fill="#555555">stopped</text>
+      <text x="850" y="708" fill="#555555">~/code/belt</text>
+    </g>
+  </g>
+</svg>

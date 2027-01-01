@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 860" font-family="Helvetica, Arial, sans-serif" fill="#1a1a1a">
+  <title>In one pile the denials look like an ignored rule, and split by kind of session they come from background agents</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b8500f"/>
+    </marker>
+    <circle id="d" r="20"/>
+  </defs>
+  <rect width="1600" height="860" fill="#fafafa"/>
+
+  <text x="80" y="112" font-size="60" font-weight="700">Almost no denials came from my sessions</text>
+  <text x="80" y="166" font-size="34" fill="#555555">One pile looked like an ignored rule</text>
+
+  <!-- before: every denial in one box -->
+  <text x="80" y="290" font-size="38" font-weight="700">All denials</text>
+  <rect x="80" y="320" width="480" height="380" rx="14" fill="#ffffff" stroke="#1a1a1a" stroke-width="6"/>
+  <g fill="#1a1a1a">
+    <use href="#d" x="170" y="410"/><use href="#d" x="270" y="410"/><use href="#d" x="370" y="410"/><use href="#d" x="470" y="410"/>
+    <use href="#d" x="170" y="510"/><use href="#d" x="270" y="510"/><use href="#d" x="370" y="510"/><use href="#d" x="470" y="510"/>
+    <use href="#d" x="170" y="610"/><use href="#d" x="270" y="610"/><use href="#d" x="370" y="610"/><use href="#d" x="470" y="610"/>
+  </g>
+
+  <g fill="none" stroke="#b8500f" stroke-width="8" marker-end="url(#head)">
+    <path d="M590 470 Q720 340 880 340"/>
+    <path d="M590 550 Q720 620 880 620"/>
+  </g>
+  <text x="735" y="522" font-size="38" font-weight="700" fill="#b8500f" text-anchor="middle">split</text>
+
+  <!-- after: the same twelve dots, by kind of session -->
+  <text x="920" y="260" font-size="38" font-weight="700">My sessions</text>
+  <rect x="920" y="290" width="600" height="110" rx="14" fill="#ffffff" stroke="#1a1a1a" stroke-width="6"/>
+  <use href="#d" x="990" y="345" fill="#1a1a1a"/>
+
+  <text x="920" y="490" font-size="38" font-weight="700">Background agents</text>
+  <rect x="920" y="520" width="600" height="220" rx="14" fill="#1f5fa8"/>
+  <g fill="#ffffff">
+    <use href="#d" x="990" y="585"/><use href="#d" x="1082" y="585"/><use href="#d" x="1174" y="585"/><use href="#d" x="1266" y="585"/><use href="#d" x="1358" y="585"/><use href="#d" x="1450" y="585"/>
+    <use href="#d" x="990" y="675"/><use href="#d" x="1082" y="675"/><use href="#d" x="1174" y="675"/><use href="#d" x="1266" y="675"/><use href="#d" x="1358" y="675"/>
+  </g>
+</svg>

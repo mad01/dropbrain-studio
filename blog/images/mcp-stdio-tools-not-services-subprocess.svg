@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 760" font-family="Helvetica, Arial, sans-serif" fill="#1a1a1a">
+  <title>Claude Code starts the MCP process for a session and it exits with the session, so the only daemon is the search daemon that was there before</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b8500f"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="760" fill="#fafafa"/>
+
+  <text x="80" y="112" font-size="60" font-weight="700">The MCP side adds no daemon</text>
+  <text x="80" y="166" font-size="34" fill="#555555">Claude Code starts ks mcp, and it exits with the session</text>
+
+  <!-- one session: the client and the process it spawned live and end together -->
+  <rect x="80" y="260" width="930" height="360" rx="16" fill="none" stroke="#1a1a1a" stroke-width="5" stroke-dasharray="18 14"/>
+  <text x="120" y="320" font-size="36" font-weight="700">One session</text>
+
+  <rect x="120" y="380" width="300" height="170" rx="12" fill="#ffffff" stroke="#1a1a1a" stroke-width="6"/>
+  <text x="270" y="478" font-size="38" font-weight="700" text-anchor="middle">Claude Code</text>
+
+  <rect x="690" y="380" width="280" height="170" rx="12" fill="#1f5fa8"/>
+  <text x="830" y="478" font-size="42" font-weight="700" text-anchor="middle" fill="#ffffff">ks mcp</text>
+
+  <!-- the daemon stands outside the session -->
+  <rect x="1240" y="380" width="280" height="170" rx="12" fill="#ffffff" stroke="#1a1a1a" stroke-width="6"/>
+  <text x="1380" y="458" font-size="38" font-weight="700" text-anchor="middle">Search</text>
+  <text x="1380" y="504" font-size="38" font-weight="700" text-anchor="middle">daemon</text>
+  <text x="1380" y="345" font-size="34" font-weight="700" text-anchor="middle" fill="#555555">Already there</text>
+
+  <g fill="none" stroke="#b8500f" stroke-width="8">
+    <path d="M446 465 H664" marker-start="url(#head)" marker-end="url(#head)"/>
+    <path d="M996 465 H1214" marker-start="url(#head)" marker-end="url(#head)"/>
+  </g>
+  <g font-size="32" font-weight="700" fill="#b8500f" text-anchor="middle">
+    <text x="555" y="430">stdin</text>
+    <text x="555" y="520">stdout</text>
+  </g>
+</svg>

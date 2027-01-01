@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 780" font-family="Helvetica, Arial, sans-serif" fill="#1a1a1a">
+  <title>With idle as the default, ks said Claude was done in every gap between tool calls, while the task was still running</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b8500f"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="780" fill="#fafafa"/>
+
+  <text x="80" y="112" font-size="60" font-weight="700">Idle said done while Claude still worked</text>
+  <text x="80" y="166" font-size="34" fill="#555555">Between two tool calls, ks saw no work</text>
+
+  <!-- one task that never stops: the bar runs on through the gaps -->
+  <text x="80" y="354" font-size="40" font-weight="700">Claude's task</text>
+  <rect x="420" y="270" width="1100" height="140" rx="10" fill="#1f5fa8"/>
+  <g fill="#ffffff">
+    <rect x="440" y="290" width="220" height="100" rx="6"/>
+    <rect x="860" y="290" width="220" height="100" rx="6"/>
+    <rect x="1280" y="290" width="220" height="100" rx="6"/>
+  </g>
+  <g font-size="36" font-weight="700" text-anchor="middle">
+    <text x="550" y="352">tool call</text>
+    <text x="970" y="352">tool call</text>
+    <text x="1390" y="352">tool call</text>
+  </g>
+
+  <!-- each gap turns the badge to idle -->
+  <g fill="none" stroke="#b8500f" stroke-width="8" marker-end="url(#head)">
+    <path d="M760 428 V548"/>
+    <path d="M1180 428 V548"/>
+  </g>
+
+  <!-- what the badge said at the same moment -->
+  <text x="80" y="632" font-size="40" font-weight="700">ks shows</text>
+  <g fill="#ffffff" stroke="#1a1a1a" stroke-width="5">
+    <rect x="440" y="574" width="220" height="90" rx="45"/>
+    <rect x="860" y="574" width="220" height="90" rx="45"/>
+    <rect x="1280" y="574" width="220" height="90" rx="45"/>
+  </g>
+  <g fill="#b8500f">
+    <rect x="680" y="574" width="160" height="90" rx="45"/>
+    <rect x="1100" y="574" width="160" height="90" rx="45"/>
+  </g>
+  <g font-size="36" font-weight="700" text-anchor="middle">
+    <text x="550" y="631">working</text>
+    <text x="970" y="631">working</text>
+    <text x="1390" y="631">working</text>
+    <text x="760" y="631" fill="#ffffff">idle</text>
+    <text x="1180" y="631" fill="#ffffff">idle</text>
+  </g>
+</svg>

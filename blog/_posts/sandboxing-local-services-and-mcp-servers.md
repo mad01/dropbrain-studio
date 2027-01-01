@@ -11,13 +11,15 @@ ai_context: "Blog post on confining local MCP servers and local web services on 
 
 A local MCP server is a process on your machine, and it runs as you. Claude Code's [sandbox](https://code.claude.com/docs/en/sandboxing.md) wraps the shell commands the agent runs. It does not wrap the MCP servers the agent talks to, or the small web services running next to it, so each of those can read your home directory and call any host unless something else stops it.
 
+![The sandbox wraps the shell commands, while MCP servers and local services can reach your home directory and any host](/blog/images/sandboxing-local-services-and-mcp-servers-outside.png)
+
 I already had something else. It was a set of hand-written macOS seatbelt profiles, launched through `sandbox-exec`, plus a home-made watcher called sandbox-watch that read kernel denials and told me about them. In October I decided to drop both for Anthropic's open source [sandbox runtime](https://github.com/anthropics/sandbox-runtime), srt. My reason, as I typed it when I started: we want better watch feedback than we have in our own tooling, and I think leaning on this is better as this is maintained more and I spend less on this myself. It had to work on both my Macs, the personal one and the one with my work profile.
 
 ## Moving the processes onto srt
 
 The first day went to the MCP servers and the tools around them. Each process got one JSON settings file. A new launcher, `srt-run`, starts the process under srt and tags every denial with the process label. The watcher uses that label to say which process was refused. I also wanted denials to keep going to my local event log service, the way they did before.
 
-The smoke tests turned up a bug in the old watcher, not the new one. I had believed it worked. Under the bash 3.2 that ships with macOS, `read -t` reports a timeout the same way it reports end of stream, so the loop thought `log stream` had ended, restarted it on every tick, and missed most of the denials it was there to catch. A FIFO fixed it. Small bug.
+The smoke tests turned up a bug in the watcher, and it was an old one. I had believed it worked. Under the bash 3.2 that ships with macOS, `read -t` reports a timeout the same way it reports end of stream. So the loop thought `log stream` had ended, restarted it on every tick, and missed most of the denials it was there to catch. Running `log stream` behind a FIFO (a named pipe) fixed it. Small bug.
 
 srt 0.0.81 had its own surprises. It sets the child's `TMPDIR` to `/tmp/claude` but never creates that directory. The first sandboxed tool to write a temp file died:
 
@@ -27,11 +29,13 @@ create temp file: open /tmp/claude/humanizer-....md: no such file or directory
 
 The launcher now sets `CLAUDE_CODE_TMPDIR` and creates it before the child starts.
 
-The settings files were worse. A settings file inside the sandbox's own write area can be rewritten by the process it confines, which widens the next launch. Putting `denyWrite` on a symlink didn't help either. That protects the target only, and the link itself could still be swapped: `mv` over it, `ln -sf`, and `unlink` all succeeded. So every settings file moved into one directory that sits outside every write allow list.
+The settings files were worse. A settings file inside the sandbox's own write area can be rewritten by the process it confines, which widens the next launch. Putting srt's `denyWrite` rule on a symlink didn't help either. That protects the target only, and the link itself could still be swapped: `mv` over it, `ln -sf`, and `unlink` all succeeded. So every settings file moved into one directory that sits outside every write allow list.
 
-Then a pile of smaller ones. srt rejects `*` and `*:443` in `allowedDomains`, so a wrapper that needs a host only one machine has now passes it in `SRT_RUN_ALLOW_DOMAINS`, and the launcher merges it in. git died with `fatal: unable to access ~/.gitconfig: Operation not permitted` under a read deny on home. The services that hit it got `GIT_CONFIG_GLOBAL=/dev/null`. Seatbelt checks the resolved path, so for a linked dotfile, `allowRead` has to name the symlink's target too.
+Then a pile of smaller ones. srt rejects `*` and `*:443` in `allowedDomains`, so when a wrapper needs a host that only one machine has, it passes that host in `SRT_RUN_ALLOW_DOMAINS` and the launcher merges it in. git died with `fatal: unable to access ~/.gitconfig: Operation not permitted` under a read deny on home. The services that hit it got `GIT_CONFIG_GLOBAL=/dev/null`. Seatbelt checks the resolved path, so for a linked dotfile, `allowRead` has to name the symlink's target too.
 
 A blocked host does not look like a blocked file. srt routes network traffic through a proxy, and a refused host comes back as `CONNECT tunnel failed, response 403`, never `Operation not permitted`. Denial detection has to match both. CI caught one more on the first run: the watcher used `base64 -D`, which exists on macOS and not on the Linux runner, so it became `-d`.
+
+![The kernel refuses a file and srt's proxy refuses a host, and each gives its own error](/blog/images/sandboxing-local-services-and-mcp-servers-refusals.png)
 
 Next came the Go services that run under a service manager. I asked what it would take to put them under srt too, because even if go packages feel less risk I would still want srt for them. Five local services moved that afternoon, all of them loopback only, each with its own read and write sets and its settings shipped beside the recipe that installs it. Two features stopped working under the sandbox: a recall judge in one service, and terminal sessions in present, which serves my briefing pages.
 
@@ -43,7 +47,7 @@ That became `spec.access`. It sits in each component's `service-info.yaml`, or i
 
 I also asked whether running srt's parent process under bun instead of node would use less memory. My first answer was "leave as is for now". Later that day I changed my mind. With bun installed, the srt parent dropped from about 83 MB to about 48 MB resident.
 
-The next morning I looked at where all this lived. Part of it was in my private machine config, and if I have it private it has less value. So the launcher and the explanation moved into [thismoon](https://github.com/mad01/thismoon), the public repo, with company and internal DNS names kept out. That turned into a decision record, a walkthrough with an example, a line in the README saying the fleet runs sandboxed, and `srtspec verify` as one drift gate. The shell launcher also had a lot of nested bash `if`s. `srtspec run` replaced it, so the widening rules exist once, in Go. Three days later `verify` started failing any service that registers without `spec.access`. The last piece, the `srt-run` command itself, moved from private config into the srtspec recipe in thismoon in November.
+The next morning I looked at where all this lived. Part of it was in my private machine config, and if I have it private it has less value. So the explanation moved into [thismoon](https://github.com/mad01/thismoon), the public repo that already had the launcher, with company and internal DNS names kept out. That turned into a decision record, a walkthrough with an example, a line in the README saying the fleet runs sandboxed, and `srtspec verify` as one drift gate. The shell launcher also had a lot of nested bash `if`s. `srtspec run` took over its work and `srt-run` became a thin script that calls it, so the widening rules exist once, in Go. Three days later `verify` started failing any service that registers without `spec.access`. The last piece, the `srt-run` command itself, moved in November from the speech service's recipe to the srtspec recipe, both in thismoon.
 
 When I wrote this, `srtspec verify .` in thismoon reported seven services: brain-serve, deps, events, moondb, present-serve, speak-web and status, each rendered from its `service-info.yaml`. The two MCP servers wrapped in the public repo are humanizer and present.
 
@@ -104,7 +108,7 @@ srt is a 0.0.x "Beta Research Preview". The config format may change.
 
 The ledger is lossy. The kernel throttles denial reports per executable and deduplicates them per operation and target, so repeats never reach the watcher. The last check after the first migration showed 33 `IGNORED` and 0 `ALERT`, and I read that with this in mind.
 
-Two features are still off under the sandbox: the recall judge, and present's terminal sessions. present also keeps `allowAppleEvents: true` so it can open URLs as before. The srt docs warn that this lets the sandbox launch other apps, and those apps run unsandboxed, which is a hole I chose to keep for parity with how present worked before. Handing URL opening to a separate opener tool, so present can drop that flag, is a follow-up I have not done.
+Of the two features that stopped working, present's terminal sessions are still off. The service with the recall judge left the repo at the end of October. present's MCP server also keeps `allowAppleEvents: true` so it can open URLs as before. The srt docs warn that this lets the sandbox launch other apps, and those apps run unsandboxed, which is a hole I chose to keep for parity with how present worked before. Handing URL opening to a separate opener tool, so present can drop that flag, is a follow-up I have not done.
 
 A host that only one machine needs lives in the launch wrapper, outside the manifest, so the manifest is not the whole story for that service. At the time of the first migration, the speech engine's install step also bypassed `srt-run`, so its local widening layer never got merged. A hook that renders the local layer from my machine config is deferred until I have a real need for it.
 

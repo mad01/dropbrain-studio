@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 880" font-family="Helvetica, Arial, sans-serif" fill="#1a1a1a">
+  <title>Of 25 flagged packages, deps alone found 18, osv-scanner alone found 6, and both found 1</title>
+  <rect width="1600" height="880" fill="#fafafa"/>
+  <text x="80" y="112" font-size="60" font-weight="700">Only 1 of 25 flagged packages is in both</text>
+  <text x="80" y="166" font-size="34" fill="#555555">Each square is a package</text>
+
+  <!-- the two scanners: outlines that share one column -->
+  <rect x="100" y="250" width="854" height="450" rx="24" fill="none" stroke="#1a1a1a" stroke-width="6"/>
+  <rect x="802" y="276" width="410" height="450" rx="24" fill="none" stroke="#1a1a1a" stroke-width="6"/>
+
+  <g>
+    <rect x="130" y="330" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="242" y="330" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="354" y="330" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="466" y="330" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="578" y="330" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="690" y="330" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="130" y="442" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="242" y="442" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="354" y="442" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="466" y="442" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="578" y="442" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="690" y="442" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="130" y="554" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="242" y="554" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="354" y="554" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="466" y="554" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="578" y="554" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="690" y="554" width="90" height="90" rx="6" fill="#555555"/>
+    <rect x="832" y="442" width="90" height="90" rx="6" fill="#1f5fa8"/>
+    <rect x="978" y="334" width="82" height="82" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="8"/>
+    <rect x="1090" y="334" width="82" height="82" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="8"/>
+    <rect x="978" y="446" width="82" height="82" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="8"/>
+    <rect x="1090" y="446" width="82" height="82" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="8"/>
+    <rect x="978" y="558" width="82" height="82" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="8"/>
+    <rect x="1090" y="558" width="82" height="82" rx="6" fill="#ffffff" stroke="#1a1a1a" stroke-width="8"/>
+  </g>
+  <g font-size="44" font-weight="700">
+    <text x="100" y="790">deps only: 18</text>
+    <text x="877" y="790" text-anchor="middle" fill="#1f5fa8">both: 1</text>
+    <text x="1040" y="790">osv-scanner only: 6</text>
+  </g>
+</svg>

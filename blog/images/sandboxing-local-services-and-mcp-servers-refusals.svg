@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 820" font-family="Helvetica, Arial, sans-serif" fill="#1a1a1a">
+  <title>A blocked file is refused by the kernel and a blocked host by srt's proxy, so the two errors look different</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b8500f"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="820" fill="#fafafa"/>
+
+  <text x="80" y="112" font-size="60" font-weight="700">Two refusals, two different errors</text>
+  <text x="80" y="166" font-size="34" fill="#555555">Denial detection has to match both</text>
+
+  <rect x="80" y="280" width="300" height="440" rx="14" fill="#1f5fa8"/>
+  <g font-size="40" font-weight="700" fill="#ffffff" text-anchor="middle">
+    <text x="230" y="488">sandboxed</text>
+    <text x="230" y="538">process</text>
+  </g>
+
+  <g stroke="#b8500f" stroke-width="8" fill="none" marker-end="url(#head)">
+    <path d="M396 370 H716"/>
+    <path d="M396 630 H716"/>
+  </g>
+  <g font-size="36" font-weight="700" text-anchor="middle">
+    <text x="550" y="342">reads a file</text>
+    <text x="550" y="602">calls a host</text>
+  </g>
+
+  <g fill="#ffffff" stroke="#1a1a1a" stroke-width="6">
+    <rect x="740" y="300" width="240" height="140" rx="10"/>
+    <rect x="740" y="560" width="240" height="140" rx="10"/>
+  </g>
+  <g font-size="42" font-weight="700" text-anchor="middle">
+    <text x="860" y="384">kernel</text>
+    <text x="860" y="644">srt proxy</text>
+  </g>
+
+  <g stroke="#b8500f" stroke-width="12" fill="none">
+    <path d="M1018 346 L1066 394 M1066 346 L1018 394"/>
+    <path d="M1018 606 L1066 654 M1066 606 L1018 654"/>
+  </g>
+  <g font-size="38" font-weight="700" font-family="Menlo, monospace" fill="#b8500f">
+    <text x="1100" y="360">Operation</text>
+    <text x="1100" y="408">not permitted</text>
+    <text x="1100" y="644">response 403</text>
+  </g>
+</svg>

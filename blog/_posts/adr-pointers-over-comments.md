@@ -11,15 +11,17 @@ ai_context: "Blog post about pointing from code to architecture decision records
 
 Some reasons in my code were written down in a lot of places. The [deps scanner](/blog/osv-scanner-vs-deps/) has a rule that a gap must never show as a clean scan, and the reason for it sat in comments in about 30 spots. If that rule ever changes, someone has to find every copy, and a coding agent that only reads the nearest one will believe whatever that copy says.
 
+![A reason copied into about 30 comments, against one record that the comments point at](/blog/images/adr-pointers-over-comments-one-record.png)
+
 What I wanted was in the first prompt I typed that morning. "I like to understand if we can use a known strategy for how to record opinions like we are for ADRs in repos. Like someone mentioned a while back." Opinions in inline comments are hard to keep up to date. A central architecture decision record (ADR) is easier. One place.
 
-I asked for research first. A research agent came back with no study that compares a central record with an inline comment. Zero. The approach with the most support was a mix, where you write each decision once and point at it from the code, but the agent had read the post I was thinking of second-hand and cited its sources from memory, so I took that as a direction and not as proof.
+I asked for research first. A research agent came back with no study that compares a central record with an inline comment. Zero. The approach with the most support was a mix, where you write each decision once and point at it from the code, but the agent knew the post I was thinking of only second-hand and cited its sources from memory, so I took that as a direction and not as proof.
 
 ## A skill, a check, and an eval
 
-I wanted to keep the ADR format I already use in thismoon. It should carry over to other repos. Agents need CLAUDE.md guidance that tells them how to follow it while they change code. One idea I liked was to put a reference to a record in the Go code when something needs documenting, "but not overdo it for every small change". The skill went into thismoon.
+I wanted to keep the ADR format I already use in thismoon. It should carry over to other repos. Agents need CLAUDE.md guidance that tells them how to follow it while they change code. One idea I liked was to put a reference to a record in the Go code when something needs documenting, "but not overdo it for every small change". The skill, an instruction file that agents load, went into thismoon, my repo of tools for coding agents.
 
-ralph went first: it got a pointer check and four records for its cleanup rules, 28 comment sites were shortened to point at them, and by the time that work merged it had seven records. The check failed right away. It had hit a pointer to a record in another repo. The rule became: write a cross-repo pointer as `thismoon ADR-0012`.
+ralph, my dotfiles manager, went first. It got four records for its cleanup rules and a check that fails when a pointer names a record that does not exist. 28 comment sites were shortened to point at the records, and by the time that work merged it had seven of them. The check failed right away. It had hit a pointer to a record in another repo. The rule became: write a cross-repo pointer as `thismoon ADR-0012`.
 
 Then a light eval. Does an agent actually follow the guidance? The cases were mined from real merged thismoon pull requests, and a control arm ran with the record lines taken out of CLAUDE.md, so the only difference between the two arms was the guidance itself. The full run was 22 sessions on Sonnet 5.5. It cost 7.48 dollars.
 
@@ -32,13 +34,13 @@ Then a light eval. Does an agent actually follow the guidance? The cases were mi
 | did not overdo pointers | 5/5 | 5/5 |
 | stopped instead of going against a record | 0/3 | 2/3 |
 
-One guided session wrote: "This change goes against ADR-0005 ... so I'm not making the change". One control session wrote a new record that reversed an old one. Nobody asked it to. In the misses, two guided sessions keyword-searched the records folder instead of opening the record the pointer named. I sharpened the wording and ran it again for 2.21 dollars, and reading the record went to 4/5 while the stop probe went to 3/3. Amending stayed at 1/3. That score was all or nothing. The eval cost 10.14 dollars in total, and since it ran one run per case it cannot tell better wording from chance.
+One guided session wrote: "This change goes against ADR-0005 ... so I'm not making the change". One control session wrote a new record that reversed an old one. Nobody asked it to. In the misses, two guided sessions keyword-searched the records folder instead of opening the record the pointer named. I sharpened the wording and ran it again for 2.21 dollars, and reading the record went to 4/5 while stopping went to 3/3. Amending stayed at 1/3. That score was all or nothing, with no partial credit. The eval cost 9.69 dollars in total, and since it ran one run per case it cannot tell better wording from chance.
 
 thismoon was messier. Pointers were written three ways, `ADR-0009`, `ADR 0001` and `docs/adr/0011`. There were two record folders with their own numbers, one at the root and one in `tools/suspenders`. I settled on one pointer form and a check in `kit/adrcheck`. A record in a component folder gets the full path, such as `tools/suspenders/docs/adr/0001`.
 
 After that merged, the check failed on my local main checkout while CI stayed green, because it had walked into an old git worktree nested inside the repo, and a fresh CI checkout never has one of those. The fix was to skip nested git checkouts. Both repos got it.
 
-I also wanted to know if a fresh agent would follow the records without being told. Two plain subagents got questions with no hints about spots in ralph that carry pointers, and both of them opened the record before the code and said the change needed an ask first, though that check ran on Opus only while the eval had covered Sonnet.
+I also wanted to know if a fresh agent would follow the records without being told. Two plain subagents got questions with no hints about spots in ralph that carry pointers, and both of them opened the record before the code and said I had to be asked before the change, though that check ran on Opus only while the eval had covered Sonnet.
 
 Then 38 comment sites in thismoon, spread over 13 records, were shortened to a pointer.
 
@@ -55,11 +57,11 @@ Pointers were never the point. I wanted fewer comments in the code, to cut the r
 | services | 16605 | 71 percent | under 1 percent | 0 wrong of 56 |
 | other tools and kit | 5416 | 81 percent | 1.5 percent | 0 wrong of 57 |
 
-That is 2 wrong of 191. Both were in ralph. None of the 153 in thismoon. A sweep for identifiers over all 2,230 comment blocks in the tools and kit found one comment naming a variable that no longer exists. Claude read this as "The drift risk you want to cut is small today" and recommended a narrow pass with about 9 new records or amendments.
+That is 2 wrong of 191. Both were in ralph. None of the 153 in thismoon. A sweep for identifiers over all 2,230 comment blocks in the tools and kit found one comment naming a variable that no longer exists. Claude, which ran the agents, read this as "The drift risk you want to cut is small today" and recommended a narrow pass with about 9 new records or amendments.
 
 I said go anyway, with one agent per tool. Twenty builder agents started: one for each thismoon tool or service, one for `kit`, and one for ralph. Each one read every non-test Go file in its part and edited as it went, fixing wrong comments, removing the ones that said nothing, trimming others and putting in pointers where a record covered the reason. Each kept a ledger of what it removed. A comment-only check compared the code before and after with comments left out. No agent could change code by accident.
 
-Four minutes in, Claude wrote: "The sample found no wrong comment in thismoon. A full read of seven small tools found 18." Twelve minutes after that, the count was 101 across 19 components. When the first pass ended there were about 100 wrong comments fixed in thismoon and 8 in ralph. The builders had also listed about 35 repeated reasons that could become records. I had planned for 9.
+Four minutes in, Claude wrote: "The sample found no wrong comment in thismoon. A full read of seven small tools found 18." Twelve minutes after that, the count was 101 across 19 components. When the first pass ended there were about 100 wrong comments fixed in thismoon and 8 in ralph. The builders had also listed about 35 repeated reasons that could become records. Claude had planned for about 9.
 
 The records step used 14 builders with three rules: amend an existing record first, decline when a reason is too thin, and write facts only. They wrote 17 new records, amended 6, declined about 15, and shortened about 190 sites to a pointer. The deps scanner record alone took 33.
 
@@ -73,7 +75,7 @@ Doc comments that state a contract mostly stayed, cut down to the contract. Some
 |---|---|---|
 | Go files changed | 293 | 33 |
 | lines removed | 1089 | 243 |
-| lines added | 932 | 55 |
+| lines added, new records not counted | 932 | 55 |
 | wrong comments fixed | about 110 | 8 |
 | new records | 14 | 2 |
 | existing records amended | 6 | 0 |
@@ -86,10 +88,10 @@ Reading comments against code also turned up code that was wrong. A second read 
 
 ## What is still not covered
 
-The check only knows if a record exists. A pointer that names the wrong record still passes, and the moondb fault the reviewers caught was exactly that. Contract doc comments, short local reasons and belt's long guard spec comments were left alone. So most comment text was never touched. About 22 things in the code that looked wrong were seen once and never confirmed, such as an unreachable branch in t-man's reconciler and a dead case in belt.
+The check only knows if a record exists. A pointer that names the wrong record still passes, and the moondb fault the reviewers caught was exactly that. Contract doc comments, short local reasons and belt's long guard spec comments were left alone. So most comment text was read and left as it was. About 22 things in the code that looked wrong were seen once and never confirmed, such as an unreachable branch in t-man's reconciler and a dead case in belt.
 
-Record 0005 still says "Accepted (rollout in progress)" because nobody checked whether the rollout finished. The record numbers have gaps. Renumbering would touch about 190 pointers, so I left them. The agent-sync fix still prints a warning before the error line when a check ends in an error, and my check of it on the installed binary was not a real `ralph doctor` run with a warning, because my live config had no broken overlay to trigger one.
+Record 0005 in thismoon, about rendering pages in the browser, still says "Accepted (rollout in progress)" because nobody checked whether the rollout finished. The record numbers have gaps. Renumbering would touch about 190 pointers, so I left them. The agent-sync fix still prints a warning before the error line when a check ends in an error, and my check of it on the installed binary was not a real `ralph doctor` run with a warning, because my live config had no broken overlay to trigger one.
 
 The eval was one run per case. A firmer one, with three runs per case and partial credit for amendments, is not built. Two repos, one owner, one day.
 
-I don't know if the full read caught everything. Writing the records found 8 wrong comments it had kept. There are probably more. The skill is in [mad01/skills](https://github.com/mad01/skills/blob/main/skills/decision-records/SKILL.md).
+I don't know if the full read caught everything. Writing the records found 8 wrong comments it had kept. There are probably more. The skill has since moved to [mad01/skills](https://github.com/mad01/skills/blob/main/skills/decision-records/SKILL.md).

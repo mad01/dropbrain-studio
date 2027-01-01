@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 820" font-family="Helvetica, Arial, sans-serif" fill="#1a1a1a">
+  <title>The same question finds nothing by word and finds ADR-0014 by meaning, because the record uses other words</title>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#b8500f"/>
+    </marker>
+  </defs>
+  <rect width="1600" height="820" fill="#fafafa"/>
+
+  <text x="80" y="112" font-size="60" font-weight="700">The note answers in other words</text>
+  <text x="80" y="166" font-size="34" fill="#555555">Only the search by meaning finds it</text>
+
+  <rect x="80" y="390" width="380" height="200" rx="14" fill="#ffffff" stroke="#1a1a1a" stroke-width="6"/>
+  <g font-size="40" font-weight="700" text-anchor="middle">
+    <text x="270" y="478">“agents edit</text>
+    <text x="270" y="530">checkout”</text>
+  </g>
+
+  <g stroke="#b8500f" stroke-width="8" fill="none">
+    <path d="M476 450 L620 360" marker-end="url(#head)"/>
+    <path d="M476 530 L620 620" marker-end="url(#head)"/>
+    <path d="M976 350 H1090"/>
+    <path d="M976 640 H1106" marker-end="url(#head)"/>
+  </g>
+  <path d="M1086 322 L1142 378 M1142 322 L1086 378" stroke="#b8500f" stroke-width="12" fill="none"/>
+
+  <g fill="#ffffff" stroke="#1a1a1a" stroke-width="6">
+    <rect x="640" y="290" width="320" height="120" rx="60"/>
+    <rect x="640" y="580" width="320" height="120" rx="60"/>
+  </g>
+  <g font-size="38" font-weight="700" text-anchor="middle">
+    <text x="800" y="363">by word</text>
+    <text x="800" y="653">by meaning</text>
+  </g>
+
+  <text x="1180" y="363" font-size="40" font-weight="700">no matches</text>
+
+  <!-- the record that answers -->
+  <path d="M1130 530 H1460 L1520 590 V750 H1130 z" fill="#1f5fa8"/>
+  <g font-size="40" font-weight="700" fill="#ffffff">
+    <text x="1170" y="626">ADR-0014</text>
+    <text x="1170" y="690" font-size="34">git worktrees</text>
+  </g>
+</svg>
